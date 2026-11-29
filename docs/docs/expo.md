@@ -17,6 +17,19 @@ npm install @rootnative/web-expo
 npm uninstall react-native-web
 ```
 
+:::note With pnpm
+
+`pnpm remove react-native-web` keeps react-native-web and its dependencies in `pnpm-lock.yaml` and `node_modules`, because `expo` lists it as an optional peer. The bundle doesn't use it. To remove it, add this override and run `pnpm install`:
+
+```yaml title="pnpm-workspace.yaml"
+overrides:
+  react-native-web: '-'
+```
+
+After that install, you can keep the override or remove it. pnpm doesn't add react-native-web back.
+
+:::
+
 Wrap your Metro config with `withRootNative`. If your app has no `metro.config.js`, add this one:
 
 ```js title="metro.config.js"

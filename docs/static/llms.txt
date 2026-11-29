@@ -24,6 +24,10 @@ An Expo app, also with Expo Router, runs on @rootnative/web through
 config with withRootNative:
   npm install @rootnative/web-expo
   npm uninstall react-native-web
+  # pnpm: pnpm remove keeps react-native-web in the lockfile and node_modules
+  # (an optional peer of expo). Add to pnpm-workspace.yaml, then pnpm install:
+  #   overrides:
+  #     react-native-web: '-'
   // metro.config.js
   const { getDefaultConfig } = require('expo/metro-config')
   const { withRootNative } = require('@rootnative/web-expo/metro.cjs')
