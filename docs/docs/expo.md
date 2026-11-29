@@ -32,7 +32,13 @@ On the web, `withRootNative` sends each import of `react-native` and of react-na
 npx expo start --clear
 ```
 
-Keep `react-dom` in the `dependencies` of your `package.json`. Expo then warns that react-native-web isn't installed, but the warning doesn't stop the dev server or `expo export`. Without `react-dom` there, Expo stops with an error.
+Keep `react-dom` in the `dependencies` of your `package.json`. Without it, Expo stops with an error. With it, Expo prints this warning on each start or export of the web target:
+
+```text
+react-native-web is not installed. Some React Native components may not work on web without it. Install it with: npx expo install react-native-web
+```
+
+The warning doesn't stop the dev server or `expo export`. Don't install react-native-web: the bundle doesn't use it. With the install [without a Metro config](#without-a-metro-config), Expo doesn't warn.
 
 Your code doesn't change, and TypeScript keeps the types of the `react-native` package. Some web-only code that you wrote for react-native-web isn't necessary now: see [From react-native-web](/from-react-native-web).
 
