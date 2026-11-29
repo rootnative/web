@@ -50,6 +50,23 @@ An Expo app with web support lists `react-native-web` already, and the alias tak
 
 The package depends on the same version of `@rootnative/web`, and works only with that version. If your app imports `@rootnative/web` itself, for example [`Head`](/seo) from `@rootnative/web/dom`, install the version that the package names.
 
+### Web-only props in TypeScript
+
+The `react-native` types don't declare the web-only props of this package, for example `loading` and `fetchPriority` on [`Image`](/image#images-in-server-html). Add the props that you use in a declaration file, in a folder that your `tsconfig.json` includes:
+
+```ts title="types/web-props.d.ts"
+import 'react-native'
+
+declare module 'react-native' {
+  interface ImageProps {
+    loading?: 'eager' | 'lazy'
+    fetchPriority?: 'high' | 'low' | 'auto'
+  }
+}
+```
+
+The props types of React Native are interfaces, so your props merge with them. Keep the `import` line. Without it, the file replaces the `react-native` types, and TypeScript reports errors across your app.
+
 ## How it works
 
 On the web, Expo's bundler rewrites `import { View } from 'react-native'` to an import of `react-native-web/dist/exports/View`. `withRootNative`, or the alias, sends that path to the package. The package has a file at each of these paths, and each file loads only its own module of `@rootnative/web`.

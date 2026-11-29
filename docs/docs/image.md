@@ -79,6 +79,27 @@ With `resizeMode="repeat"` or a `tintColor`, the box paints the image as a CSS b
 
 An image that fails to load leaves the box empty, as on native. The `<img>` hides, so the browser doesn't draw its broken-image icon or the `alt` text, and the box carries `role="img"` and the label. A new `source` shows the image again. The same applies while a source with `headers` loads. In server HTML, a failed image shows the browser's icon until the page hydrates.
 
+## Images in server HTML
+
+With a static export or a server render, the `<img>` is in the HTML. The browser requests the image before your JavaScript loads, and React adds a preload link for it to the `<head>`. That's good for the largest image of the first screen, the Largest Contentful Paint (LCP) element. On a slow network, the other images share the bandwidth with your JavaScript, so the page becomes interactive later.
+
+Give each image the hint that fits it:
+
+| Image                                                              | Props                                                                                   |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| The LCP image, visible before your JavaScript runs                 | `fetchPriority="high"`. Never `loading="lazy"`.                                         |
+| Far below the first screen                                         | `loading="lazy"`. React adds no preload link, and the browser loads it when it's close. |
+| Hidden until your JavaScript runs, for example by an entrance fade | No hint. A high priority takes bandwidth from the JavaScript that shows the image.      |
+
+```tsx
+<Image source={{ uri: hero }} fetchPriority="high" style={styles.hero} />
+<Image source={{ uri: logo }} loading="lazy" style={styles.logo} />
+```
+
+A browser starts to load a lazy image before it scrolls into view, often more than a screen away. So `loading="lazy"` delays only an image far down the page. It drops the preload link in each case.
+
+In an Expo app, the `react-native` types don't declare these props. See [Web-only props in TypeScript](/expo#web-only-props-in-typescript).
+
 ## Statics
 
 | Method                                   | On the web                                                                                                                                               |

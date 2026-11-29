@@ -24,7 +24,7 @@ What's worse:
 - **Style work in some interactions.** Style recalculation is 90 % higher for a menu and 54 % higher for button presses in the component gallery. It's 24 % higher for a scroll on one phone-sized page. Without the CPU throttle, that's a few milliseconds for each interaction, and the script time of the same interactions is the same or lower. The cause isn't known yet.
 - **Style work at load on one page.** The text field page of the gallery has 74 % more style recalculation at load. The other 6 pages have 11–67 % less.
 - **Layout time** at load is 2 % higher on the dashboard, and 7 % higher on one phone-sized page of the static site. The gallery has less layout time on 6 of 7 pages.
-- **Images in the server HTML come first.** The browser requests them before the first paint, and the first paint comes 14 ms later on one phone-sized page. On the simulated slow 4G of Lighthouse, Time to Interactive came 0.6 s later on the same page. In exchange, LCP is 7–14 % sooner in the other three page groups. For an image below the fold, use `loading="lazy"` (see [Image](/image)): the browser then loads it later, and React's server render doesn't preload it.
+- **Images in the server HTML come first.** The browser requests them before the first paint, and the first paint comes 14 ms later on one phone-sized page. On the simulated slow 4G of Lighthouse, Time to Interactive came 0.6 s later on the same page. In exchange, LCP is 7–14 % sooner in the other three page groups. For an image far below the first screen, use `loading="lazy"`: React's server render then doesn't preload it. See [Images in server HTML](/image#images-in-server-html).
 
 Not measured:
 
