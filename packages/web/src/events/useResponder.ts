@@ -64,9 +64,10 @@ export const useResponder = (props: Record<string, unknown>): GestureResponderHa
   // A prop that comes later. React renders again before it commits.
   if (instance === null && config !== null) setInstance(createInstance(config))
 
+  // A view with no responder prop has a null config and no instance, so its updates skip this.
   useInsertionEffect(() => {
     instance?.configure(config)
-  })
+  }, [instance, config])
 
   return config === null || instance === null ? null : instance.handlers
 }
