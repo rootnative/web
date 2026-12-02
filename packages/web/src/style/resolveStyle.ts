@@ -174,13 +174,18 @@ const resolveProperty = (name: string, value: unknown, out: CSSDeclarations): vo
     case 'fontVariant':
       out['fontVariant'] = Array.isArray(value) ? value.join(' ') : String(value)
       return
-    case 'fontVariationSettings':
-      out['fontVariationSettings'] = Array.isArray(value)
-        ? (value as ReadonlyArray<{ axis: string; value: number }>)
-            .map((v) => `'${v.axis}' ${v.value}`)
-            .join(', ')
-        : String(value)
+    case 'fontVariationSettings': {
+      if (typeof value !== 'object') {
+        out['fontVariationSettings'] = String(value)
+        return
+      }
+      const axes = Array.isArray(value)
+        ? (value as ReadonlyArray<{ axis: string; value: number }>).map((v) => [v.axis, v.value])
+        : Object.entries(value as Record<string, number>)
+      out['fontVariationSettings'] =
+        axes.length === 0 ? 'normal' : axes.map(([axis, v]) => `'${axis}' ${v}`).join(', ')
       return
+    }
     case 'resizeMode': {
       const fit = resizeModeToObjectFit[String(value)]
       if (fit !== undefined && out['objectFit'] === undefined) out['objectFit'] = fit

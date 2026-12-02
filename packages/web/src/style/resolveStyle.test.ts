@@ -267,6 +267,21 @@ describe('resolveStyle', () => {
       })
     })
 
+    test('formats fontVariationSettings as an object of axes', () => {
+      expect(resolveStyle({ fontVariationSettings: { wght: 600, wdth: 80 } })).toEqual({
+        fontVariationSettings: "'wght' 600, 'wdth' 80",
+      })
+      expect(resolveStyle({ fontVariationSettings: {} })).toEqual({
+        fontVariationSettings: 'normal',
+      })
+    })
+
+    test('passes a fontVariationSettings string through', () => {
+      expect(resolveStyle({ fontVariationSettings: "'opsz' 24" })).toEqual({
+        fontVariationSettings: "'opsz' 24",
+      })
+    })
+
     test('lineHeight and letterSpacing are lengths', () => {
       expect(resolveStyle({ lineHeight: 20, letterSpacing: 1 })).toEqual({
         lineHeight: '20px',

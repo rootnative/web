@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- **`fontVariationSettings` as an object, such as `{ wght: 600 }`, sets the axes of a variable font.** Before, the style wrote `[object Object]`, which isn't valid CSS, so the font kept its default axes. A string works as before.
+
 ## [0.0.10] - 2026-11-28
 
 ### Added
