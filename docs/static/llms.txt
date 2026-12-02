@@ -369,8 +369,10 @@ Image
   the size of the image as the default size. On the dev server the URL has
   ?platform=web, so a .web.png file wins. An id that nobody registered (Vite
   gives no number) loads nothing and warns once.
-- resizeMode: cover (default), contain, stretch, center, repeat, none. none
-  keeps the image size and puts it in the top left corner, as on iOS.
+- resizeMode: cover (default), contain, stretch, center, repeat, none. center
+  shrinks an image bigger than the box and never grows it (not with a
+  tintColor). none keeps the image size and puts it in the top left corner, as
+  on iOS. objectFit 'none' in the style is resizeMode none, as on native.
 - tintColor, blurRadius, defaultSource (also an asset id) work. onProgress
   never fires.
 - A failed image leaves the box empty, as on native: the <img> hides, and

@@ -78,7 +78,7 @@ const objectFitOf: Record<ImageResizeMode, string> = {
   cover: 'cover',
   contain: 'contain',
   stretch: 'fill',
-  center: 'none',
+  center: 'scale-down',
   repeat: 'none',
   none: 'none',
 }
@@ -88,7 +88,7 @@ const resizeModeOfObjectFit: Record<string, ImageResizeMode> = {
   contain: 'contain',
   fill: 'stretch',
   'scale-down': 'contain',
-  none: 'center',
+  none: 'none',
 }
 
 const maskSizeOf: Record<ImageResizeMode, string> = {

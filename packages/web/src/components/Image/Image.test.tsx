@@ -104,7 +104,7 @@ describe('Image', () => {
       ['cover', 'cover'],
       ['contain', 'contain'],
       ['stretch', 'fill'],
-      ['center', 'none'],
+      ['center', 'scale-down'],
       ['none', 'none'],
     ] as const)('resizeMode %s is object-fit %s', (mode, fit) => {
       const { container } = render(<Image source={{ uri: png(2, 2) }} resizeMode={mode} />)
@@ -120,6 +120,15 @@ describe('Image', () => {
         <Image source={{ uri: png(2, 2) }} resizeMode="center" style={{ width: 20, height: 20 }} />,
       )
       expect(getComputedStyle(img(container)).objectPosition).toBe('50% 50%')
+    })
+
+    test('objectFit none in the style works as resizeMode none', () => {
+      const { container } = render(
+        <Image source={{ uri: png(2, 2) }} style={{ width: 20, height: 20, objectFit: 'none' }} />,
+      )
+      const computed = getComputedStyle(img(container))
+      expect(computed.objectFit).toBe('none')
+      expect(computed.objectPosition).toBe('0% 0%')
     })
 
     test('style.resizeMode works, the prop wins, objectFit wins over both', () => {

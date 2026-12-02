@@ -297,6 +297,7 @@ describe('resolveStyle', () => {
   describe('image', () => {
     test('resizeMode maps to objectFit, and objectFit wins', () => {
       expect(resolveStyle({ resizeMode: 'stretch' })).toEqual({ objectFit: 'fill' })
+      expect(resolveStyle({ resizeMode: 'center' })).toEqual({ objectFit: 'scale-down' })
       expect(resolveStyle({ objectFit: 'contain', resizeMode: 'cover' })).toEqual({
         objectFit: 'contain',
       })

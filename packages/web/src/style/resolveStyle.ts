@@ -82,7 +82,7 @@ const resizeModeToObjectFit: Record<string, string> = {
   contain: 'contain',
   cover: 'cover',
   stretch: 'fill',
-  center: 'none',
+  center: 'scale-down',
   repeat: 'none',
   none: 'none',
 }
