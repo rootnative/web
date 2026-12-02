@@ -180,11 +180,17 @@ export const measureLines = (element: HTMLElement, numberOfLines?: number): Text
     }
   }
 
+  // The top of a line is an estimate from the box of its characters, and a font with rounded
+  // metrics moves that box by up to half a pixel. In a block, the first line starts at the top of
+  // the content box, so that difference moves each line back.
+  const first = lines[0]
+  const shift = first !== undefined && style.display !== 'inline' ? first.top - originY : 0
+
   const visible =
     numberOfLines !== undefined && numberOfLines >= 1 ? lines.slice(0, numberOfLines) : lines
   return visible.map((line) => ({
     x: line.left - originX,
-    y: line.top - originY,
+    y: line.top - originY - shift,
     width: line.right - line.left,
     height: line.bottom - line.top,
     ascender: line.baseline - line.top,

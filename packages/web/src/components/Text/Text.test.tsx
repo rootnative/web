@@ -511,10 +511,9 @@ describe('onTextLayout', () => {
 
     const lines = linesOf(onTextLayout)
     expect(lines.map((line) => line.text)).toEqual(['One\n', 'Two three'])
-    // WebKit lays out on a grid of 1/64 px, so a line can sit 0.008 px off.
     lines.forEach((line, index) => {
-      expect(line.x).toBeCloseTo(0, 1)
-      expect(line.y).toBeCloseTo(index * 20, 1)
+      expect(line.x).toBeCloseTo(0, 5)
+      expect(line.y).toBeCloseTo(index * 20, 5)
       expect(line.height).toBe(20)
     })
     const [one, two] = lines as [TextLayoutLine, TextLayoutLine]
@@ -528,6 +527,25 @@ describe('onTextLayout', () => {
     const element = first(first(container))
     expect(element.getAttributeNames().filter((name) => /textlayout/i.test(name))).toEqual([])
     expect(warn).not.toHaveBeenCalled()
+  })
+
+  // Without the shift to the content box, these sizes put each line 0.5 px too high.
+  test.each([
+    ['monospace', 11, 20],
+    ['monospace', 10, 21],
+    ['System', 13, 23],
+    ['serif', 15, 20],
+  ])('the first line starts at y 0: %s %i/%i', async (fontFamily, fontSize, lineHeight) => {
+    const onTextLayout = vi.fn()
+    render(
+      <View style={{ width: 300, alignItems: 'flex-start' }}>
+        <Text onTextLayout={onTextLayout} style={{ fontFamily, fontSize, lineHeight }}>
+          {'One\nTwo\nThree'}
+        </Text>
+      </View>,
+    )
+    await vi.waitFor(() => expect(onTextLayout).toHaveBeenCalledTimes(1))
+    expect(linesOf(onTextLayout).map((line) => line.y)).toEqual([0, lineHeight, lineHeight * 2])
   })
 
   test('splits a wrapped text into its lines, with all its characters', async () => {
