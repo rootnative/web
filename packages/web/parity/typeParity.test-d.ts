@@ -45,16 +45,12 @@ type ExportGaps =
   | 'AssetRegistry'
   | 'DevMenu'
   | 'DevSettings'
-  | 'DeviceEventEmitter'
   | 'DeviceInfo'
   | 'DrawerLayoutAndroid'
   | 'DynamicColorIOS'
   | 'EventEmitter'
-  | 'LogBox'
   | 'NativeAppEventEmitter'
   | 'NativeComponentRegistry'
-  | 'NativeEventEmitter'
-  | 'NativeModules'
   | 'Networking'
   | 'PermissionsAndroid'
   | 'PlatformColor'
@@ -65,7 +61,6 @@ type ExportGaps =
   | 'Settings'
   | 'Systrace'
   | 'ToastAndroid'
-  | 'UIManager'
   | 'UTFSequence'
   | 'VirtualViewMode'
   | 'codegenNativeCommands'
@@ -446,4 +441,11 @@ export type TypeParity = [
   None<PropDiff<typeof Native.Easing, typeof Web.Easing, never>>,
   None<Mismatch<'Easing', typeof Native.Easing, typeof Web.Easing>>,
   None<Mismatch<'EasingFunction', Native.EasingFunction, Web.EasingFunction>>,
+  None<PropDiff<typeof Native.DeviceEventEmitter, typeof Web.DeviceEventEmitter, never>>,
+  None<
+    Misfit<'DeviceEventEmitter', typeof Web.DeviceEventEmitter, typeof Native.DeviceEventEmitter>
+  >,
+  None<PropDiff<Native.NativeEventEmitter, Web.NativeEventEmitter, never>>,
+  None<Misfit<'NativeEventEmitter', Web.NativeEventEmitter, Native.NativeEventEmitter>>,
+  None<Misfit<'NativeModules', typeof Web.NativeModules, typeof Native.NativeModules>>,
 ]

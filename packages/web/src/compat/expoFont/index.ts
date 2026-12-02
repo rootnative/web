@@ -1,7 +1,8 @@
-// The Vite plugin resolves `expo-font` to this file. Expo's modules import `NativeModules` from
-// `react-native`, which this package doesn't have, so the real `expo-font` stops the build. The
-// error makes this file act as a missing module: a library that loads `expo-font` in a `try`
-// block, as the icon sets of `@react-native-vector-icons` do, goes on without it.
+// The Vite plugin resolves `expo-font` to this file. The real `expo-font` loads `expo-asset`, which
+// imports `AssetRegistry` from `react-native`. This package doesn't have it, so the real
+// `expo-font` stops the build. The error makes this file act as a missing module: a library that
+// loads `expo-font` in a `try` block, as the icon sets of `@react-native-vector-icons` do, goes on
+// without it.
 export {}
 
 throw new Error(

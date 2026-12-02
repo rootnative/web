@@ -4,6 +4,7 @@
 // - the app in ./consumer passes `tsc` with the types of the tarball and no `skipLibCheck`,
 // - the app builds with the Vite plugin, and the built page works in Chromium,
 // - a library that imports `react-native` works in that build,
+// - the native API names that libraries import, such as `NativeModules`, build and work,
 // - a library that loads `expo-font` in a `try` block builds and runs next to an installed
 //   `expo-font`, and goes on without it.
 // The app follows the Installation page of the docs, so a failure here is also a docs problem.
@@ -48,9 +49,10 @@ function installTarball() {
   installExpoFont()
 }
 
-// A project with Expo installed has the real `expo-font`. Expo's modules import `NativeModules`
-// from `react-native`, which the package doesn't export, so without the plugin's alias the Vite
-// build stops with MISSING_EXPORT. This copy has the same import and nothing else.
+// A project with Expo installed has the real `expo-font`. It loads `expo-asset`, which imports
+// `AssetRegistry` from `react-native`. The package doesn't export that name, so without the
+// plugin's alias the Vite build stops with MISSING_EXPORT. This copy has the same import and
+// nothing else.
 function installExpoFont() {
   const dir = join(appDir, 'node_modules', 'expo-font')
   mkdirSync(dir, { recursive: true })
@@ -60,7 +62,7 @@ function installExpoFont() {
   )
   writeFileSync(
     join(dir, 'index.js'),
-    "import { NativeModules } from 'react-native'\n\nexport const loadAsync = () => NativeModules.ExpoFontLoader.loadAsync()\n",
+    "import { AssetRegistry } from 'react-native'\n\nexport const loadAsync = (id) => AssetRegistry.getAssetByID(id)\n",
   )
 }
 
@@ -161,6 +163,11 @@ async function checkPage() {
       'The font loader with expo-font installed',
       await page.getByTestId('font-loader').textContent(),
       'Fonts without Expo',
+    )
+    expectEqual(
+      'The native API names',
+      await page.getByTestId('native-names').textContent(),
+      'event UIManager',
     )
     await page.getByTestId('press').click()
     await page

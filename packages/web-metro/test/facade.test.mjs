@@ -61,6 +61,20 @@ describe('the generated files', () => {
     )
   })
 
+  test('loads the native APIs that Expo imports from the compat modules of the runtime', () => {
+    for (const name of [
+      'DeviceEventEmitter',
+      'LogBox',
+      'NativeEventEmitter',
+      'NativeModules',
+      'UIManager',
+    ]) {
+      expect(files.get(`exports/${name}/index.js`)).toBe(
+        `export { ${name} as default } from '@rootnative/web/internal/compat/${name}/index.js'\n`,
+      )
+    }
+  })
+
   // Metro has no tree shaking. One import of the root entry loads every component into the app.
   test('no file of a name imports the root entry of the runtime', () => {
     const rootImports = names.filter((name) =>

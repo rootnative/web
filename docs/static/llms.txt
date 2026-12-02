@@ -250,7 +250,8 @@ PanResponder, Animated, useAnimatedValue, useAnimatedValueXY, useAnimatedColor,
 Easing, LayoutAnimation, usePressability.
 
 Compat, for libraries only, do not call in app code: unstable_createElement,
-findNodeHandle, TurboModuleRegistry. Compat props: hrefAttrs and dataSet.
+findNodeHandle, TurboModuleRegistry, DeviceEventEmitter, NativeEventEmitter,
+NativeModules, UIManager, LogBox. Compat props: hrefAttrs and dataSet.
 
 NOT SUPPORTED YET, dropped: onTextLayout on Text (use onLayout for the size);
 StickyHeaderComponent (stickyHeaderIndices works); accessibilityActions and
@@ -955,6 +956,17 @@ StatusBar
   element, or of a ScrollView ref. A number comes back as it is. null for a
   class component instance.
 - TurboModuleRegistry: compat. get() returns null, getEnforcing() throws.
+- DeviceEventEmitter, NativeEventEmitter: compat, as in react-native-web. One
+  shared emitter: addListener, emit, removeAllListeners, listenerCount. Only
+  JavaScript emits events. The module of the NativeEventEmitter constructor
+  has no use.
+- NativeModules: compat. No native module (a lookup gives undefined), only
+  NativeModules.UIManager.
+- UIManager: compat. measure, measureInWindow, measureLayout, updateView,
+  focus, blur, configureNextLayoutAnimation (calls
+  LayoutAnimation.configureNext), setLayoutAnimationEnabledExperimental. A
+  node is the DOM element of findNodeHandle. updateView writes only style.
+- LogBox: compat. ignoreLogs, ignoreAllLogs, install, uninstall do nothing.
 - @rootnative/web/assets-registry: compat entry with registerAsset and
   getAssetByID. The Vite plugin aliases @react-native/assets-registry/registry
   to it. With web-metro, Metro registers each required image here, and Image
