@@ -171,6 +171,8 @@ export type {
   ScrollToOptions,
   ScrollViewInstance,
   ScrollViewProps,
+  ScrollViewStickyHeaderInstance,
+  ScrollViewStickyHeaderProps,
 } from './components/ScrollView'
 export { StatusBar } from './components/StatusBar'
 export type {

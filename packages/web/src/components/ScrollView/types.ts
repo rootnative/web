@@ -1,10 +1,11 @@
-import type { ReactElement, Ref } from 'react'
+import type { ReactElement, ReactNode, Ref } from 'react'
 
+import type { AnimatedValue } from '../../apis/Animated/nodes/AnimatedValue'
 import type { KeyboardEvent } from '../../apis/Keyboard'
 import type { ViewStyle } from '../../apis/StyleSheet/types'
 import type { NativeSyntheticEvent } from '../../events/types'
 import type { StyleProp } from '../../style/types'
-import type { HostInstance, ViewProps } from '../View/types'
+import type { HostInstance, LayoutChangeEvent, ViewProps } from '../View/types'
 
 export type NativeScrollPoint = { x: number; y: number }
 export type NativeScrollSize = { width: number; height: number }
@@ -46,6 +47,28 @@ export type ScrollViewInstance = HostInstance & {
 type ReservedViewProps = 'ref' | 'onScroll' | 'onScrollEnd'
 
 // An interface, as in React Native, so a library can add props with a module augmentation.
+// The props that a ScrollView gives each sticky header of `StickyHeaderComponent`, as in React
+// Native. `scrollAnimatedValue` follows the vertical scroll offset.
+export type ScrollViewStickyHeaderProps = Readonly<{
+  children?: ReactNode | undefined
+  nextHeaderLayoutY: number | undefined
+  onLayout: (event: LayoutChangeEvent) => void
+  scrollAnimatedValue: AnimatedValue
+  inverted: boolean | undefined
+  scrollViewHeight: number | undefined
+  nativeID?: string | undefined
+  hiddenOnScroll?: boolean | undefined
+}>
+
+// The ScrollView calls `setNextHeaderY` on a header when the layout of the next header changes.
+export type ScrollViewStickyHeaderInstance = Readonly<{ setNextHeaderY: (y: number) => void }>
+
+export type StickyHeaderComponentType = (
+  props: ScrollViewStickyHeaderProps & {
+    ref?: Ref<ScrollViewStickyHeaderInstance> | undefined
+  },
+) => ReactNode
+
 export interface ScrollViewProps extends Omit<ViewProps, ReservedViewProps> {
   ref?: Ref<ScrollViewInstance> | undefined
   contentContainerStyle?: StyleProp<ViewStyle> | undefined
@@ -64,6 +87,7 @@ export interface ScrollViewProps extends Omit<ViewProps, ReservedViewProps> {
   stickyHeaderIndices?: ReadonlyArray<number> | undefined
   stickyHeaderHiddenOnScroll?: boolean | undefined
   invertStickyHeaders?: boolean | undefined
+  StickyHeaderComponent?: StickyHeaderComponentType | undefined
   keyboardDismissMode?: 'none' | 'on-drag' | 'interactive' | undefined
   keyboardShouldPersistTaps?: boolean | 'always' | 'never' | 'handled' | undefined
   refreshControl?: ReactElement | undefined

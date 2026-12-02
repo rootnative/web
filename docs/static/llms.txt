@@ -253,8 +253,7 @@ Compat, for libraries only, do not call in app code: unstable_createElement,
 findNodeHandle, TurboModuleRegistry, AssetRegistry, DeviceEventEmitter,
 NativeEventEmitter, NativeModules, UIManager, LogBox. Compat props: hrefAttrs and dataSet.
 
-NOT SUPPORTED YET, dropped: StickyHeaderComponent (stickyHeaderIndices works);
-accessibilityActions and onAccessibilityAction.
+NOT SUPPORTED YET, dropped: accessibilityActions and onAccessibilityAction.
 
 NOT IMPLEMENTED, do not import:
 - A Next.js plugin, and templates for a Vite app with and without server
@@ -543,6 +542,11 @@ ScrollView
   scroll settles. snapToOffsets with snapToStart or snapToEnd false always
   snaps when the scroll settles.
 - stickyHeaderIndices: vertical only. keyboardDismissMode: on-drag works.
+- StickyHeaderComponent renders each sticky header, with React Native's props:
+  scrollAnimatedValue (the vertical offset), nextHeaderLayoutY, onLayout,
+  inverted, hiddenOnScroll, scrollViewHeight (with invertStickyHeaders), and
+  setNextHeaderY on its ref. The component places the header itself. Type:
+  ScrollViewStickyHeaderProps.
 - onKeyboardDidShow and onKeyboardDidHide follow the Keyboard events.
   onKeyboardWillShow and onKeyboardWillHide never fire, as on Android.
 - keyboardShouldPersistTaps works for a touch or a pen tap while a text

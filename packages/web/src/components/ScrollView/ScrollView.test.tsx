@@ -1,15 +1,22 @@
 import type { CDPSession } from '@vitest/browser-playwright'
-import { createRef, useContext } from 'react'
+import { createRef, useContext, useImperativeHandle, useState, type Ref } from 'react'
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { cdp, server } from 'vitest/browser'
 
 import { nextFrame, stubKeyboard } from '../../test/keyboard'
 import { installFakeMatchMedia } from '../../test/matchMedia'
+import { mount, renderOutsideAct } from '../../test/mount'
 import { cleanup, render } from '../../test/render'
 import { FlatList } from '../FlatList'
 import { View } from '../View'
 import { ScrollView } from './index'
-import type { ScrollEvent, ScrollViewInstance } from './types'
+import * as Animated from '../../apis/Animated/AnimatedExports'
+import type {
+  ScrollEvent,
+  ScrollViewInstance,
+  ScrollViewStickyHeaderInstance,
+  ScrollViewStickyHeaderProps,
+} from './types'
 
 afterEach(() => {
   cleanup()
@@ -43,6 +50,37 @@ const wide = (count = 20): React.ReactElement[] =>
 
 const pointerDown = (element: HTMLElement, pointerType = 'touch'): void => {
   element.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerType }))
+}
+
+type HeaderProps = ScrollViewStickyHeaderProps & {
+  ref?: Ref<ScrollViewStickyHeaderInstance> | undefined
+}
+
+// A custom sticky header as React Native's own works: it moves with the scroll offset, and stops
+// at the next header, which `setNextHeaderY` gives.
+function PushedHeader(props: HeaderProps): React.ReactElement {
+  const { children, nextHeaderLayoutY, onLayout, ref, scrollAnimatedValue } = props
+  const [layoutY, setLayoutY] = useState(0)
+  const [height, setHeight] = useState(0)
+  const [nextY, setNextY] = useState(nextHeaderLayoutY)
+  useImperativeHandle(ref, () => ({ setNextHeaderY: setNextY }), [])
+  const stop = nextY === undefined ? Infinity : nextY - height
+  const translateY = scrollAnimatedValue.interpolate({
+    inputRange: [-1, layoutY, Math.max(layoutY, stop), Math.max(layoutY, stop) + 1],
+    outputRange: [0, 0, Math.max(0, stop - layoutY), Math.max(0, stop - layoutY)],
+  })
+  return (
+    <Animated.View
+      onLayout={(event) => {
+        setLayoutY(event.nativeEvent.layout.y)
+        setHeight(event.nativeEvent.layout.height)
+        onLayout(event)
+      }}
+      style={{ zIndex: 10, transform: [{ translateY }] }}
+    >
+      {children}
+    </Animated.View>
+  )
 }
 
 function RefreshWrapper(props: { children?: React.ReactNode }): React.ReactElement {
@@ -787,6 +825,102 @@ describe('ScrollView', () => {
         </ScrollView>,
       )
       expect(content(container).firstElementChild?.getAttribute('data-testid')).toBe('a')
+    })
+
+    // The headers set state from the layout observer, as in an app. So these tests render with
+    // the act environment off.
+    describe('StickyHeaderComponent', () => {
+      renderOutsideAct()
+
+      test('gets each sticky header, with the props of React Native', async () => {
+        const received = new Map<string, HeaderProps>()
+        const nextYs = new Map<string, number>()
+        function Header(props: HeaderProps): React.ReactElement {
+          const { children, onLayout, ref } = props
+          const id = String((children as React.ReactElement<{ testID: string }>).props.testID)
+          received.set(id, props)
+          useImperativeHandle(ref, () => ({ setNextHeaderY: (y) => nextYs.set(id, y) }), [id])
+          return <View onLayout={onLayout}>{children}</View>
+        }
+        const { container } = mount(
+          <ScrollView
+            style={{ height: 100 }}
+            stickyHeaderIndices={[0, 2]}
+            stickyHeaderHiddenOnScroll
+            StickyHeaderComponent={Header}
+          >
+            <View testID="a" style={{ height: 50 }} />
+            <View testID="b" style={{ height: 50 }} />
+            <View testID="c" style={{ height: 50 }} />
+            {tall()}
+          </ScrollView>,
+        )
+        const inner = content(container)
+        expect(getComputedStyle(inner.children[0] as HTMLElement).position).toBe('relative')
+        expect(received.get('a')).toMatchObject({
+          hiddenOnScroll: true,
+          scrollViewHeight: undefined,
+        })
+        expect(received.get('a')?.inverted).toBeUndefined()
+
+        // As on native: the layout of a header goes to the header before it, and to its prop.
+        await waitFor(() => expect(nextYs.get('a')).toBe(100))
+        await waitFor(() => expect(received.get('a')?.nextHeaderLayoutY).toBe(100))
+        expect(received.get('c')?.nextHeaderLayoutY).toBeUndefined()
+
+        const values: number[] = []
+        received.get('a')?.scrollAnimatedValue.addListener(({ value }) => values.push(value))
+        scroller(container).scrollTop = 30
+        await waitFor(() => expect(values.at(-1)).toBe(30))
+        expect(received.get('c')?.scrollAnimatedValue).toBe(received.get('a')?.scrollAnimatedValue)
+      })
+
+      test('a custom sticky header sticks with the scroll value, and the next header pushes it', async () => {
+        const { container } = mount(
+          <ScrollView
+            style={{ height: 100 }}
+            stickyHeaderIndices={[0, 5]}
+            StickyHeaderComponent={PushedHeader}
+          >
+            <View testID="first" style={{ height: 20 }} />
+            {tall(4)}
+            <View testID="second" style={{ height: 20 }} />
+            {tall()}
+          </ScrollView>,
+        )
+        const element = scroller(container)
+        const first = container.querySelector('[data-testid="first"]') as HTMLElement
+        const top = (): number =>
+          first.getBoundingClientRect().top - element.getBoundingClientRect().top
+        await frame()
+        await frame()
+
+        element.scrollTop = 60
+        await waitFor(() => expect(top()).toBe(0))
+        // The second header starts at 220. At 210, it pushes the first one up by 10.
+        element.scrollTop = 210
+        await waitFor(() => expect(top()).toBe(-10))
+      })
+
+      test('an inverted list gives its height to each custom sticky header', async () => {
+        const heights: Array<number | undefined> = []
+        const Header = (props: HeaderProps): React.ReactElement => {
+          heights.push(props.scrollViewHeight)
+          return <View>{props.children}</View>
+        }
+        mount(
+          <ScrollView
+            style={{ height: 100 }}
+            stickyHeaderIndices={[0]}
+            invertStickyHeaders
+            StickyHeaderComponent={Header}
+          >
+            {tall()}
+          </ScrollView>,
+        )
+        await waitFor(() => expect(heights.at(-1)).toBe(100))
+        expect(heights.at(-1)).toBe(100)
+      })
     })
 
     test('stickyHeaderHiddenOnScroll hides on a scroll down and shows on a scroll up', async () => {

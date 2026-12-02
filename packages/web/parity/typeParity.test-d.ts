@@ -155,7 +155,6 @@ type ImageGaps =
 
 type ScrollViewGaps =
   | Exclude<ViewGaps, 'experimental_accessibilityOrder' | 'removeClippedSubviews'>
-  | 'StickyHeaderComponent'
   | 'experimental_endDraggingSensitivityMultiplier'
   | 'innerViewRef'
   | 'scrollViewRef'

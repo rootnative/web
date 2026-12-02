@@ -30,10 +30,9 @@ The latest release is [`0.0.11`](https://www.npmjs.com/package/@rootnative/web) 
 
 React Native has these props on each platform. `@rootnative/web` doesn't support them yet, so it drops them.
 
-| Prop                                               | Component                  | Do this                                                                                                    |
-| -------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `StickyHeaderComponent`                            | `ScrollView` and the lists | Leave it out. `stickyHeaderIndices` works, with the default sticky header.                                 |
-| `accessibilityActions` and `onAccessibilityAction` | Each component             | A screen reader on the web has no custom actions. Give a keyboard user the same action with a key handler. |
+| Prop                                               | Component      | Do this                                                                                                    |
+| -------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
+| `accessibilityActions` and `onAccessibilityAction` | Each component | A screen reader on the web has no custom actions. Give a keyboard user the same action with a key handler. |
 
 ## Out of scope
 

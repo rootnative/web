@@ -7,6 +7,8 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useRef,
+  useState,
+  type Key,
   type PointerEvent as ReactPointerEvent,
   type ReactElement,
   type ReactNode,
@@ -14,6 +16,7 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react'
 
+import { AnimatedValue } from '../../apis/Animated/nodes/AnimatedValue'
 import { Keyboard } from '../../apis/Keyboard'
 import { Platform } from '../../apis/Platform'
 import { StyleSheet } from '../../apis/StyleSheet'
@@ -30,7 +33,13 @@ import { describeScroll } from './describeScroll'
 import { HORIZONTAL, ScrollViewContext, VERTICAL } from './ScrollViewContext'
 import { snapPositions, snapTarget, type SnapAlignment, type SnapConfig } from './snap'
 import type { HostInstance } from '../View/types'
-import type { ScrollEvent, ScrollToOptions, ScrollViewInstance, ScrollViewProps } from './types'
+import type {
+  ScrollEvent,
+  ScrollToOptions,
+  ScrollViewInstance,
+  ScrollViewProps,
+  ScrollViewStickyHeaderInstance,
+} from './types'
 
 export type {
   NativeScrollEvent,
@@ -41,6 +50,8 @@ export type {
   ScrollToOptions,
   ScrollViewInstance,
   ScrollViewProps,
+  ScrollViewStickyHeaderInstance,
+  ScrollViewStickyHeaderProps,
 } from './types'
 
 const scrollerStyle = webStyle({
@@ -268,6 +279,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     onKeyboardDidShow,
     onKeyboardWillHide,
     onKeyboardWillShow,
+    onLayout,
     onMomentumScrollBegin,
     onMomentumScrollEnd,
     onPointerDown,
@@ -286,6 +298,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     snapToInterval,
     snapToOffsets,
     snapToStart = true,
+    StickyHeaderComponent,
     stickyHeaderHiddenOnScroll,
     stickyHeaderIndices,
     style,
@@ -417,6 +430,12 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     snapLayer: null,
   })
   const stickyHeaders = useRef<HTMLElement[]>([])
+  // For StickyHeaderComponent, as in React Native: the scroll offset as an Animated value, the
+  // layout y of each header, and the ref of each header, by key.
+  const [scrollValue] = useState(() => new AnimatedValue(contentOffset?.y ?? 0))
+  const [headerLayoutYs, setHeaderLayoutYs] = useState<ReadonlyMap<Key, number>>(new Map())
+  const headerRefs = useRef(new Map<Key, ScrollViewStickyHeaderInstance>())
+  const [layoutHeight, setLayoutHeight] = useState<number | undefined>(undefined)
 
   // maintainVisibleContentPosition: the latest config, the axis, the sticky children, and the
   // anchor.
@@ -545,6 +564,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     const offset = config.horizontal ? element.scrollLeft : element.scrollTop
     const delta = offset - state.lastOffset
     state.lastOffset = offset
+    if (StickyHeaderComponent !== undefined && !config.horizontal) scrollValue.setValue(offset)
 
     if (state.phase === 'idle') {
       if (state.pointerDown) {
@@ -667,7 +687,47 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
   }, [])
 
   let items: ReactNode = children
-  if (stickySet !== undefined) {
+  if (stickySet !== undefined && StickyHeaderComponent !== undefined) {
+    // As in React Native: the component places each header itself, with the props below.
+    const indices = stickyHeaderIndices ?? []
+    const childArray = Children.toArray(children)
+    const keyAt = (index: number | undefined): Key | undefined => {
+      const child = index === undefined ? undefined : childArray[index]
+      return isValidElement(child) && child.key !== null ? child.key : undefined
+    }
+    items = childArray.map((child, index) => {
+      if (!stickySet.has(index) || !isValidElement(child)) return child
+      const key = child.key ?? `sticky-${index}`
+      const indexOfIndex = indices.indexOf(index)
+      const nextKey = keyAt(indices[indexOfIndex + 1])
+      return (
+        <StickyHeaderComponent
+          key={key}
+          ref={(instance: ScrollViewStickyHeaderInstance | null) => {
+            if (instance === null) headerRefs.current.delete(key)
+            else headerRefs.current.set(key, instance)
+          }}
+          nextHeaderLayoutY={nextKey === undefined ? undefined : headerLayoutYs.get(nextKey)}
+          onLayout={(event: LayoutChangeEvent) => {
+            const layoutY = event.nativeEvent.layout.y
+            setHeaderLayoutYs((ys) =>
+              ys.get(key) === layoutY ? ys : new Map(ys).set(key, layoutY),
+            )
+            const previousKey = keyAt(indices[indexOfIndex - 1])
+            const previous =
+              previousKey === undefined ? undefined : headerRefs.current.get(previousKey)
+            previous?.setNextHeaderY?.(layoutY)
+          }}
+          scrollAnimatedValue={scrollValue}
+          inverted={invertStickyHeaders}
+          hiddenOnScroll={stickyHeaderHiddenOnScroll}
+          scrollViewHeight={layoutHeight}
+        >
+          {child}
+        </StickyHeaderComponent>
+      )
+    })
+  } else if (stickySet !== undefined) {
     items = Children.toArray(children).map((child, index) =>
       stickySet.has(index) ? (
         <View
@@ -717,6 +777,14 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
         maintainVisibleContentPosition != null && noScrollAnchorStyle,
         split === undefined ? style : split.inner,
       ],
+      // As in React Native, an inverted list gives its height to each custom sticky header.
+      onLayout:
+        invertStickyHeaders === true && StickyHeaderComponent !== undefined
+          ? (event: LayoutChangeEvent) => {
+              setLayoutHeight(event.nativeEvent.layout.height)
+              onLayout?.(event)
+            }
+          : onLayout,
       onScroll: handleScroll,
       onScrollEnd: handleScrollEnd,
       onPointerDown: handlePointerDown,
