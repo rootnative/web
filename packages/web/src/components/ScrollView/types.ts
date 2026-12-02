@@ -1,5 +1,6 @@
 import type { ReactElement, Ref } from 'react'
 
+import type { KeyboardEvent } from '../../apis/Keyboard'
 import type { ViewStyle } from '../../apis/StyleSheet/types'
 import type { NativeSyntheticEvent } from '../../events/types'
 import type { StyleProp } from '../../style/types'
@@ -73,6 +74,10 @@ export interface ScrollViewProps extends Omit<ViewProps, ReservedViewProps> {
   onMomentumScrollBegin?: ((event: ScrollEvent) => void) | undefined
   onMomentumScrollEnd?: ((event: ScrollEvent) => void) | undefined
   onContentSizeChange?: ((width: number, height: number) => void) | undefined
+  onKeyboardDidShow?: ((event: KeyboardEvent) => void) | undefined
+  onKeyboardDidHide?: ((event: KeyboardEvent) => void) | undefined
+  onKeyboardWillShow?: ((event: KeyboardEvent) => void) | undefined
+  onKeyboardWillHide?: ((event: KeyboardEvent) => void) | undefined
   // Native only. Accepted and ignored.
   alwaysBounceHorizontal?: boolean | undefined
   alwaysBounceVertical?: boolean | undefined

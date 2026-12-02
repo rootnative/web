@@ -3,8 +3,10 @@ import { createRef } from 'react'
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { cdp, server } from 'vitest/browser'
 
+import { nextFrame, stubKeyboard } from '../../test/keyboard'
 import { installFakeMatchMedia } from '../../test/matchMedia'
 import { cleanup, render } from '../../test/render'
+import { FlatList } from '../FlatList'
 import { View } from '../View'
 import { ScrollView } from './index'
 import type { ScrollEvent, ScrollViewInstance } from './types'
@@ -952,5 +954,55 @@ describe('ScrollView maintainVisibleContentPosition', () => {
     if (CSS.supports('overflow-anchor', 'none')) {
       expect(getComputedStyle(scroller(container)).overflowAnchor).toBe('none')
     }
+  })
+})
+
+const focusField = (): void => {
+  const input = document.createElement('input')
+  document.body.appendChild(input)
+  onTestFinished(() => input.remove())
+  input.focus()
+}
+
+describe('ScrollView keyboard props', () => {
+  test('onKeyboardDidShow and onKeyboardDidHide follow the Keyboard events, and stop on unmount', async () => {
+    const stub = stubKeyboard()
+    onTestFinished(() => stub.restore())
+    const shown = vi.fn()
+    const hidden = vi.fn()
+    const { unmount } = render(<ScrollView onKeyboardDidShow={shown} onKeyboardDidHide={hidden} />)
+    focusField()
+
+    stub.setKeyboard(300)
+    await nextFrame()
+    expect(shown).toHaveBeenCalledTimes(1)
+    expect(shown.mock.calls[0]?.[0].endCoordinates.height).toBe(300)
+
+    stub.setKeyboard(0)
+    await nextFrame()
+    expect(hidden).toHaveBeenCalledTimes(1)
+
+    unmount()
+    expect(stub.listenerCount()).toBe(0)
+  })
+
+  test('a list passes the props to its ScrollView', async () => {
+    const stub = stubKeyboard()
+    onTestFinished(() => stub.restore())
+    const shown = vi.fn()
+    render(<FlatList data={[1]} renderItem={() => null} onKeyboardDidShow={shown} />)
+    focusField()
+    stub.setKeyboard(300)
+    await nextFrame()
+    expect(shown).toHaveBeenCalledTimes(1)
+    stub.setKeyboard(0)
+    await nextFrame()
+  })
+
+  test('a ScrollView with none of the props starts no keyboard watch', () => {
+    const stub = stubKeyboard()
+    onTestFinished(() => stub.restore())
+    render(<ScrollView />)
+    expect(stub.listenerCount()).toBe(0)
   })
 })

@@ -257,9 +257,9 @@ findNodeHandle, TurboModuleRegistry. Compat props: hrefAttrs and dataSet.
 
 NOT SUPPORTED YET, dropped: the responder props on View and Text (use
 PanResponder); onTextLayout on Text (use onLayout for the size);
-StickyHeaderComponent (stickyHeaderIndices works); the onKeyboard* props of
-ScrollView (use Keyboard events); onPress, onPressIn, onPressOut on TextInput
-(use onFocus); accessibilityActions and onAccessibilityAction.
+StickyHeaderComponent (stickyHeaderIndices works); onPress, onPressIn,
+onPressOut on TextInput (use onFocus); accessibilityActions and
+onAccessibilityAction.
 
 NOT IMPLEMENTED, do not import:
 - A Next.js plugin, and templates for a Vite app with and without server
@@ -525,6 +525,8 @@ ScrollView
   scroll settles. snapToOffsets with snapToStart or snapToEnd false always
   snaps when the scroll settles.
 - stickyHeaderIndices: vertical only. keyboardDismissMode: on-drag works.
+- onKeyboardDidShow and onKeyboardDidHide follow the Keyboard events.
+  onKeyboardWillShow and onKeyboardWillHide never fire, as on Android.
 - keyboardShouldPersistTaps works for a touch or a pen tap while a text
   field has the focus: never (default) lets the tap blur the field, handled
   keeps the focus when a pressable or responder takes the tap, always keeps

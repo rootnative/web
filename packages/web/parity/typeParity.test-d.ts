@@ -168,10 +168,6 @@ type ScrollViewGaps =
   | 'StickyHeaderComponent'
   | 'experimental_endDraggingSensitivityMultiplier'
   | 'innerViewRef'
-  | 'onKeyboardDidHide'
-  | 'onKeyboardDidShow'
-  | 'onKeyboardWillHide'
-  | 'onKeyboardWillShow'
   | 'scrollViewRef'
   | 'scrollsChildToFocus'
 

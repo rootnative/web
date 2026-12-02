@@ -14,6 +14,7 @@ import {
   type WheelEvent as ReactWheelEvent,
 } from 'react'
 
+import { Keyboard } from '../../apis/Keyboard'
 import { Platform } from '../../apis/Platform'
 import { StyleSheet } from '../../apis/StyleSheet'
 import { clearPersistTaps, setPersistTaps } from '../../events/keyboardTaps'
@@ -233,6 +234,10 @@ type ScrollAnchor = { element: HTMLElement; start: number }
 
 type ScrollHandlers = Pick<
   ScrollViewProps,
+  | 'onKeyboardDidHide'
+  | 'onKeyboardDidShow'
+  | 'onKeyboardWillHide'
+  | 'onKeyboardWillShow'
   | 'onScroll'
   | 'onScrollBeginDrag'
   | 'onScrollEndDrag'
@@ -250,6 +255,10 @@ export function ScrollView(props: ScrollViewProps): ReactElement {
     invertStickyHeaders,
     keyboardDismissMode,
     onContentSizeChange,
+    onKeyboardDidHide,
+    onKeyboardDidShow,
+    onKeyboardWillHide,
+    onKeyboardWillShow,
     onMomentumScrollBegin,
     onMomentumScrollEnd,
     onPointerDown,
@@ -317,6 +326,10 @@ export function ScrollView(props: ScrollViewProps): ReactElement {
   const handlers = useRef<ScrollHandlers>({})
   useEffect(() => {
     handlers.current = {
+      onKeyboardDidHide,
+      onKeyboardDidShow,
+      onKeyboardWillHide,
+      onKeyboardWillShow,
       onScroll,
       onScrollBeginDrag,
       onScrollEndDrag,
@@ -324,6 +337,34 @@ export function ScrollView(props: ScrollViewProps): ReactElement {
       onMomentumScrollEnd,
     }
   })
+
+  // As on native, the four props follow the events of `Keyboard`. Only a ScrollView with one of
+  // them listens: the first listener of `Keyboard` starts its watch of the page.
+  const listensToKeyboard =
+    onKeyboardDidHide !== undefined ||
+    onKeyboardDidShow !== undefined ||
+    onKeyboardWillHide !== undefined ||
+    onKeyboardWillShow !== undefined
+  useEffect(() => {
+    if (!listensToKeyboard) return
+    const subscriptions = [
+      Keyboard.addListener('keyboardDidHide', (event) =>
+        handlers.current.onKeyboardDidHide?.(event),
+      ),
+      Keyboard.addListener('keyboardDidShow', (event) =>
+        handlers.current.onKeyboardDidShow?.(event),
+      ),
+      Keyboard.addListener('keyboardWillHide', (event) =>
+        handlers.current.onKeyboardWillHide?.(event),
+      ),
+      Keyboard.addListener('keyboardWillShow', (event) =>
+        handlers.current.onKeyboardWillShow?.(event),
+      ),
+    ]
+    return () => {
+      for (const subscription of subscriptions) subscription.remove()
+    }
+  }, [listensToKeyboard])
 
   const snap = useRef({
     horizontal,

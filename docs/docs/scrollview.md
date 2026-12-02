@@ -26,12 +26,13 @@ A `ScrollView` scrolls its own box, not the document. On a phone, the address ba
 
 ## Scroll events
 
-| Event                                          | On the web                                                                                                                                                                              |
-| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onScroll`                                     | One event per frame. `nativeEvent` is the DOM event with `contentOffset`, `contentSize`, `layoutMeasurement`, `contentInset` (zeros), and `zoomScale` (1) added. There's no `velocity`. |
-| `onScrollBeginDrag`, `onScrollEndDrag`         | A scroll while a pointer is down is a drag: a finger, or a mouse on the scrollbar. The drag ends when the pointer comes up.                                                             |
-| `onMomentumScrollBegin`, `onMomentumScrollEnd` | A scroll after the release is momentum. So is a scroll with no pointer down: the wheel, the keyboard, or `scrollTo`.                                                                    |
-| `onContentSizeChange`                          | Gets the width and height of the content, after mount and after each change.                                                                                                            |
+| Event                                          | On the web                                                                                                                                                                                                            |
+| ---------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onScroll`                                     | One event per frame. `nativeEvent` is the DOM event with `contentOffset`, `contentSize`, `layoutMeasurement`, `contentInset` (zeros), and `zoomScale` (1) added. There's no `velocity`.                               |
+| `onScrollBeginDrag`, `onScrollEndDrag`         | A scroll while a pointer is down is a drag: a finger, or a mouse on the scrollbar. The drag ends when the pointer comes up.                                                                                           |
+| `onMomentumScrollBegin`, `onMomentumScrollEnd` | A scroll after the release is momentum. So is a scroll with no pointer down: the wheel, the keyboard, or `scrollTo`.                                                                                                  |
+| `onContentSizeChange`                          | Gets the width and height of the content, after mount and after each change.                                                                                                                                          |
+| `onKeyboardDidShow`, `onKeyboardDidHide`       | Follow the [`Keyboard`](/keyboard) events: they fire when the on-screen keyboard of a phone or a tablet shows, changes its height, or hides. `onKeyboardWillShow` and `onKeyboardWillHide` never fire, as on Android. |
 
 The scroll ends at the browser's `scrollend` event. A browser without `scrollend` ends it 150 ms after the last scroll event. A scroll with the mouse wheel ends when no wheel event comes for 150 ms. So a quick spin of the wheel is one scroll.
 
