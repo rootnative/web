@@ -547,8 +547,15 @@ describe('PanResponder', () => {
           <View testID="elsewhere" style={{ width: 300, height: 100 }} />
         </View>,
       )
+      // Chromium can send the first touch of a page as one that the page can cancel, also where
+      // nothing listens: after a failure screenshot, or after other test files in the same page
+      // (CI, 2026-12-02). One touch sequence and two frames first clear that state. If the views
+      // block the touch, the drag that the test measures blocks too.
+      await realDrag(byTestId(container, 'elsewhere'), 40, 'y')
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+
       const cancelable: boolean[] = []
-      // For the failure message: CI on Linux failed the first check, and macOS passes it.
+      // For the failure message.
       const events: string[] = []
       const record = (event: TouchEvent): void => {
         if (event.type === 'touchmove') cancelable.push(event.cancelable)
