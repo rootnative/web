@@ -54,6 +54,8 @@ When a responder asks for a gesture that another one holds, the holder's `onPanR
 
 The event that grants the gesture goes on to the new responder, as on native. A touch start that grants also calls `onPanResponderStart`. A move that grants also calls `onPanResponderMove`, with `dx` and `dy` at 0.
 
+A touch that starts in a text field, such as a `TextInput`, doesn't ask `onStartShouldSetPanResponder`, because on native the field is a responder of its own. The `Capture` callback still asks, and `onMoveShouldSetPanResponder` can take the drag, as on native.
+
 ## Gesture state
 
 | Field                 | On the web                                                                           |

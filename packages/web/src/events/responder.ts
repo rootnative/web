@@ -193,6 +193,21 @@ const toResponderEvent = (
   return event as unknown as GestureResponderEvent
 }
 
+const textField =
+  'input:not([type]),input[type="text"],input[type="password"],input[type="search"],' +
+  'input[type="email"],input[type="tel"],input[type="url"],input[type="number"],textarea,' +
+  '[contenteditable]:not([contenteditable="false"])'
+
+// On native, a TextInput is a responder of its own that says yes at the start, so a view above it
+// isn't asked in the bubble phase. It still allows a termination, so a view that asks on a move
+// can take the drag.
+const startsInTextField = (event: ReactPointerEvent<HTMLElement>): boolean => {
+  const { currentTarget, target } = event
+  if (!(target instanceof Element)) return false
+  const field = target.closest(textField)
+  return field !== null && currentTarget.contains(field)
+}
+
 const pointerOf = (event: ReactPointerEvent<HTMLElement>): Pointer => ({
   id: event.pointerId,
   clientX: event.clientX,
@@ -290,8 +305,8 @@ const createHandlers = (responder: Responder): GestureResponderHandlers => {
       if (capture) config.onResponderStart?.(responderEvent)
       return
     }
-    // A pressable below took the start, as the deepest responder does on native.
-    if (!capture && isPressClaimed(event.nativeEvent)) return
+    // A pressable or a text field below took the start, as the deepest responder does on native.
+    if (!capture && (isPressClaimed(event.nativeEvent) || startsInTextField(event))) return
     const granted = negotiate(
       responder,
       event,

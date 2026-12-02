@@ -368,7 +368,9 @@ View
   work as on native, with a mouse, a pen, or a finger, and share one gesture
   with PanResponder and Pressable. The view captures the pointer at the
   grant. A touch scroll takes the gesture (onResponderTerminate) unless
-  onResponderGrant returns true. A view with onMoveShouldSetResponder holds a
+  onResponderGrant returns true. A touch that starts in a text field doesn't
+  ask onStartShouldSetResponder above it (the field is a responder on native);
+  Capture and a move still can. A view with onMoveShouldSetResponder holds a
   one-finger touch until it decides, unless something scrolls along the move.
   hitSlop on a View does nothing. A view with panHandlers and responder props
   uses the panHandlers, with a development warning.
@@ -862,7 +864,8 @@ StatusBar
   The element captures the pointer at the grant. Negotiation works as on
   native. The event that grants goes on to the new responder: a start that
   grants calls onPanResponderStart, a move that grants calls
-  onPanResponderMove (dx and dy 0). dx and dy are CSS pixels; vx and vy are
+  onPanResponderMove (dx and dy 0). A touch that starts in a text field
+  doesn't ask onStartShouldSetPanResponder. dx and dy are CSS pixels; vx and vy are
   pixels per millisecond.
   getInteractionHandle() is null.
 - Easing: every curve and helper of React Native, with the same math. ease is

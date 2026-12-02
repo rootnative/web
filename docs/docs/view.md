@@ -53,6 +53,7 @@ The 12 responder props of React Native work with a mouse, a pen, or a finger:
 
 - The negotiation is the same as on native. The `Capture` callbacks ask from the parent to the child, and the others from the child to the parent. One view holds the gesture at a time. When another view asks for it, `onResponderTerminationRequest` of the holder decides.
 - A view, a [`PanResponder`](/panresponder), and a [`Pressable`](/pressable) share that one gesture. A pressable inside a responder view takes a tap first, as on native.
+- A touch that starts in a text field, such as a [`TextInput`](/textinput), doesn't ask the views above it with `onStartShouldSetResponder`, because on native the field is a responder of its own. `onStartShouldSetResponderCapture` still asks, and a view with `onMoveShouldSetResponder` can take the drag, as on native.
 - The event has the touch fields of React Native, such as `nativeEvent.locationX`, `pageX`, `touches`, and `changedTouches`.
 - At the grant, the view captures the pointer, so the moves come to it also outside its box.
 - A touch scroll of the page or of a [`ScrollView`](/scrollview) takes the gesture, and the view gets `onResponderTerminate`. Return `true` from `onResponderGrant` to stop the scroll while the view holds the gesture, as on Android.

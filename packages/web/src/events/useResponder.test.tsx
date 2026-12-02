@@ -1,5 +1,6 @@
-import { act } from 'react'
+import { act, type ReactNode } from 'react'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { cdp, server } from 'vitest/browser'
 
 import { PanResponder, resetPanResponder } from '../apis/PanResponder'
 import { Image } from '../components/Image'
@@ -489,6 +490,95 @@ describe('the touch rules of a responder view', () => {
       expect(sendTouch(plain, 'touchmove', 30, 12).defaultPrevented).toBe(false)
       pointer(plain, 'pointerup', 30, 12)
       sendTouch(plain, 'touchend', 30, 12)
+    },
+  )
+})
+
+// A text input, a multiline one, and an element with `contenteditable`.
+const fields = (): ReactNode => (
+  <>
+    <TextInput testID="input" />
+    <TextInput testID="textarea" multiline />
+    <View testID="editable" ref={(node) => node?.setAttribute('contenteditable', 'true')} />
+  </>
+)
+
+describe('a touch that starts in a text field', () => {
+  test('a view above gets no bubble yes at the start, as above a TextInput on native', () => {
+    const view = recorder({ onStartShouldSetResponder: yes })
+    const { container } = render(<View {...view.props}>{fields()}</View>)
+    for (const id of ['input', 'textarea', 'editable']) {
+      const target = byTestId(container, id)
+      pointer(target, 'pointerdown', 5, 5)
+      pointer(target, 'pointerup', 5, 5)
+    }
+    expect(view.log).toEqual([])
+  })
+
+  test('a PanResponder above gets no bubble yes either', () => {
+    const grant = vi.fn()
+    const pan = PanResponder.create({
+      onStartShouldSetPanResponder: yes,
+      onPanResponderGrant: grant,
+    })
+    const { container } = render(<View {...pan.panHandlers}>{fields()}</View>)
+    const target = byTestId(container, 'input')
+    pointer(target, 'pointerdown', 5, 5)
+    pointer(target, 'pointerup', 5, 5)
+    expect(grant).not.toHaveBeenCalled()
+  })
+
+  test('a capture yes still takes it, and so does a move yes, as on native', () => {
+    const capture = recorder({ onStartShouldSetResponderCapture: yes })
+    const first = render(<View {...capture.props}>{fields()}</View>)
+    const input = byTestId(first.container, 'input')
+    pointer(input, 'pointerdown', 5, 5)
+    expect(capture.calls['grant']).toBe(1)
+    pointer(input, 'pointerup', 5, 5)
+    cleanup()
+    resetPanResponder()
+
+    const move = recorder({ onMoveShouldSetResponder: yes })
+    const second = render(<View {...move.props}>{fields()}</View>)
+    const field = byTestId(second.container, 'input')
+    pointer(field, 'pointerdown', 5, 5)
+    expect(move.calls['grant']).toBeUndefined()
+    pointer(field, 'pointermove', 15, 5)
+    expect(move.log).toEqual(['onMoveShouldSetResponder', 'grant', 'move'])
+    pointer(field, 'pointerup', 15, 5)
+  })
+
+  test.runIf(server.browser === 'chromium')(
+    'a mouse drag in the field still selects its text in Chromium',
+    async () => {
+      const view = recorder({ onStartShouldSetResponder: yes })
+      const { container } = render(
+        <View {...view.props}>
+          <TextInput testID="input" defaultValue="hello world" style={{ width: 200 }} />
+        </View>,
+      )
+      const element = byTestId(container, 'input') as HTMLInputElement
+      const rect = element.getBoundingClientRect()
+      // CDP takes the point in the page of the test runner, which holds this page in a frame.
+      const runner = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0 }
+      const y = runner.top + rect.top + rect.height / 2
+      const session = cdp()
+      const mouse = (kind: 'mousePressed' | 'mouseMoved' | 'mouseReleased', x: number) =>
+        session.send('Input.dispatchMouseEvent', {
+          type: kind,
+          x: runner.left + rect.left + x,
+          y,
+          button: 'left',
+          buttons: kind === 'mouseReleased' ? 0 : 1,
+          clickCount: 1,
+        })
+      await mouse('mousePressed', 2)
+      for (let x = 20; x <= 160; x += 20) await mouse('mouseMoved', x)
+      await mouse('mouseReleased', 160)
+      await vi.waitFor(() =>
+        expect((element.selectionEnd ?? 0) - (element.selectionStart ?? 0)).toBeGreaterThan(3),
+      )
+      expect(view.log).toEqual([])
     },
   )
 })

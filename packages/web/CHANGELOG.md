@@ -19,6 +19,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Fixed
 
+- **A touch that starts in a text field doesn't ask `onStartShouldSetPanResponder` or `onStartShouldSetResponder` above it, as on native, where the field is a responder of its own.** Before, a responder above a `TextInput` took each touch that started in the field, and got its grant and its moves. The `Capture` callbacks still ask, and a responder that asks on a move can still take the drag. See [Responder props](https://rootnative.github.io/web/view#responder-props).
 - **A `PanResponder` that takes the gesture on a move gets that move in `onPanResponderMove`, and no `onPanResponderStart`, as on native.** Before, the move that granted called `onPanResponderStart` and not `onPanResponderMove`, so a drag missed its first move. A grant on a touch start still calls `onPanResponderStart`. See [PanResponder](https://rootnative.github.io/web/panresponder).
 
 ## [0.0.11] - 2026-12-02
