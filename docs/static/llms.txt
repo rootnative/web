@@ -172,7 +172,14 @@ ReferenceError. Add it to ssr.noExternal.
 
 ## From react-native-web
 
-App code stays. Change: flat accessibility props (accessibilityDisabled) to
+App code stays. Order: install the package for the setup and remove
+react-native-web (Expo: @rootnative/web-expo and withRootNative; React Native
+CLI: @rootnative/web-metro; Vite: @rootnative/web and its plugin, remove the
+alias from react-native to react-native-web, and mount with createRoot from
+react-dom/client in place of AppRegistry.runApplication, which
+@rootnative/web doesn't have); map Jest; make the changes;
+remove the workarounds; check the changed behavior.
+Change: flat accessibility props (accessibilityDisabled) to
 aria-* props; CheckBox, Picker, ProgressBar (not React Native APIs) to a
 library; @expo/html-elements to View and Text with a role; Jest (see Expo).
 Remove web-only workarounds, because these work here and not in
@@ -188,6 +195,13 @@ Changes with no code change: isScreenReaderEnabled() resolves false
 a mouse); a tap outside a focused TextInput keeps the keyboard, as on native;
 accessibilityRole="search" renders role="searchbox" (react-native-web: the
 search landmark; use role="search" for the landmark).
+Messages: "react-native-web is not installed" (Expo's CLI): ignore it, and
+don't install react-native-web. "Unable to resolve react-native-web/dist/..."
+(Metro): a library imports a react-native-web internal file. "Could not
+locate module react-native mapped as" (Jest): map react-native to
+@rootnative/web-expo. "<Name> is not in @rootnative/web yet": a name that only
+react-native-web has. "<prop> is a react-native-web prop" (development): use
+the aria-* prop that the warning names.
 
 ## Benchmarks
 
