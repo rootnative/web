@@ -851,7 +851,10 @@ StatusBar
   scrolls along the move. To take a drag along a scroll, set touchAction in
   the style, for example 'none'.
   The element captures the pointer at the grant. Negotiation works as on
-  native. dx and dy are CSS pixels; vx and vy are pixels per millisecond.
+  native. The event that grants goes on to the new responder: a start that
+  grants calls onPanResponderStart, a move that grants calls
+  onPanResponderMove (dx and dy 0). dx and dy are CSS pixels; vx and vy are
+  pixels per millisecond.
   getInteractionHandle() is null.
 - Easing: every curve and helper of React Native, with the same math. ease is
   cubic-bezier(0.42, 0, 1, 1) (CSS ease-in, not CSS ease). bezier throws for

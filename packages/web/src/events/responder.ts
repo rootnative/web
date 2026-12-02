@@ -221,7 +221,6 @@ const grant = (
     }
   }
   responder.blocksNative = responder.config.onResponderGrant?.(responderEvent) === true
-  responder.config.onResponderStart?.(responderEvent)
 }
 
 const releaseCapture = (responder: Responder): void => {
@@ -245,27 +244,29 @@ const finish = (responder: Responder): void => {
   responder.tracker?.finish()
 }
 
-// Asks a should-set callback and, on yes, negotiates with the current responder.
+// Asks a should-set callback and, on yes, negotiates with the current responder. True when the
+// responder gets the gesture.
 const negotiate = (
   responder: Responder,
   event: ReactPointerEvent<HTMLElement>,
   responderEvent: GestureResponderEvent,
   predicate: Predicate | undefined,
-): void => {
-  if (current === responder) return
-  if (current !== null && grantEvent === event.nativeEvent) return
-  if (predicate === undefined || !predicate(responderEvent)) return
+): boolean => {
+  if (current === responder) return false
+  if (current !== null && grantEvent === event.nativeEvent) return false
+  if (predicate === undefined || !predicate(responderEvent)) return false
 
   if (current !== null) {
     const holder = current
     if (holder.config.onResponderTerminationRequest?.(responderEvent) === false) {
       responder.config.onResponderReject?.(responderEvent)
-      return
+      return false
     }
     holder.config.onResponderTerminate?.(responderEvent)
     finish(holder)
   }
   grant(responder, event, responderEvent)
+  return true
 }
 
 const createHandlers = (responder: Responder): GestureResponderHandlers => {
@@ -291,12 +292,14 @@ const createHandlers = (responder: Responder): GestureResponderHandlers => {
     }
     // A pressable below took the start, as the deepest responder does on native.
     if (!capture && isPressClaimed(event.nativeEvent)) return
-    negotiate(
+    const granted = negotiate(
       responder,
       event,
       responderEvent,
       capture ? config.onStartShouldSetResponderCapture : config.onStartShouldSetResponder,
     )
+    // As on native, the event that grants goes on to the new responder: a start as a start.
+    if (granted) config.onResponderStart?.(responderEvent)
   }
 
   const move = (event: ReactPointerEvent<HTMLElement>, capture: boolean): void => {
@@ -313,12 +316,14 @@ const createHandlers = (responder: Responder): GestureResponderHandlers => {
       if (capture) config.onResponderMove?.(responderEvent)
       return
     }
-    negotiate(
+    const granted = negotiate(
       responder,
       event,
       responderEvent,
       capture ? config.onMoveShouldSetResponderCapture : config.onMoveShouldSetResponder,
     )
+    // A move that grants is a move of the new responder, not a start.
+    if (granted) config.onResponderMove?.(responderEvent)
   }
 
   const end = (event: ReactPointerEvent<HTMLElement>, cancel: boolean): void => {

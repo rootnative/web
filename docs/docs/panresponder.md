@@ -52,6 +52,8 @@ One responder holds a gesture at a time, as on native. The should-set callbacks 
 
 When a responder asks for a gesture that another one holds, the holder's `onPanResponderTerminationRequest` decides. `true` (the default) moves the gesture: the holder gets `onPanResponderTerminate`, and the new one gets `onPanResponderGrant`. `false` keeps it, and the asker gets `onPanResponderReject`.
 
+The event that grants the gesture goes on to the new responder, as on native. A touch start that grants also calls `onPanResponderStart`. A move that grants also calls `onPanResponderMove`, with `dx` and `dy` at 0.
+
 ## Gesture state
 
 | Field                 | On the web                                                                           |

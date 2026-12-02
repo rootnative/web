@@ -16,6 +16,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 - **The development warning for a flat accessibility prop of react-native-web, such as `accessibilityDisabled`, has a link to the steps.** It goes to [From react-native-web](https://rootnative.github.io/web/from-react-native-web#changes-you-make).
 
+### Fixed
+
+- **A `PanResponder` that takes the gesture on a move gets that move in `onPanResponderMove`, and no `onPanResponderStart`, as on native.** Before, the move that granted called `onPanResponderStart` and not `onPanResponderMove`, so a drag missed its first move. A grant on a touch start still calls `onPanResponderStart`. See [PanResponder](https://rootnative.github.io/web/panresponder).
+
 ## [0.0.11] - 2026-12-02
 
 ### Added

@@ -174,7 +174,7 @@ describe('PanResponder', () => {
     )
   })
 
-  test('a move can set the responder; dx resets at the grant', () => {
+  test('a move can set the responder; dx resets at the grant, and that move is a move', () => {
     const config = spyConfig({
       onMoveShouldSetPanResponder: vi.fn(byDx(5)),
     })
@@ -191,9 +191,12 @@ describe('PanResponder', () => {
     const state = config.onPanResponderGrant.mock.calls[0]?.[1] as Record<string, number>
     expect(state.x0).toBe(8)
     expect(state.dx).toBe(0)
+    // As on native: the move that grants goes to onPanResponderMove, and no start comes.
+    expect(config.onPanResponderMove).toHaveBeenCalledTimes(1)
+    expect(config.onPanResponderStart).not.toHaveBeenCalled()
 
     pointer(element, 'pointermove', 18, 0)
-    const moved = config.onPanResponderMove.mock.calls[0]?.[1] as Record<string, number>
+    const moved = config.onPanResponderMove.mock.calls[1]?.[1] as Record<string, number>
     expect(moved.dx).toBe(10)
   })
 
@@ -260,10 +263,12 @@ describe('PanResponder', () => {
     expect(child.onPanResponderTerminationRequest).toHaveBeenCalledTimes(1)
     expect(child.onPanResponderTerminate).toHaveBeenCalledTimes(1)
     expect(parent.onPanResponderGrant).toHaveBeenCalledTimes(1)
+    // As on native, the move that grants is the first move of the parent.
+    expect(parent.onPanResponderMove).toHaveBeenCalledTimes(1)
     expect(child.onPanResponderMove).toHaveBeenCalledTimes(1)
 
     pointer(target, 'pointermove', 40, 0)
-    expect(parent.onPanResponderMove).toHaveBeenCalledTimes(1)
+    expect(parent.onPanResponderMove).toHaveBeenCalledTimes(2)
     expect(child.onPanResponderMove).toHaveBeenCalledTimes(1)
     pointer(target, 'pointerup', 40, 0)
     expect(parent.onPanResponderRelease).toHaveBeenCalledTimes(1)
