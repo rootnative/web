@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- **A development warning for a prop that React Native has and `@rootnative/web` doesn't support yet.** The responder props, such as `onStartShouldSetResponder` and `onResponderMove`, `onTextLayout`, and `StickyHeaderComponent` each warn one time, with a link to [Props that don't work yet](https://rootnative.github.io/web/status#props-that-dont-work-yet). Before, the package dropped them with no message, so a gesture or a callback did nothing.
+
 ### Changed
 
 - **The development warning for a flat accessibility prop of react-native-web, such as `accessibilityDisabled`, has a link to the steps.** It goes to [From react-native-web](https://rootnative.github.io/web/from-react-native-web#changes-you-make).

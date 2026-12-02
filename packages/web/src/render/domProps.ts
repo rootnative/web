@@ -82,13 +82,40 @@ const rnwAccessibilityToAria: ReadonlyMap<string, string> = new Map([
   ['accessibilityColumnSpan', 'aria-colspan'],
 ])
 
-const warnRNWAccessibility = (name: string): void => {
+// React Native has these props on each platform, and this package doesn't support them yet. The
+// warning tells the developer why a gesture or a callback does nothing. Remove a name when its
+// prop works. `accessibilityActions` isn't here: libraries send it for the native screen readers
+// and handle the web on their own, so the app can't act on a warning.
+const unsupportedProps: ReadonlySet<string> = new Set([
+  'onStartShouldSetResponder',
+  'onStartShouldSetResponderCapture',
+  'onMoveShouldSetResponder',
+  'onMoveShouldSetResponderCapture',
+  'onResponderGrant',
+  'onResponderReject',
+  'onResponderStart',
+  'onResponderMove',
+  'onResponderEnd',
+  'onResponderRelease',
+  'onResponderTerminate',
+  'onResponderTerminationRequest',
+  'onTextLayout',
+  'StickyHeaderComponent',
+])
+
+const warnDropped = (name: string): void => {
   const aria = rnwAccessibilityToAria.get(name)
-  if (aria === undefined) return
-  warnOnce(
-    `rnw-prop-${name}`,
-    `${name} is a react-native-web prop. React Native doesn't have it, so it's dropped. Use ${aria}. See https://rootnative.github.io/web/from-react-native-web#changes-you-make`,
-  )
+  if (aria !== undefined) {
+    warnOnce(
+      `rnw-prop-${name}`,
+      `${name} is a react-native-web prop. React Native doesn't have it, so it's dropped. Use ${aria}. See https://rootnative.github.io/web/from-react-native-web#changes-you-make`,
+    )
+  } else if (unsupportedProps.has(name)) {
+    warnOnce(
+      `unsupported-prop-${name}`,
+      `${name} doesn't work on the web yet, so it's dropped. See https://rootnative.github.io/web/status#props-that-dont-work-yet`,
+    )
+  }
 }
 
 export const domEventHandlers: ReadonlySet<string> = new Set([
@@ -120,7 +147,7 @@ export const toDOMProps = (props: Input): DOMProps => {
     ) {
       out[name] = value
     } else {
-      warnRNWAccessibility(name)
+      warnDropped(name)
     }
   }
 

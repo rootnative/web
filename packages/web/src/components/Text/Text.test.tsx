@@ -4,6 +4,7 @@ import { userEvent } from 'vitest/browser'
 
 import { LONGHAND_PRECEDENCE } from '../../style/registry'
 import { cleanup, render } from '../../test/render'
+import { resetWarnings } from '../../utils/warn'
 import { Pressable } from '../Pressable'
 import { View } from '../View'
 import { Text, TextAncestorContext } from './index'
@@ -53,6 +54,27 @@ describe('Text', () => {
     expect(computed.color).toBe('rgb(0, 0, 0)')
     expect(computed.whiteSpace).toBe('pre-wrap')
     expect(computed.fontFamily).toContain('system-ui')
+  })
+
+  test('onTextLayout warns once, links to the docs, and is dropped', () => {
+    resetWarnings()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const props: object = { onTextLayout: () => {} }
+    const { container } = render(
+      <View>
+        <Text {...props}>One</Text>
+        <Text {...props}>Two</Text>
+      </View>,
+    )
+    const element = first(container).firstElementChild
+    expect(element?.getAttributeNames().filter((name) => /textlayout/i.test(name))).toEqual([])
+    expect(error).not.toHaveBeenCalled()
+    expect(warn.mock.calls.map((call) => String(call[0]))).toEqual([
+      "[@rootnative/web] onTextLayout doesn't work on the web yet, so it's dropped. See https://rootnative.github.io/web/status#props-that-dont-work-yet",
+    ])
+    error.mockRestore()
+    warn.mockRestore()
   })
 
   test('is a block-level flex item inside a View', () => {

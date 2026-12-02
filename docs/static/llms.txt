@@ -181,7 +181,10 @@ react-dom/client in place of AppRegistry.runApplication, which
 remove the workarounds; check the changed behavior.
 Change: flat accessibility props (accessibilityDisabled) to
 aria-* props; CheckBox, Picker, ProgressBar (not React Native APIs) to a
-library; @expo/html-elements to View and Text with a role; Jest (see Expo).
+library; @expo/html-elements to View and Text with a role; Jest (see Expo);
+the responder props on View or Text (onStartShouldSetResponder,
+onResponderMove, ...) to PanResponder, with the same callbacks named
+onStartShouldSetPanResponder, onPanResponderMove, ...
 Remove web-only workarounds, because these work here and not in
 react-native-web 0.21: Space presses a Pressable of any role (an app
 onKeyDown that presses on Space must call preventDefault(), or onPress fires
@@ -251,6 +254,12 @@ Easing, LayoutAnimation, usePressability.
 
 Compat, for libraries only, do not call in app code: unstable_createElement,
 findNodeHandle, TurboModuleRegistry. Compat props: hrefAttrs and dataSet.
+
+NOT SUPPORTED YET, dropped: the responder props on View and Text (use
+PanResponder); onTextLayout on Text (use onLayout for the size);
+StickyHeaderComponent (stickyHeaderIndices works); the onKeyboard* props of
+ScrollView (use Keyboard events); onPress, onPressIn, onPressOut on TextInput
+(use onFocus); accessibilityActions and onAccessibilityAction.
 
 NOT IMPLEMENTED, do not import:
 - A Next.js plugin, and templates for a Vite app with and without server

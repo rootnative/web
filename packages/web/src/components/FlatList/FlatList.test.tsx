@@ -5,6 +5,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest'
 import { mount, renderOutsideAct } from '../../test/mount'
 import { render } from '../../test/render'
 import { canTouch, sendTouch } from '../../test/touch'
+import { resetWarnings } from '../../utils/warn'
 import { RefreshControl } from '../RefreshControl'
 import { ScrollView } from '../ScrollView'
 import type { ScrollViewProps } from '../ScrollView/types'
@@ -208,6 +209,26 @@ describe('FlatList', () => {
     const first = cellsOf(container)[0] as HTMLElement
     expect(getComputedStyle(first).position).toBe('sticky')
     expect(first.textContent).toBe('Header')
+  })
+
+  test('StickyHeaderComponent warns once, links to the docs, and the default sticky header stays', () => {
+    resetWarnings()
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const props: object = { StickyHeaderComponent: View }
+    const { container } = mount(
+      <FlatList
+        data={items(3)}
+        renderItem={renderRow}
+        stickyHeaderIndices={[0]}
+        style={{ height: 100 }}
+        {...props}
+      />,
+    )
+    expect(getComputedStyle(cellsOf(container)[0] as HTMLElement).position).toBe('sticky')
+    expect(warn.mock.calls.map((call) => String(call[0]))).toEqual([
+      "[@rootnative/web] StickyHeaderComponent doesn't work on the web yet, so it's dropped. See https://rootnative.github.io/web/status#props-that-dont-work-yet",
+    ])
+    warn.mockRestore()
   })
 
   test('keyExtractor defaults to key, then id, then the index', async () => {
