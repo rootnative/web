@@ -70,6 +70,38 @@ describe('Dimensions', () => {
     expect(handler).not.toHaveBeenCalled()
   })
 
+  test('change fires when the root font size changes', async () => {
+    const handler = vi.fn()
+    Dimensions.addEventListener('change', handler)
+
+    document.documentElement.style.fontSize = '20px'
+
+    await expect.poll(() => handler.mock.calls.length).toBe(1)
+    expect(handler.mock.calls[0]?.[0].window.fontScale).toBe(1.25)
+    expect(handler.mock.calls[0]?.[0].screen.fontScale).toBe(1.25)
+    expect(Dimensions.get('window').fontScale).toBe(1.25)
+  })
+
+  test('change does not fire when the font size watch starts', async () => {
+    const handler = vi.fn()
+    Dimensions.addEventListener('change', handler)
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    expect(handler).not.toHaveBeenCalled()
+  })
+
+  test('a listener works without ResizeObserver, as in jsdom', () => {
+    vi.stubGlobal('ResizeObserver', undefined)
+    try {
+      const handler = vi.fn()
+      Dimensions.addEventListener('change', handler)
+      setInnerSize(320, 480)
+      window.dispatchEvent(new Event('resize'))
+      expect(handler).toHaveBeenCalledTimes(1)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   test('remove stops the handler', () => {
     const handler = vi.fn()
     Dimensions.addEventListener('change', handler).remove()

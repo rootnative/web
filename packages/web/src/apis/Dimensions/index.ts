@@ -56,10 +56,30 @@ const update = (): void => {
   for (const handler of handlers) handler(value)
 }
 
+let stopFontScaleWatch: (() => void) | undefined
+
+// No event fires when the root font size changes. A probe 1rem wide resizes with it.
+const watchFontScale = (): (() => void) | undefined => {
+  if (typeof ResizeObserver !== 'function') return undefined
+  const probe = document.createElement('div')
+  probe.setAttribute('aria-hidden', 'true')
+  probe.style.cssText =
+    'position:fixed;top:0;left:0;width:1rem;height:0;overflow:hidden;visibility:hidden;pointer-events:none'
+  const parent = document.body ?? document.documentElement
+  parent.append(probe)
+  const observer = new ResizeObserver(update)
+  observer.observe(probe)
+  return () => {
+    observer.disconnect()
+    probe.remove()
+  }
+}
+
 const listen = (): void => {
   if (listening || !hasDOM()) return
   listening = true
   window.addEventListener('resize', update)
+  stopFontScaleWatch = watchFontScale()
 }
 
 export const Dimensions: {
@@ -67,7 +87,7 @@ export const Dimensions: {
   addEventListener: (type: 'change', handler: DimensionsChangeHandler) => EmitterSubscription
 } = {
   get(dimension) {
-    // Only the resize listener keeps the cache fresh. Before it starts, read again.
+    // Only the listeners keep the cache fresh. Before they start, read again.
     const value = current === null || !listening ? refresh() : current
     return value[dimension]
   },
@@ -86,5 +106,7 @@ export const resetDimensions = (): void => {
   current = null
   handlers.clear()
   if (listening) window.removeEventListener('resize', update)
+  stopFontScaleWatch?.()
+  stopFontScaleWatch = undefined
   listening = false
 }

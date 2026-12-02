@@ -10,6 +10,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Fixed
 
+- **`Dimensions` fires `change`, and `useWindowDimensions()` renders again, when the root font size changes.** For example, when a style sets a new `font-size` on `<html>`. Before, `fontScale` kept the old value until the window resized. To see the change, the package adds a hidden `<div>`, `1rem` wide, to the page when the first listener starts. See [Dimensions](https://rootnative.github.io/web/dimensions#api).
 - **`resizeMode: 'center'` shrinks an image that is bigger than its box, as on native.** Before, the image kept its own size, so the box clipped it. An image smaller than the box stays at its own size in the middle, as before. With a `tintColor`, a large image still doesn't shrink.
 - **`objectFit: 'none'` in the style of an `Image` works as `resizeMode: 'none'`, as on native.** Before, it worked as `center`, so the image sat in the middle of the box.
 - **`fontVariationSettings` as an object, such as `{ wght: 600 }`, sets the axes of a variable font.** Before, the style wrote `[object Object]`, which isn't valid CSS, so the font kept its default axes. A string works as before.

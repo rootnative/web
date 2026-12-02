@@ -2783,7 +2783,7 @@ Prefer `useWindowDimensions()` in a component. It renders again when the size ch
 | `Dimensions.get('window')`, `get('screen')` | The current values.                                                                |
 | `Dimensions.addEventListener('change', fn)` | Calls `fn` with `{ window, screen }` when a value changes. Returns `{ remove() }`. |
 
-The browser reports a change on `resize`. A zoom that changes `devicePixelRatio` resizes the viewport too, so it counts.
+The browser reports a change on `resize`. A zoom that changes `devicePixelRatio` resizes the viewport too, so it counts. A new root font size counts too, for example a style that sets `font-size` on `<html>`. To see it, the package adds a hidden `<div>`, `1rem` wide, to the page.
 
 ## On the server
 

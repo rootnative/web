@@ -726,7 +726,8 @@ StatusBar
 - Dimensions: window is innerWidth and innerHeight. screen is the display.
   scale is devicePixelRatio. fontScale is the root font size divided by 16.
   get('window' | 'screen'). addEventListener('change', fn) returns
-  { remove() }.
+  { remove() }. change fires on resize, and on a new root font size (a hidden
+  1rem probe with a ResizeObserver).
 - Appearance: getColorScheme() returns the override, else
   prefers-color-scheme. setColorScheme('light' | 'dark') overrides it for the
   app and sets color-scheme on <html>. null or 'unspecified' clears it.
