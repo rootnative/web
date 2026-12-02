@@ -2,7 +2,12 @@ import type { Ref } from 'react'
 
 import type { GestureResponderEvent } from '../../events/types'
 import type { TouchableTVProps } from '../TouchableWithoutFeedback/types'
-import type { AccessibilityState, HostInstance } from '../View/types'
+import type {
+  AccessibilityActionEvent,
+  AccessibilityActionInfo,
+  AccessibilityState,
+  HostInstance,
+} from '../View/types'
 
 // An interface, as in React Native, so a library can add props with a module augmentation.
 export interface ButtonProps extends TouchableTVProps {
@@ -28,7 +33,7 @@ export interface ButtonProps extends TouchableTVProps {
   'aria-label'?: string | undefined
   'aria-selected'?: boolean | undefined
   // The web ignores them.
-  accessibilityActions?: ReadonlyArray<{ name: string; label?: string | undefined }> | undefined
-  onAccessibilityAction?: ((event: unknown) => unknown) | undefined
+  accessibilityActions?: ReadonlyArray<AccessibilityActionInfo> | undefined
+  onAccessibilityAction?: ((event: AccessibilityActionEvent) => unknown) | undefined
   touchSoundDisabled?: boolean | undefined
 }

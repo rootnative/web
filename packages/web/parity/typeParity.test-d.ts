@@ -81,13 +81,11 @@ type ExportGaps =
 
 // Every component lacks these.
 type AccessibilityGaps =
-  | 'accessibilityActions'
   | 'accessibilityIgnoresInvertColors'
   | 'accessibilityLanguage'
   | 'accessibilityLargeContentTitle'
   | 'accessibilityRespondsToUserInteraction'
   | 'accessibilityShowsLargeContentViewer'
-  | 'onAccessibilityAction'
   | 'screenReaderFocusable'
 
 // `TextInput` doesn't take the responder props: on native, its press responder sets them.

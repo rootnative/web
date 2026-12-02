@@ -28,11 +28,7 @@ The latest release is [`0.0.11`](https://www.npmjs.com/package/@rootnative/web) 
 
 ## Props that don't work yet
 
-React Native has these props on each platform. `@rootnative/web` doesn't support them yet, so it drops them.
-
-| Prop                                               | Component      | Do this                                                                                                    |
-| -------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `accessibilityActions` and `onAccessibilityAction` | Each component | A screen reader on the web has no custom actions. Give a keyboard user the same action with a key handler. |
+None. Each prop that React Native has on each platform works, except two that the web drops on purpose: `accessibilityActions` and `onAccessibilityAction`. See [Accessibility props](/semantic-html#accessibility-props).
 
 ## Out of scope
 

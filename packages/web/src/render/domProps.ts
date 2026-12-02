@@ -84,8 +84,9 @@ const rnwAccessibilityToAria: ReadonlyMap<string, string> = new Map([
 
 // React Native has these props on each platform, and this package doesn't support them yet. The
 // warning tells the developer why a callback does nothing. Remove a name when its prop works.
-// `accessibilityActions` isn't here: libraries send it for the native screen readers and handle
-// the web on their own, so the app can't act on a warning.
+// `accessibilityActions` and `onAccessibilityAction` aren't here: the types accept them, and the
+// web drops them on purpose. Libraries send them for the native screen readers and handle the
+// keys of the web on their own, so the app can't act on a warning.
 const unsupportedProps: ReadonlySet<string> = new Set<string>()
 
 const warnDropped = (name: string): void => {

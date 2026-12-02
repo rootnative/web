@@ -217,6 +217,8 @@ export type { TouchableWithoutFeedbackProps } from './components/TouchableWithou
 export { View } from './components/View'
 export type {
   AccessibilityActionEvent,
+  AccessibilityActionInfo,
+  AccessibilityActionName,
   AccessibilityProps,
   AccessibilityState,
   AccessibilityValue,

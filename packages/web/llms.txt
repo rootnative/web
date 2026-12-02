@@ -253,8 +253,6 @@ Compat, for libraries only, do not call in app code: unstable_createElement,
 findNodeHandle, TurboModuleRegistry, AssetRegistry, DeviceEventEmitter,
 NativeEventEmitter, NativeModules, UIManager, LogBox. Compat props: hrefAttrs and dataSet.
 
-NOT SUPPORTED YET, dropped: accessibilityActions and onAccessibilityAction.
-
 NOT IMPLEMENTED, do not import:
 - A Next.js plugin, and templates for a Vite app with and without server
   rendering.
@@ -312,6 +310,9 @@ value adds nothing, and a data-* prop with the same name wins.
 inert and suppressHydrationWarning pass to the element (web only). With
 suppressHydrationWarning, a Text whose text differs from the server HTML
 hydrates with no error, and keeps the server text until its next render.
+accessibilityActions and onAccessibilityAction are typed, as on native, and
+dropped: the web has no custom screen reader actions, so onAccessibilityAction
+never fires. Handle the keys with onKeyDown.
 The flat accessibility props of react-native-web (accessibilityDisabled,
 accessibilityLevel, and 40 more) are dropped, as React Native doesn't have
 them. In development, a warning names the aria-* prop to use.

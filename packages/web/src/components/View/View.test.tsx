@@ -4,12 +4,19 @@ import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { I18nManager, resetI18nManager } from '../../apis/I18nManager'
 import { StyleSheet } from '../../apis/StyleSheet'
 import { domEventHandlers } from '../../render/domProps'
+import { Button } from '../Button'
+import { Image } from '../Image'
+import { Pressable } from '../Pressable'
 import { ScrollView, type ScrollViewInstance } from '../ScrollView'
+import { Switch } from '../Switch'
+import { Text } from '../Text'
+import { TextInput } from '../TextInput'
+import { TouchableOpacity } from '../TouchableOpacity'
 import { cleanup, render } from '../../test/render'
 import { MAX_VALUES_OF_PROPERTY } from '../../style/registry'
 import { resetWarnings } from '../../utils/warn'
 import { View } from './index'
-import type { HostInstance } from './types'
+import type { AccessibilityActionEvent, AccessibilityActionInfo, HostInstance } from './types'
 
 afterEach(cleanup)
 
@@ -386,6 +393,49 @@ describe('View', () => {
       render(<View {...libraryProps} />)
       expect(warn).not.toHaveBeenCalled()
       warn.mockRestore()
+    })
+
+    test('each component takes the accessibility actions of native, and drops them', () => {
+      resetWarnings()
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+      onTestFinished(() => {
+        warn.mockRestore()
+        error.mockRestore()
+      })
+      // Typed as in React Native, as a library such as a slider sends them.
+      const actions: ReadonlyArray<AccessibilityActionInfo> = [
+        { name: 'increment', label: 'More' },
+        { name: 'decrement' },
+        { name: 'custom' },
+      ]
+      const onAction = vi.fn((event: AccessibilityActionEvent) => event.nativeEvent.actionName)
+      const props = { accessibilityActions: actions, onAccessibilityAction: onAction }
+      const { container } = render(
+        <View
+          accessibilityActions={actions}
+          accessibilityRole="adjustable"
+          onAccessibilityAction={onAction}
+        >
+          <Text accessibilityActions={actions} onAccessibilityAction={onAction}>
+            text
+          </Text>
+          <Image {...props} source={{ uri: 'data:,' }} />
+          <TextInput {...props} />
+          <Pressable {...props} />
+          <TouchableOpacity {...props} />
+          <ScrollView {...props} />
+          <Switch {...props} />
+          <Button {...props} title="button" />
+        </View>,
+      )
+      const names = Array.from(container.querySelectorAll('*')).flatMap((element) =>
+        element.getAttributeNames(),
+      )
+      expect(names.filter((name) => /accessibilityaction/i.test(name))).toEqual([])
+      expect(error).not.toHaveBeenCalled()
+      expect(warn).not.toHaveBeenCalled()
+      expect(onAction).not.toHaveBeenCalled()
     })
   })
 

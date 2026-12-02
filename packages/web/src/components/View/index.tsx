@@ -18,6 +18,8 @@ import type { ViewProps } from './types'
 
 export type {
   AccessibilityActionEvent,
+  AccessibilityActionInfo,
+  AccessibilityActionName,
   AccessibilityProps,
   AccessibilityState,
   AccessibilityValue,

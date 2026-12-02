@@ -928,11 +928,7 @@ The latest release is [`0.0.11`](https://www.npmjs.com/package/@rootnative/web) 
 
 ## Props that don't work yet
 
-React Native has these props on each platform. `@rootnative/web` doesn't support them yet, so it drops them.
-
-| Prop                                               | Component      | Do this                                                                                                    |
-| -------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `accessibilityActions` and `onAccessibilityAction` | Each component | A screen reader on the web has no custom actions. Give a keyboard user the same action with a key handler. |
+None. Each prop that React Native has on each platform works, except two that the web drops on purpose: `accessibilityActions` and `onAccessibilityAction`. See [Accessibility props](https://rootnative.github.io/web/semantic-html#accessibility-props).
 
 ## Out of scope
 
@@ -1048,6 +1044,8 @@ The React Native accessibility props become ARIA attributes:
 | `focusable`                                                                      | `tabIndex` 0, or -1 for `false`. `tabIndex` wins when you set both.            |
 
 `aria-*` props pass through as you write them. An `aria-*` prop wins over the mapped prop with the same meaning.
+
+`accessibilityActions` and `onAccessibilityAction` are in the types, as on native, and the web drops them, as react-native-web does. A screen reader on the web has no custom actions, so `onAccessibilityAction` never fires. Give a keyboard user the same actions with `onKeyDown`, for example the arrow keys on an `adjustable` element.
 
 A flat accessibility prop of react-native-web, such as `accessibilityDisabled`, is dropped, because React Native doesn't have it. In development, a warning names the `aria-*` prop to use.
 
@@ -1427,6 +1425,7 @@ const styles = StyleSheet.create({
 | `suppressHydrationWarning`                                                     | **Web only.** React doesn't report a difference from the server HTML in the text and the attributes of this element. See [Server rendering](https://rootnative.github.io/web/server-rendering#values-that-differ-on-the-server). |
 | `aria-level`                                                                   | **Web only.** The heading level of `role="heading"`, 1 to 6.                                                                                                                                     |
 | `onClick`, `onKeyDown`, and the other DOM handlers                             | **Web only.** Every React DOM event handler passes to the element.                                                                                                                               |
+| `accessibilityActions`, `onAccessibilityAction`                                | Accepted and dropped. See [Accessibility props](https://rootnative.github.io/web/semantic-html#accessibility-props).                                                                                                             |
 | `collapsable`, `accessible`                                                    | Accepted and ignored.                                                                                                                                                                            |
 
 Any other prop that isn't a React Native prop is dropped.

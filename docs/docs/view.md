@@ -43,6 +43,7 @@ const styles = StyleSheet.create({
 | `suppressHydrationWarning`                                                     | **Web only.** React doesn't report a difference from the server HTML in the text and the attributes of this element. See [Server rendering](/server-rendering#values-that-differ-on-the-server). |
 | `aria-level`                                                                   | **Web only.** The heading level of `role="heading"`, 1 to 6.                                                                                                                                     |
 | `onClick`, `onKeyDown`, and the other DOM handlers                             | **Web only.** Every React DOM event handler passes to the element.                                                                                                                               |
+| `accessibilityActions`, `onAccessibilityAction`                                | Accepted and dropped. See [Accessibility props](/semantic-html#accessibility-props).                                                                                                             |
 | `collapsable`, `accessible`                                                    | Accepted and ignored.                                                                                                                                                                            |
 
 Any other prop that isn't a React Native prop is dropped.

@@ -52,7 +52,17 @@ export type HostComponent<Config extends object> = (
   props: Omit<Config, 'ref'> & { ref?: Ref<HostInstance> | undefined },
 ) => ReactNode
 
-// The event of `onAccessibilityAction` on native. The web has no accessibility actions yet.
+// The accessibility actions of native. A screen reader on the web has no custom actions, so the
+// components accept `accessibilityActions` and `onAccessibilityAction` and drop them.
+export type AccessibilityActionName =
+  'activate' | 'increment' | 'decrement' | 'longpress' | 'magicTap' | 'escape'
+
+export type AccessibilityActionInfo = Readonly<{
+  // As in React Native: an editor completes the names, and any string fits.
+  name: AccessibilityActionName | string
+  label?: string | undefined
+}>
+
 export type AccessibilityActionEvent = NativeSyntheticEvent<Readonly<{ actionName: string }>>
 
 export type LayoutRectangle = { x: number; y: number; width: number; height: number }
@@ -160,6 +170,9 @@ export interface AccessibilityProps {
   accessibilityElementsHidden?: boolean | undefined
   accessibilityViewIsModal?: boolean | undefined
   importantForAccessibility?: 'auto' | 'yes' | 'no' | 'no-hide-descendants' | undefined
+  // Native only. Dropped: a library handles the keys of the web on its own.
+  accessibilityActions?: ReadonlyArray<AccessibilityActionInfo> | undefined
+  onAccessibilityAction?: ((event: AccessibilityActionEvent) => unknown) | undefined
   role?: Role | undefined
   'aria-busy'?: boolean | undefined
   'aria-checked'?: boolean | 'mixed' | undefined
