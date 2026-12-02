@@ -26,6 +26,7 @@ import { withServerStyles } from '../../render/serverStyles'
 import { useElementLayout } from '../../render/useElementLayout'
 import { toCSSColor } from '../../style/color'
 import { compileReset, compileStyleProps, flattenStyle, joinClassNames } from '../../style/compile'
+import { fontScaleStyle, scaledDefault } from '../../style/fontScale'
 import type { StyleRegistry } from '../../style/registry'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
 import { hasDOM } from '../../utils/env'
@@ -69,6 +70,9 @@ export type {
 
 type Field = HTMLInputElement | HTMLTextAreaElement
 
+// The font size of a TextInput with none in its style, as on native.
+const defaultFontSize = 14
+
 // What a native TextInput looks like before any style is applied: the Text
 // reset, plus the form-control resets of the browser.
 const resetStyle = Object.freeze({
@@ -80,7 +84,7 @@ const resetStyle = Object.freeze({
   color: 'black',
   display: 'block',
   fontFamily: 'System',
-  fontSize: 14,
+  fontSize: scaledDefault(defaultFontSize),
   margin: 0,
   minWidth: 0,
   padding: 0,
@@ -203,8 +207,9 @@ function TextInputComponent(props: TextInputProps): ReactElement {
     textAlign,
     textContentType,
     value,
+    allowFontScaling,
+    maxFontSizeMultiplier,
     // Native only.
-    allowFontScaling: _allowFontScaling,
     clearButtonMode: _clearButtonMode,
     dataDetectorTypes: _dataDetectorTypes,
     disableFullscreenUI: _disableFullscreenUI,
@@ -214,7 +219,6 @@ function TextInputComponent(props: TextInputProps): ReactElement {
     inlineImagePadding: _inlineImagePadding,
     keyboardAppearance: _keyboardAppearance,
     lineBreakStrategyIOS: _lineBreakStrategyIOS,
-    maxFontSizeMultiplier: _maxFontSizeMultiplier,
     passwordRules: _passwordRules,
     rejectResponderTermination: _rejectResponderTermination,
     returnKeyLabel: _returnKeyLabel,
@@ -419,7 +423,14 @@ function TextInputComponent(props: TextInputProps): ReactElement {
   else if (caret !== undefined) colorStyle['caretColor'] = caret
   if (textAlign !== undefined) colorStyle['textAlign'] = textAlign
 
-  const compiled = compileStyleProps([flat, colorStyle], registry)
+  const compiled = compileStyleProps(
+    [
+      flat,
+      colorStyle,
+      fontScaleStyle(allowFontScaling ?? true, maxFontSizeMultiplier, defaultFontSize),
+    ],
+    registry,
+  )
   let className = joinClassNames(
     compileReset('rn-text-input', resetStyle, registry),
     multiline === true && compileReset('rn-text-input-multiline', textareaStyle, registry),

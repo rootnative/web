@@ -135,8 +135,10 @@ export interface TextInputProps
   onContentSizeChange?: ((event: TextInputContentSizeChangeEvent) => void) | undefined
   onScroll?: ((event: TextInputScrollEvent) => void) | undefined
   onLayout?: ((event: LayoutChangeEvent) => void) | undefined
-  // Native only. Accepted and ignored.
+  // As on `Text`.
   allowFontScaling?: boolean | undefined
+  maxFontSizeMultiplier?: number | null | undefined
+  // Native only. Accepted and ignored.
   clearButtonMode?: 'never' | 'while-editing' | 'unless-editing' | 'always' | undefined
   dataDetectorTypes?: unknown
   disableFullscreenUI?: boolean | undefined
@@ -147,7 +149,6 @@ export interface TextInputProps
   inlineImagePadding?: number | undefined
   keyboardAppearance?: 'default' | 'light' | 'dark' | undefined
   lineBreakStrategyIOS?: 'none' | 'standard' | 'hangul-word' | 'push-out' | undefined
-  maxFontSizeMultiplier?: number | null | undefined
   passwordRules?: string | null | undefined
   rejectResponderTermination?: boolean | null | undefined
   returnKeyLabel?: string | undefined

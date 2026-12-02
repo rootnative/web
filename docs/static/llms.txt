@@ -387,6 +387,12 @@ Text
 - A Text inside a Text takes the font, color, alignment, and decoration of
   its parent. As on native, a View between the two ends that.
 - numberOfLines 1 ends the line with an ellipsis. A larger number clamps.
+- Font scaling is opt-in: with `:root { --rn-font-unit: 0.0625rem }`, a numeric
+  fontSize and lineHeight of Text and TextInput scale with the root font size
+  (fontSize 16 is 1rem), and so does the default size, 14. allowFontScaling
+  false keeps px. maxFontSizeMultiplier of 1 or more caps the scale. A nested
+  Text inherits both. Without the opt-in, sizes are px. With the opt-in, a
+  font-size on <html> (such as 62.5%) changes all text.
 - ellipsizeMode: tail and clip. head and middle show the ellipsis at the end.
 - selectable is true by default on the web (false on native).
 - onPress, onPressIn, onPressOut, onLongPress, and pressRetentionOffset work

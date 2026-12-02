@@ -29,6 +29,7 @@ A `Text` starts at 14 px, black, in the system font, and keeps its spaces and li
 | `style`                                                                        | Compiles to atomic CSS. See [Styles](/styles).                                                                                                                                                                                                |
 | `numberOfLines`                                                                | `1` keeps the text on one line and ends it with an ellipsis. A larger number clamps the text to that many lines.                                                                                                                              |
 | `ellipsizeMode`                                                                | `tail` (the default) and `clip`. `head` and `middle` show the ellipsis at the end for now.                                                                                                                                                    |
+| `allowFontScaling`, `maxFontSizeMultiplier`                                    | With the opt-in, as on native: see [Font scaling](#font-scaling). A nested `Text` inherits both.                                                                                                                                              |
 | `selectable`                                                                   | The text is selectable by default, as web users expect. On native the default is `false`. `false` turns selection off.                                                                                                                        |
 | `selectionColor`                                                               | The background color of selected text.                                                                                                                                                                                                        |
 | `onPress`, `onPressIn`, `onPressOut`                                           | As on [`Pressable`](/pressable#how-a-press-works): a pointer, Enter or Space, or a click. The event is a `GestureResponderEvent`.                                                                                                             |
@@ -52,6 +53,33 @@ A `Text` starts at 14 px, black, in the system font, and keeps its spaces and li
 | `onStartShouldSetResponder`, `onResponderGrant`, and the other responder props | As on [`View`](/view#responder-props). On a pressable `Text`, the press holds the pointer, and they do nothing. On native, the press also calls your `onResponderGrant`, `onResponderMove`, `onResponderRelease`, and `onResponderTerminate`. |
 
 As on native, only `onPress` or `onLongPress` makes a `Text` pressable. A `Text` with only `onPressIn` or `onPressOut` doesn't respond. A pressable `Text` that isn't `disabled` shows the `pointer` cursor, and a `cursor` in `style` wins.
+
+## Font scaling
+
+On native, text grows with the user's font-size setting. On the web, the same setting is the root font size of the browser. Opt in to follow it:
+
+```css title="global.css"
+:root {
+  --rn-font-unit: 0.0625rem;
+}
+```
+
+Then a numeric `fontSize` and `lineHeight` of a `Text` or a `TextInput` scale with the root font size: `fontSize: 16` is `1rem`. The default size, 14, scales too. Padding, margins, and other sizes don't scale, as on native. `letterSpacing` doesn't scale, as on iOS.
+
+| Prop                    | With the opt-in                                                                                           |
+| ----------------------- | --------------------------------------------------------------------------------------------------------- |
+| `allowFontScaling`      | `true` (the default) scales the text. `false` keeps the size in `px`.                                     |
+| `maxFontSizeMultiplier` | Caps the scale: with `1.5`, `fontSize: 16` grows to 24 at most. A value below 1 has no cap, as on native. |
+
+Without the opt-in, the text keeps its size, and browser zoom still scales the page. `PixelRatio.getFontScale()` gives the root font size divided by 16 in both cases.
+
+:::warning Set no `font-size` on the root
+
+With the opt-in, a `font-size` on `<html>` changes the size of all text. With `html { font-size: 62.5% }`, for example, `fontSize: 16` renders at 10 px.
+
+:::
+
+You can also set `--rn-font-unit` on one element, so that only the text inside it scales.
 
 ## Lines of the text
 

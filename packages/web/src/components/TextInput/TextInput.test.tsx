@@ -480,3 +480,30 @@ describe('TextInput press', () => {
     },
   )
 })
+
+describe('TextInput font scaling', () => {
+  test('follows the setting with the opt-in, as Text does', () => {
+    const root = document.documentElement
+    root.style.setProperty('--rn-font-unit', '0.0625rem')
+    root.style.fontSize = '20px'
+    onTestFinished(() => {
+      root.style.removeProperty('--rn-font-unit')
+      root.style.fontSize = ''
+    })
+    const { container } = render(
+      <View>
+        <TextInput style={{ fontSize: 16 }} />
+        <TextInput />
+        <TextInput allowFontScaling={false} />
+        <TextInput maxFontSizeMultiplier={1.1} style={{ fontSize: 20 }} />
+      </View>,
+    )
+    const sizes = Array.from(container.querySelectorAll('input')).map((input) =>
+      parseFloat(getComputedStyle(input).fontSize),
+    )
+    expect(sizes[0]).toBe(20)
+    expect(sizes[1]).toBe(17.5)
+    expect(sizes[2]).toBe(14)
+    expect(sizes[3]).toBeCloseTo(22, 5)
+  })
+})

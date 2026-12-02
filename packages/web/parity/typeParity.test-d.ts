@@ -130,12 +130,10 @@ type ViewGaps =
 type TextGaps =
   | AccessibilityGaps
   | 'adjustsFontSizeToFit'
-  | 'allowFontScaling'
   | 'android_hyphenationFrequency'
   | 'dataDetectorType'
   | 'dynamicTypeRamp'
   | 'lineBreakStrategyIOS'
-  | 'maxFontSizeMultiplier'
   | 'minimumFontScale'
   | 'textBreakStrategy'
 

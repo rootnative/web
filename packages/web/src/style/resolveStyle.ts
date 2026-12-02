@@ -6,6 +6,7 @@ import {
 } from './background'
 import { toCSSColor } from './color'
 import { getLeftAndRightSwap, swappedProperties } from './direction'
+import { fontScaleOf, scaledLength } from './fontScale'
 import { legacyBoxShadow, toCSSBoxShadow, toCSSFilter, toCSSTextShadow } from './shadow'
 import { toCSSTransform, toCSSTransformOrigin } from './transform'
 import type { CSSDeclarations, FlatStyle } from './types'
@@ -123,9 +124,18 @@ export const resolveStyle = (style: FlatStyle): CSSDeclarations => {
   // A swapped left or right style and a start or end style can name the same CSS property.
   // The start or end style wins in any key order, as Yoga reads the start edge first.
   let swapped: CSSDeclarations | undefined
+  const fontScale = fontScaleOf(style)
 
   for (const [name, value] of Object.entries(style)) {
     if (value === undefined || value === null || ignoredProperties.has(name)) continue
+    if (
+      fontScale !== undefined &&
+      typeof value === 'number' &&
+      (name === 'fontSize' || name === 'lineHeight')
+    ) {
+      out[name] = scaledLength(value, fontScale)
+      continue
+    }
     if (swap && isPhysical(name)) {
       swapped ??= {}
       resolveProperty(name, value, swapped)
@@ -140,6 +150,9 @@ export const resolveStyle = (style: FlatStyle): CSSDeclarations => {
     }
   }
 
+  if (fontScale?.base !== undefined && out['fontSize'] === undefined) {
+    out['fontSize'] = scaledLength(fontScale.base, fontScale)
+  }
   if (out['boxShadow'] === undefined && hasLegacyShadow(style)) {
     const shadow = legacyBoxShadow(style)
     if (shadow !== undefined) out['boxShadow'] = shadow

@@ -24,14 +24,18 @@ import {
   joinClassNames,
   pointerEventsStyle,
 } from '../../style/compile'
+import { fontScaleStyle, scaledDefault } from '../../style/fontScale'
 import type { StyleRegistry } from '../../style/registry'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
 import { useTextLayout } from './textLayout'
-import { TextAncestorContext } from './TextAncestorContext'
+import { TextAncestorContext, TextFontScaleContext } from './TextAncestorContext'
 import type { TextProps } from './types'
 
 export { TextAncestorContext } from './TextAncestorContext'
 export type { TextInstance, TextLayoutEvent, TextLayoutLine, TextProps } from './types'
+
+// The font size of a Text with none in its style, as on native.
+const defaultFontSize = 14
 
 // What a native Text looks like before any style is applied.
 const resetStyle = Object.freeze({
@@ -41,7 +45,7 @@ const resetStyle = Object.freeze({
   color: 'black',
   display: 'inline',
   fontFamily: 'System',
-  fontSize: 14,
+  fontSize: scaledDefault(defaultFontSize),
   listStyle: 'none',
   margin: 0,
   padding: 0,
@@ -110,9 +114,11 @@ const noProps = {}
 
 export function Text(props: TextProps): ReactElement {
   const {
+    allowFontScaling,
     children,
     disabled,
     ellipsizeMode,
+    maxFontSizeMultiplier,
     numberOfLines,
     onBlur,
     onFocus,
@@ -133,6 +139,17 @@ export function Text(props: TextProps): ReactElement {
   } = props
 
   const nested = useContext(TextAncestorContext)
+  // As on native, a nested Text inherits both props, and its own value wins.
+  const inheritedScale = useContext(TextFontScaleContext)
+  const allowScale = allowFontScaling ?? inheritedScale.allow
+  const maxScale = maxFontSizeMultiplier ?? inheritedScale.max
+  const fontScale = useMemo(
+    () =>
+      allowScale === inheritedScale.allow && maxScale === inheritedScale.max
+        ? inheritedScale
+        : Object.freeze({ allow: allowScale, max: maxScale }),
+    [allowScale, maxScale, inheritedScale],
+  )
   const element = useRef<HTMLElement | null>(null)
   useImperativeHandle(ref, () => withHostMethods(element.current as HTMLElement), [])
   useElementLayout(element, onLayout)
@@ -186,6 +203,8 @@ export function Text(props: TextProps): ReactElement {
       ellipsizeMode === 'clip' && clipStyle,
       selectable === false && notSelectableStyle,
       pointerStyle,
+      // A nested Text inherits the font size of its parent, so only the outermost has a default.
+      fontScaleStyle(allowScale, maxScale, nested ? undefined : defaultFontSize),
     ],
     registry,
   )
@@ -219,8 +238,12 @@ export function Text(props: TextProps): ReactElement {
   if (compiled.style !== undefined) domProps['style'] = compiled.style
   domProps['ref'] = element
 
+  const scaled =
+    fontScale === inheritedScale
+      ? children
+      : createElement(TextFontScaleContext.Provider, { value: fontScale }, children)
   const content = nested
-    ? children
-    : createElement(TextAncestorContext.Provider, { value: true }, children)
+    ? scaled
+    : createElement(TextAncestorContext.Provider, { value: true }, scaled)
   return withServerStyles(registry, createElement(tag, domProps, content))
 }

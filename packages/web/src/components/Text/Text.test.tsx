@@ -511,10 +511,12 @@ describe('onTextLayout', () => {
 
     const lines = linesOf(onTextLayout)
     expect(lines.map((line) => line.text)).toEqual(['One\n', 'Two three'])
-    expect(lines.map((line) => [line.x, line.y, line.height])).toEqual([
-      [0, 0, 20],
-      [0, 20, 20],
-    ])
+    // WebKit lays out on a grid of 1/64 px, so a line can sit 0.008 px off.
+    lines.forEach((line, index) => {
+      expect(line.x).toBeCloseTo(0, 1)
+      expect(line.y).toBeCloseTo(index * 20, 1)
+      expect(line.height).toBe(20)
+    })
     const [one, two] = lines as [TextLayoutLine, TextLayoutLine]
     expect(two.width).toBeCloseTo((one.width / 3) * 9, 0)
     for (const line of lines) {
@@ -544,7 +546,9 @@ describe('onTextLayout', () => {
     expect(lines.length).toBeGreaterThan(3)
     expect(lines.map((line) => line.text).join('')).toBe(text)
     lines.forEach((line, index) => {
-      expect(line.y).toBe(index * 20)
+      // y comes from the box of the characters. In Firefox, the fallback font of the emoji moves
+      // its line by half a pixel.
+      expect(Math.abs(line.y - index * 20)).toBeLessThanOrEqual(1)
       expect(line.width).toBeLessThanOrEqual(120)
       // The width doesn't count the space at the end of the line. An emoji is wider than a
       // character of the monospace font.
@@ -625,5 +629,115 @@ describe('onTextLayout', () => {
     render(<Text onTextLayout={onTextLayout}>abc</Text>)
     await new Promise((resolve) => requestAnimationFrame(resolve))
     expect(onTextLayout).not.toHaveBeenCalled()
+  })
+})
+
+// The opt-in of an app, and a user's font-size setting of 20 px: a scale of 1.25.
+const scaleFonts = (unit = '0.0625rem'): void => {
+  const root = document.documentElement
+  root.style.setProperty('--rn-font-unit', unit)
+  root.style.fontSize = '20px'
+  onTestFinished(() => {
+    root.style.removeProperty('--rn-font-unit')
+    root.style.fontSize = ''
+  })
+}
+
+const px = (element: Element, property: 'fontSize' | 'lineHeight'): number =>
+  parseFloat(getComputedStyle(element)[property])
+
+const byText = (container: HTMLElement, text: string): HTMLElement =>
+  Array.from(container.querySelectorAll('span')).find(
+    (span) => span.firstChild?.textContent === text,
+  ) as HTMLElement
+
+describe('font scaling', () => {
+  test('without the opt-in, the sizes stay in px, as before', () => {
+    scaleFonts('')
+    const { container } = render(
+      <View>
+        <Text style={{ fontSize: 16, lineHeight: 20 }}>a</Text>
+        <Text>b</Text>
+      </View>,
+    )
+    expect(px(byText(container, 'a'), 'fontSize')).toBe(16)
+    expect(px(byText(container, 'a'), 'lineHeight')).toBe(20)
+    expect(px(byText(container, 'b'), 'fontSize')).toBe(14)
+  })
+
+  test('with the opt-in, fontSize, lineHeight, and the default size follow the setting', () => {
+    scaleFonts()
+    const { container } = render(
+      <View>
+        <Text style={{ fontSize: 16, lineHeight: 20, letterSpacing: 2 }}>a</Text>
+        <Text>b</Text>
+      </View>,
+    )
+    const a = byText(container, 'a')
+    expect(px(a, 'fontSize')).toBe(20)
+    expect(px(a, 'lineHeight')).toBe(25)
+    // As on iOS, letterSpacing doesn't scale.
+    expect(getComputedStyle(a).letterSpacing).toBe('2px')
+    expect(px(byText(container, 'b'), 'fontSize')).toBe(17.5)
+  })
+
+  test('allowFontScaling false keeps the size, also the default', () => {
+    scaleFonts()
+    const { container } = render(
+      <View>
+        <Text allowFontScaling={false} style={{ fontSize: 16, lineHeight: 20 }}>
+          a
+        </Text>
+        <Text allowFontScaling={false}>b</Text>
+      </View>,
+    )
+    expect(px(byText(container, 'a'), 'fontSize')).toBe(16)
+    expect(px(byText(container, 'a'), 'lineHeight')).toBe(20)
+    expect(px(byText(container, 'b'), 'fontSize')).toBe(14)
+  })
+
+  test('maxFontSizeMultiplier caps the scale; below 1 it has no effect, as on native', () => {
+    scaleFonts()
+    const { container } = render(
+      <View>
+        <Text maxFontSizeMultiplier={1.1} style={{ fontSize: 20, lineHeight: 30 }}>
+          a
+        </Text>
+        <Text maxFontSizeMultiplier={1.1}>b</Text>
+        <Text maxFontSizeMultiplier={1.5} style={{ fontSize: 20 }}>
+          c
+        </Text>
+        <Text maxFontSizeMultiplier={0.5} style={{ fontSize: 20 }}>
+          d
+        </Text>
+      </View>,
+    )
+    expect(px(byText(container, 'a'), 'fontSize')).toBeCloseTo(22, 5)
+    expect(px(byText(container, 'a'), 'lineHeight')).toBeCloseTo(33, 5)
+    // Firefox rounds a font size to 1/64 px.
+    expect(px(byText(container, 'b'), 'fontSize')).toBeCloseTo(15.4, 1)
+    expect(px(byText(container, 'c'), 'fontSize')).toBe(25)
+    expect(px(byText(container, 'd'), 'fontSize')).toBe(25)
+  })
+
+  test('a nested Text inherits both props, and its own value wins', () => {
+    scaleFonts()
+    const { container } = render(
+      <View>
+        <Text allowFontScaling={false} style={{ fontSize: 10 }}>
+          a<Text style={{ fontSize: 12 }}>b</Text>
+          <Text allowFontScaling style={{ fontSize: 12 }}>
+            c
+          </Text>
+        </Text>
+        <Text maxFontSizeMultiplier={1.1}>
+          d<Text style={{ fontSize: 20 }}>e</Text>
+        </Text>
+      </View>,
+    )
+    expect(px(byText(container, 'a'), 'fontSize')).toBe(10)
+    expect(px(byText(container, 'b'), 'fontSize')).toBe(12)
+    expect(px(byText(container, 'c'), 'fontSize')).toBe(15)
+    expect(px(byText(container, 'e'), 'fontSize')).toBeCloseTo(22, 5)
   })
 })
