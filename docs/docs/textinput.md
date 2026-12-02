@@ -31,7 +31,7 @@ The field has no border, no padding, and no background, as on iOS. Its text dire
 
 ## Multiline
 
-With `multiline`, the field grows with its text. `numberOfLines` is the minimum number of rows. A `height` in the style fixes the size.
+With `multiline`, the field grows with its text. `numberOfLines` is the minimum number of rows. `rows` does the same, and wins over `numberOfLines`, as in React Native. A `height` in the style fixes the size.
 
 ## Enter
 

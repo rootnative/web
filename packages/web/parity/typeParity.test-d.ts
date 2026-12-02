@@ -190,7 +190,6 @@ type TextInputGaps =
   | 'onPressIn'
   | 'onPressOut'
   | 'pointerEvents'
-  | 'rows'
   | 'selectionHandleColor'
   | 'tabIndex'
 

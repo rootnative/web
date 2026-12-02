@@ -660,7 +660,8 @@ SectionList
 TextInput
 - An <input type="text">, or a <textarea> with multiline. No border, padding,
   or background, as on iOS.
-- multiline grows with the text. numberOfLines is the minimum row count.
+- multiline grows with the text. numberOfLines is the minimum row count. rows
+  does the same and wins over numberOfLines.
 - Enter in a single-line field calls onSubmitEditing, then blurs. Inside a
   <form>, the form submits too. In a multiline field, Enter adds a line unless
   submitBehavior is submit or blurAndSubmit. Shift+Enter always adds a line.

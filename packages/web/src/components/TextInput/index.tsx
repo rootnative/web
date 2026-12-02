@@ -158,6 +158,7 @@ function TextInputComponent(props: TextInputProps): ReactElement {
     maxLength,
     multiline = false,
     numberOfLines,
+    rows,
     onBlur: _onBlur,
     onChange: _onChange,
     onChangeText: _onChangeText,
@@ -422,7 +423,7 @@ function TextInputComponent(props: TextInputProps): ReactElement {
   domProps['onContextMenu'] = handleContextMenu
 
   if (multiline) {
-    domProps['rows'] = numberOfLines ?? 1
+    domProps['rows'] = rows ?? numberOfLines ?? 1
     domProps['onScroll'] = handleScroll
     return withServerStyles(
       registry,

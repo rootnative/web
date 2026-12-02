@@ -6,6 +6,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Added
 
+- **`rows` on a multiline `TextInput`, as in React Native 0.88.** It sets the minimum number of rows, as `numberOfLines` does, and wins over it. Before, the package dropped `rows`, so a field written for react-native-web, which asks for `rows`, had one row. See [TextInput](https://rootnative.github.io/web/textinput#multiline).
 - **A development warning for a prop that React Native has and `@rootnative/web` doesn't support yet.** The responder props, such as `onStartShouldSetResponder` and `onResponderMove`, `onTextLayout`, and `StickyHeaderComponent` each warn one time, with a link to [Props that don't work yet](https://rootnative.github.io/web/status#props-that-dont-work-yet). Before, the package dropped them with no message, so a gesture or a callback did nothing.
 
 ### Changed

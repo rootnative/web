@@ -97,6 +97,7 @@ export interface TextInputProps
   readOnly?: boolean | undefined
   multiline?: boolean | undefined
   numberOfLines?: number | undefined
+  rows?: number | undefined
   maxLength?: number | undefined
   secureTextEntry?: boolean | undefined
   keyboardType?: KeyboardType | undefined

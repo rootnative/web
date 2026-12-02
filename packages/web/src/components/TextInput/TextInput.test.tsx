@@ -2,6 +2,7 @@ import { act, createRef, useState } from 'react'
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 
 import { cleanup, render } from '../../test/render'
+import { View } from '../View'
 import { TextInput } from './index'
 import type { TextInputInstance } from './types'
 
@@ -64,6 +65,18 @@ describe('TextInput', () => {
   test('numberOfLines sets the minimum rows of a textarea', () => {
     const { container } = render(<TextInput multiline numberOfLines={4} />)
     expect(field(container).getAttribute('rows')).toBe('4')
+  })
+
+  test('rows sets the minimum rows of a textarea, and wins over numberOfLines, as on native', () => {
+    const { container } = render(
+      <View>
+        <TextInput multiline rows={3} />
+        <TextInput multiline rows={2} numberOfLines={5} />
+      </View>,
+    )
+    const [alone, both] = Array.from(container.querySelectorAll('textarea'))
+    expect(alone?.getAttribute('rows')).toBe('3')
+    expect(both?.getAttribute('rows')).toBe('2')
   })
 
   test('style applies over the reset', () => {
