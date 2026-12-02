@@ -56,6 +56,8 @@ The event that grants the gesture goes on to the new responder, as on native. A 
 
 A touch that starts in a text field, such as a `TextInput`, doesn't ask `onStartShouldSetPanResponder`, because on native the field is a responder of its own. The `Capture` callback still asks, and `onMoveShouldSetPanResponder` can take the drag, as on native.
 
+As in react-native-web, the context menu, a blur of the window, and a scroll of an element around the responder end the gesture with `onPanResponderTerminate`. For the context menu and the scroll, `onPanResponderTerminationRequest` decides first.
+
 ## Gesture state
 
 | Field                 | On the web                                                                           |

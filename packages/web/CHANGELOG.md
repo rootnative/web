@@ -15,6 +15,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Changed
 
+- **A responder gesture ends on the context menu, a blur of the window, and a scroll of an element around the responder, as in react-native-web.** The responder gets `onResponderTerminate`, or `onPanResponderTerminate` for a `PanResponder`. For the context menu and the scroll, the termination request decides first. Before, a mouse drag went on after the page scrolled under it or the window lost the focus. See [Responder props](https://rootnative.github.io/web/view#responder-props).
 - **The development warning for a flat accessibility prop of react-native-web, such as `accessibilityDisabled`, has a link to the steps.** It goes to [From react-native-web](https://rootnative.github.io/web/from-react-native-web#changes-you-make).
 
 ### Fixed

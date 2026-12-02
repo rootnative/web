@@ -56,9 +56,15 @@ const square = { width: 100, height: 100 }
 // A spy for each responder prop, in the order of the calls.
 const recorder = (
   overrides: ResponderProps = {},
-): { props: ResponderProps; log: string[]; calls: Record<string, number> } => {
+): {
+  props: ResponderProps
+  log: string[]
+  calls: Record<string, number>
+  terminateEvents: unknown[]
+} => {
   const log: string[] = []
   const calls: Record<string, number> = {}
+  const terminateEvents: unknown[] = []
   const record = (name: string, result?: () => boolean) => (): boolean | undefined => {
     log.push(name)
     calls[name] = (calls[name] ?? 0) + 1
@@ -71,7 +77,10 @@ const recorder = (
     onResponderMove: record('move'),
     onResponderEnd: record('end'),
     onResponderRelease: record('release'),
-    onResponderTerminate: record('terminate'),
+    onResponderTerminate: (event: unknown) => {
+      terminateEvents.push(event)
+      record('terminate')()
+    },
     ...overrides,
   }
   for (const [name, value] of Object.entries(overrides)) {
@@ -81,7 +90,7 @@ const recorder = (
       props[name] = record('terminationRequest', value as () => boolean)
     }
   }
-  return { props: props as ResponderProps, log, calls }
+  return { props: props as ResponderProps, log, calls, terminateEvents }
 }
 
 describe('the responder props of View', () => {
@@ -581,4 +590,115 @@ describe('a touch that starts in a text field', () => {
       expect(view.log).toEqual([])
     },
   )
+})
+
+describe('the web ends of a gesture, as in react-native-web', () => {
+  test.each([
+    { allows: true, outcome: 'ends it' },
+    { allows: false, outcome: 'keeps it' },
+  ])('the context menu asks first, and a yes $outcome', ({ allows }) => {
+    const view = recorder({
+      onStartShouldSetResponder: yes,
+      onResponderTerminationRequest: () => allows,
+    })
+    const { container } = render(<View testID="view" style={square} {...view.props} />)
+    const element = byTestId(container, 'view')
+    pointer(element, 'pointerdown', 10, 10)
+    act(() => {
+      element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }))
+    })
+    expect(view.calls['terminationRequest']).toBe(1)
+    expect(view.calls['terminate']).toBe(allows ? 1 : undefined)
+    pointer(element, 'pointermove', 20, 10)
+    expect(view.calls['move']).toBe(allows ? undefined : 1)
+    pointer(element, 'pointerup', 20, 10)
+  })
+
+  test('a blur of the window ends it with no request, also for a PanResponder', () => {
+    const view = recorder({
+      onStartShouldSetResponder: yes,
+      onResponderTerminationRequest: () => false,
+    })
+    const { container } = render(<View testID="view" style={square} {...view.props} />)
+    const element = byTestId(container, 'view')
+    pointer(element, 'pointerdown', 10, 10)
+    act(() => {
+      window.dispatchEvent(new FocusEvent('blur'))
+    })
+    expect(view.calls['terminationRequest']).toBeUndefined()
+    expect(view.calls['terminate']).toBe(1)
+    const event = view.terminateEvents[0] as { nativeEvent: { touches: unknown[] } }
+    expect(event.nativeEvent.touches).toHaveLength(1)
+    pointer(element, 'pointerup', 10, 10)
+    cleanup()
+    resetPanResponder()
+
+    const terminate = vi.fn()
+    const pan = PanResponder.create({
+      onStartShouldSetPanResponder: yes,
+      onPanResponderTerminate: terminate,
+    })
+    const second = render(<View testID="pan" style={square} {...pan.panHandlers} />)
+    const panElement = byTestId(second.container, 'pan')
+    pointer(panElement, 'pointerdown', 10, 10)
+    act(() => {
+      window.dispatchEvent(new FocusEvent('blur'))
+    })
+    expect(terminate).toHaveBeenCalledTimes(1)
+    pointer(panElement, 'pointerup', 10, 10)
+  })
+
+  test('a scroll around the view ends it; its own scroll and a scroll beside it do not', async () => {
+    const view = recorder({ onStartShouldSetResponder: yes })
+    const scrollable = { height: 100, overflow: 'scroll' } as const
+    const { container } = render(
+      <View>
+        <View testID="around" style={scrollable}>
+          <View testID="view" style={[scrollable, { width: 100 }]} {...view.props}>
+            <View style={{ height: 300 }} />
+          </View>
+          <View style={{ height: 300 }} />
+        </View>
+        <View testID="beside" style={scrollable}>
+          <View style={{ height: 300 }} />
+        </View>
+      </View>,
+    )
+    const element = byTestId(container, 'view')
+    pointer(element, 'pointerdown', 10, 10)
+    const scrollOf = async (id: string): Promise<void> => {
+      const target = byTestId(container, id)
+      const scrolled = new Promise((resolve) =>
+        target.addEventListener('scroll', resolve, { once: true }),
+      )
+      target.scrollTop += 20
+      await scrolled
+    }
+    await scrollOf('view')
+    await scrollOf('beside')
+    expect(view.calls['terminate']).toBeUndefined()
+    await scrollOf('around')
+    expect(view.calls['terminate']).toBe(1)
+    pointer(element, 'pointerup', 10, 10)
+  })
+
+  test('the listeners for the ends exist only while a view holds a gesture', () => {
+    const add = vi.spyOn(document, 'addEventListener')
+    const remove = vi.spyOn(document, 'removeEventListener')
+    try {
+      const view = recorder({ onStartShouldSetResponder: yes })
+      const { container } = render(<View testID="view" style={square} {...view.props} />)
+      const types = (spy: typeof add): unknown[] => spy.mock.calls.map((call) => call[0])
+      expect(types(add)).not.toContain('scroll')
+      const element = byTestId(container, 'view')
+      pointer(element, 'pointerdown', 10, 10)
+      expect(types(add)).toEqual(expect.arrayContaining(['scroll', 'contextmenu']))
+      expect(types(remove)).not.toContain('scroll')
+      pointer(element, 'pointerup', 10, 10)
+      expect(types(remove)).toEqual(expect.arrayContaining(['scroll', 'contextmenu']))
+    } finally {
+      add.mockRestore()
+      remove.mockRestore()
+    }
+  })
 })

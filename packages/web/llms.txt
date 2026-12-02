@@ -370,7 +370,10 @@ View
   grant. A touch scroll takes the gesture (onResponderTerminate) unless
   onResponderGrant returns true. A touch that starts in a text field doesn't
   ask onStartShouldSetResponder above it (the field is a responder on native);
-  Capture and a move still can. A view with onMoveShouldSetResponder holds a
+  Capture and a move still can. The context menu, a window blur, and a
+  scroll of an element around the view end the gesture (the menu and the
+  scroll ask onResponderTerminationRequest first). A view with
+  onMoveShouldSetResponder holds a
   one-finger touch until it decides, unless something scrolls along the move.
   hitSlop on a View does nothing. A view with panHandlers and responder props
   uses the panHandlers, with a development warning.
@@ -865,8 +868,9 @@ StatusBar
   native. The event that grants goes on to the new responder: a start that
   grants calls onPanResponderStart, a move that grants calls
   onPanResponderMove (dx and dy 0). A touch that starts in a text field
-  doesn't ask onStartShouldSetPanResponder. dx and dy are CSS pixels; vx and vy are
-  pixels per millisecond.
+  doesn't ask onStartShouldSetPanResponder. The context menu, a window blur,
+  and a scroll around the responder end the gesture. dx and dy are CSS
+  pixels; vx and vy are pixels per millisecond.
   getInteractionHandle() is null.
 - Easing: every curve and helper of React Native, with the same math. ease is
   cubic-bezier(0.42, 0, 1, 1) (CSS ease-in, not CSS ease). bezier throws for

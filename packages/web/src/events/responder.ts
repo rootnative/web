@@ -193,6 +193,37 @@ const toResponderEvent = (
   return event as unknown as GestureResponderEvent
 }
 
+// The event of an end that React doesn't dispatch: the DOM event, with the touch fields of the
+// active pointers.
+const toEndEvent = (event: Event, responder: Responder): GestureResponderEvent => {
+  const element = responder.element as HTMLElement
+  const rect = element.getBoundingClientRect()
+  const touches = [...responder.pointers.values()].map((p) => touchOf(p, rect, event.timeStamp))
+  const touch = touches[0]
+  define(event, { ...touch, touches, changedTouches: touch === undefined ? [] : [touch] })
+  let stopped = false
+  return {
+    nativeEvent: event,
+    currentTarget: element,
+    target: event.target,
+    bubbles: event.bubbles,
+    cancelable: event.cancelable,
+    defaultPrevented: event.defaultPrevented,
+    eventPhase: event.eventPhase,
+    isTrusted: event.isTrusted,
+    timeStamp: event.timeStamp,
+    type: event.type,
+    preventDefault: () => event.preventDefault(),
+    isDefaultPrevented: () => event.defaultPrevented,
+    stopPropagation: () => {
+      stopped = true
+      event.stopPropagation()
+    },
+    isPropagationStopped: () => stopped,
+    persist: () => {},
+  } as unknown as GestureResponderEvent
+}
+
 const textField =
   'input:not([type]),input[type="text"],input[type="password"],input[type="search"],' +
   'input[type="email"],input[type="tel"],input[type="url"],input[type="number"],textarea,' +
@@ -224,6 +255,7 @@ const grant = (
   responder.element = event.currentTarget
   current = responder
   grantEvent = event.nativeEvent
+  listenForEnds(true)
   // The responder owns the pointer now: a pressable above it doesn't start a press, and a
   // pressable that holds the pointer ends its press.
   claimPress(event.nativeEvent)
@@ -250,9 +282,56 @@ const releaseCapture = (responder: Responder): void => {
   }
 }
 
+// As in react-native-web, the browser takes the gesture on these events. The context menu and a
+// scroll ask the responder first; a blur of the window doesn't. A scroll counts only on an element
+// around the responder: the responder's own scroll is its own gesture.
+const endOnEvent = (event: Event): void => {
+  const holder = current
+  const element = holder?.element
+  if (holder == null || element == null) return
+  if (event.type === 'blur' && event.target !== window) return
+  if (event.type === 'scroll') {
+    const { target } = event
+    const around =
+      target === document ||
+      (target instanceof Node && target !== element && target.contains(element))
+    if (!around) return
+  }
+  const responderEvent = toEndEvent(event, holder)
+  if (
+    event.type !== 'blur' &&
+    holder.config.onResponderTerminationRequest?.(responderEvent) === false
+  ) {
+    return
+  }
+  holder.config.onResponderTerminate?.(responderEvent)
+  finish(holder)
+  holder.pointers.clear()
+}
+
+// Only while a responder holds a gesture, so a scroll costs nothing at other times.
+let listeningForEnds = false
+
+const listenForEnds = (on: boolean): void => {
+  if (on === listeningForEnds || typeof window === 'undefined') return
+  listeningForEnds = on
+  if (on) {
+    document.addEventListener('contextmenu', endOnEvent, true)
+    document.addEventListener('scroll', endOnEvent, { capture: true, passive: true })
+    window.addEventListener('blur', endOnEvent)
+  } else {
+    document.removeEventListener('contextmenu', endOnEvent, true)
+    document.removeEventListener('scroll', endOnEvent, true)
+    window.removeEventListener('blur', endOnEvent)
+  }
+}
+
 const finish = (responder: Responder): void => {
   releaseCapture(responder)
-  if (current === responder) current = null
+  if (current === responder) {
+    current = null
+    listenForEnds(false)
+  }
   tracking.delete(responder)
   responder.host = null
   responder.element = null
@@ -394,6 +473,7 @@ export const createResponder = (
 
 // For tests.
 export const resetResponders = (): void => {
+  listenForEnds(false)
   current = null
   grantEvent = null
   tracking.clear()

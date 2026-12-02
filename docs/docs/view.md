@@ -56,6 +56,7 @@ The 12 responder props of React Native work with a mouse, a pen, or a finger:
 - A touch that starts in a text field, such as a [`TextInput`](/textinput), doesn't ask the views above it with `onStartShouldSetResponder`, because on native the field is a responder of its own. `onStartShouldSetResponderCapture` still asks, and a view with `onMoveShouldSetResponder` can take the drag, as on native.
 - The event has the touch fields of React Native, such as `nativeEvent.locationX`, `pageX`, `touches`, and `changedTouches`.
 - At the grant, the view captures the pointer, so the moves come to it also outside its box.
+- As in react-native-web, the context menu, a blur of the window, and a scroll of an element around the view end the gesture, and the view gets `onResponderTerminate`. For the context menu and the scroll, `onResponderTerminationRequest` decides first.
 - A touch scroll of the page or of a [`ScrollView`](/scrollview) takes the gesture, and the view gets `onResponderTerminate`. Return `true` from `onResponderGrant` to stop the scroll while the view holds the gesture, as on Android.
 - A view with `onMoveShouldSetResponder` holds a one-finger touch until it decides, unless the page or a `ScrollView` can scroll along the move. Then the browser scrolls, as a scroll view does on native.
 
