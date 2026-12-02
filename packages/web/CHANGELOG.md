@@ -6,6 +6,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Added
 
+- **Gradients in `backgroundImage`, as in React Native 0.88.** The style takes the array of `linear-gradient` and `radial-gradient` objects. `backgroundSize`, `backgroundPosition`, and `backgroundRepeat` take their arrays, with one item for each layer. The `experimental_` names of the four keys work too. Before, only a CSS string in `backgroundImage` had an effect. See [Styles](https://rootnative.github.io/web/styles#background-gradients).
 - **`resizeMode: 'none'` on an `Image`, as in React Native 0.88.** The image keeps its own size and sits in the top left corner of the box, as on iOS. Before, the type didn't allow `'none'`, and the image stretched to fill the box. See [Image](https://rootnative.github.io/web/image#props).
 
 ### Fixed

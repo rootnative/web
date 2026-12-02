@@ -1088,6 +1088,29 @@ The start and end props map to CSS logical properties, so the browser flips them
 - **`textShadowColor`, `textShadowOffset`, `textShadowRadius`** become a `text-shadow`.
 - **`filter`** takes the React Native array, for example `[{ blur: 4 }]`, or a CSS string.
 
+## Background gradients
+
+```tsx
+<View
+  style={{
+    height: 120,
+    backgroundImage: [
+      {
+        type: 'linear-gradient',
+        direction: 'to bottom',
+        colorStops: [{ color: '#6750a4' }, { color: 'transparent', positions: ['80%'] }],
+      },
+    ],
+  }}
+/>
+```
+
+- **`backgroundImage`** takes the React Native array of `linear-gradient` and `radial-gradient` objects, or a CSS string. One invalid layer drops the whole value, as on native.
+- **`backgroundSize`, `backgroundPosition`, and `backgroundRepeat`** take the React Native array, with one item for each layer, or a CSS string.
+- The `experimental_` names of these four keys work too. When you set both names, the name without `experimental_` wins.
+- A string goes to CSS as it is. So CSS that native can't read works only on the web.
+- A `circle` with a `size` of `{ x, y }` uses `x` as its radius.
+
 ## Fonts
 
 - `fontFamily: 'System'` is the system font stack of the browser.

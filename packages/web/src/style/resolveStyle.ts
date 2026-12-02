@@ -1,3 +1,9 @@
+import {
+  toCSSBackgroundImage,
+  toCSSBackgroundPosition,
+  toCSSBackgroundRepeat,
+  toCSSBackgroundSize,
+} from './background'
 import { toCSSColor } from './color'
 import { getLeftAndRightSwap, swappedProperties } from './direction'
 import { legacyBoxShadow, toCSSBoxShadow, toCSSFilter, toCSSTextShadow } from './shadow'
@@ -50,6 +56,20 @@ const expandedProperties: Record<string, readonly string[]> = {
 }
 
 // Native-only properties, or properties that another step handles.
+type ToCSS = (value: unknown) => string | undefined
+
+// The `experimental_` names are the old names of the same keys. The new name wins.
+const backgroundProperties = new Map<string, readonly [property: string, toCSS: ToCSS]>([
+  ['backgroundImage', ['backgroundImage', toCSSBackgroundImage]],
+  ['experimental_backgroundImage', ['backgroundImage', toCSSBackgroundImage]],
+  ['backgroundSize', ['backgroundSize', toCSSBackgroundSize]],
+  ['experimental_backgroundSize', ['backgroundSize', toCSSBackgroundSize]],
+  ['backgroundPosition', ['backgroundPosition', toCSSBackgroundPosition]],
+  ['experimental_backgroundPosition', ['backgroundPosition', toCSSBackgroundPosition]],
+  ['backgroundRepeat', ['backgroundRepeat', toCSSBackgroundRepeat]],
+  ['experimental_backgroundRepeat', ['backgroundRepeat', toCSSBackgroundRepeat]],
+])
+
 const ignoredProperties = new Set([
   'borderCurve',
   'elevation',
@@ -202,13 +222,20 @@ const resolveProperty = (name: string, value: unknown, out: CSSDeclarations): vo
       if (align !== undefined && out['verticalAlign'] === undefined) out['verticalAlign'] = align
       return
     }
-    case 'backgroundImage':
-      if (typeof value === 'string') out['backgroundImage'] = value
-      return
     case 'pointerEvents':
       // `box-none` and `box-only` need a child selector. `compileStyle` adds their class.
       if (value === 'auto' || value === 'none') out['pointerEvents'] = value
       return
+  }
+
+  const background = backgroundProperties.get(name)
+  if (background !== undefined) {
+    const [property, toCSS] = background
+    const css = toCSS(value)
+    if (css !== undefined && (out[property] === undefined || !name.startsWith('experimental_'))) {
+      out[property] = css
+    }
+    return
   }
 
   if (colorProperties.has(name)) {
