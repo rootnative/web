@@ -6,6 +6,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Added
 
+- **`Image.prefetchWithMetadata` and `ScrollView.Context`, as in React Native.** `prefetchWithMetadata` prefetches as `prefetch` does, as on Android. `ScrollView.Context` gives `{ horizontal }` to a component inside a `ScrollView`, and `null` outside. See [Image](https://rootnative.github.io/web/image) and [ScrollView](https://rootnative.github.io/web/scrollview#context).
 - **`onPress`, `onPressIn`, and `onPressOut` on a `TextInput`, as in React Native.** A press with a pointer calls them, and `onPress` then focuses the field, unless `editable` is `false`. A key in the field never presses. Before, the package dropped the three props. See [TextInput](https://rootnative.github.io/web/textinput#props).
 - **`onKeyboardDidShow` and `onKeyboardDidHide` on a `ScrollView` and the lists, as in React Native.** They follow the `Keyboard` events. `onKeyboardWillShow` and `onKeyboardWillHide` never fire, as on Android. Before, the package dropped the four props. See [ScrollView](https://rootnative.github.io/web/scrollview#scroll-events).
 - **`rows` on a multiline `TextInput`, as in React Native 0.88.** It sets the minimum number of rows, as `numberOfLines` does, and wins over it. Before, the package dropped `rows`, so a field written for react-native-web, which asks for `rows`, had one row. See [TextInput](https://rootnative.github.io/web/textinput#multiline).

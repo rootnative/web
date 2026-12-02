@@ -1,5 +1,5 @@
 import type { CDPSession } from '@vitest/browser-playwright'
-import { createRef } from 'react'
+import { createRef, useContext } from 'react'
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { cdp, server } from 'vitest/browser'
 
@@ -131,6 +131,26 @@ const waitForRest = async (element: HTMLElement): Promise<void> => {
 }
 
 describe('ScrollView', () => {
+  test('ScrollView.Context gives the direction to the content, and null outside', () => {
+    const seen: unknown[] = []
+    const Probe = (): null => {
+      seen.push(useContext(ScrollView.Context))
+      return null
+    }
+    render(
+      <View>
+        <Probe />
+        <ScrollView>
+          <Probe />
+        </ScrollView>
+        <ScrollView horizontal>
+          <Probe />
+        </ScrollView>
+      </View>,
+    )
+    expect(seen).toEqual([null, { horizontal: false }, { horizontal: true }])
+  })
+
   test('a vertical scroller with the content in a View', () => {
     const { container } = render(
       <ScrollView style={{ height: 100 }} contentContainerStyle={{ padding: 4 }}>

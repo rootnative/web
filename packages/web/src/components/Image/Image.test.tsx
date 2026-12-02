@@ -638,6 +638,11 @@ describe('Image', () => {
       await expect(Image.prefetch(BROKEN)).rejects.toThrow()
     })
 
+    test('prefetchWithMetadata prefetches as prefetch does, as on Android', async () => {
+      await expect(Image.prefetchWithMetadata(png(1, 1), 'Feed')).resolves.toBe(true)
+      await expect(Image.prefetchWithMetadata(BROKEN, 'Feed')).rejects.toThrow()
+    })
+
     test('queryCache knows nothing', async () => {
       await expect(Image.queryCache(['a'])).resolves.toEqual({})
     })

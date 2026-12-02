@@ -104,6 +104,7 @@ export type ImageStatics = {
     ): void
   }
   prefetch: (url: string) => Promise<boolean>
+  prefetchWithMetadata: (url: string, queryRootName: string, rootTag?: unknown) => Promise<boolean>
   queryCache: (
     urls: ReadonlyArray<string>,
   ) => Promise<Record<string, 'memory' | 'disk' | 'disk/memory'>>

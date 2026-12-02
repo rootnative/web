@@ -411,7 +411,7 @@ Image
   image far below the first screen (no preload; the browser loads it when
   it's close), and no hint on an image that stays hidden until the JS runs.
 - Statics: getSize (rejects on the server), getSizeWithHeaders, prefetch
-  (resolves true), queryCache (resolves {}), resolveAssetSource (for an asset
+  (resolves true), prefetchWithMetadata (as prefetch), queryCache (resolves {}), resolveAssetSource (for an asset
   id, the file for the screen; null for an id that nobody registered).
 
 ImageBackground
@@ -541,6 +541,8 @@ ScrollView
 - Ref: the scroll element plus scrollTo({ x, y, animated }) (animated defaults
   to true), scrollToEnd({ animated }), getScrollableNode(),
   getInnerViewNode(). flashScrollIndicators() does nothing.
+- ScrollView.Context: a React context with { horizontal } inside a
+  ScrollView, null outside.
 - scrollTo(y, x), the old positional form, doesn't work: the DOM
   scrollTo(x, y) takes the arguments in the other order.
 - Native-only props (bounces, decelerationRate, contentInset, the zoom props,

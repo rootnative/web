@@ -368,8 +368,10 @@ export type TypeParity = [
   None<PropDiff<Native.ViewProps, Web.ViewProps, ViewGaps>>,
   None<PropDiff<Native.TextProps, Web.TextProps, TextGaps>>,
   None<PropDiff<Native.ImageProps, Web.ImageProps, ImageGaps>>,
+  None<Diff<keyof typeof Native.Image, keyof typeof Web.Image, never>>,
   None<PropDiff<Native.PressableProps, Web.PressableProps, Exclude<ViewGaps, 'hitSlop'>>>,
   None<PropDiff<Native.ScrollViewProps, Web.ScrollViewProps, ScrollViewGaps>>,
+  None<Diff<keyof typeof Native.ScrollView, keyof typeof Web.ScrollView, never>>,
   None<PropDiff<Native.TextInputProps, Web.TextInputProps, TextInputGaps>>,
   None<
     PropDiff<Native.FlatListProps<unknown>, Web.FlatListProps<unknown>, ScrollViewGaps | 'children'>

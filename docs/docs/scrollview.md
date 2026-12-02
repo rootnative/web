@@ -75,3 +75,7 @@ The ref is the scroll element with the React Native methods added, and the measu
 | `flashScrollIndicators()`                                             | Does nothing. The browser has no API for it.                                                                        |
 
 The old positional form `scrollTo(y, x)` doesn't work, because the DOM `scrollTo(x, y)` takes the same arguments in the other order.
+
+## Context
+
+`ScrollView.Context` is a React context, as in React Native. A component inside a `ScrollView` reads `{ horizontal }` from it. Outside a `ScrollView`, it reads `null`.

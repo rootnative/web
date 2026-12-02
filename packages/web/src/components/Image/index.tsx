@@ -502,6 +502,9 @@ const statics: ImageStatics = {
 
   prefetch: (url) => loadSize(url).then(() => true),
 
+  // As on Android: the query name and the root tag are for native logs only.
+  prefetchWithMetadata: (url) => loadSize(url).then(() => true),
+
   // The browser does not expose its cache.
   queryCache: () => Promise.resolve({}),
 

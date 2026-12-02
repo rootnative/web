@@ -245,7 +245,7 @@ type ScrollHandlers = Pick<
   | 'onMomentumScrollEnd'
 >
 
-export function ScrollView(props: ScrollViewProps): ReactElement {
+function ScrollViewComponent(props: ScrollViewProps): ReactElement {
   const {
     centerContent,
     children,
@@ -813,3 +813,6 @@ export function ScrollView(props: ScrollViewProps): ReactElement {
         scrollerElement,
       )
 }
+
+export const ScrollView: typeof ScrollViewComponent & { Context: typeof ScrollViewContext } =
+  Object.assign(ScrollViewComponent, { Context: ScrollViewContext })

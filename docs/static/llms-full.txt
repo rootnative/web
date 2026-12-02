@@ -1606,13 +1606,14 @@ In an Expo app, the `react-native` types don't declare these props. See [Web-onl
 
 ## Statics
 
-| Method                                   | On the web                                                                                                                                               |
-| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Image.getSize(uri)`                     | Loads the image and gives its size. It returns a promise, or calls the success and failure callbacks.                                                    |
-| `Image.getSizeWithHeaders(uri, headers)` | The same, with a `fetch` that sends the headers.                                                                                                         |
-| `Image.prefetch(url)`                    | Loads the image into the browser cache. Resolves `true`.                                                                                                 |
-| `Image.queryCache(urls)`                 | Resolves `{}`. The browser doesn't show its cache to a page.                                                                                             |
-| `Image.resolveAssetSource(source)`       | `{ uri, width, height, scale }` of the source. For a Metro asset id, the file for the screen, as on native. `null` for an id that Metro didn't register. |
+| Method                                           | On the web                                                                                                                                               |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Image.getSize(uri)`                             | Loads the image and gives its size. It returns a promise, or calls the success and failure callbacks.                                                    |
+| `Image.getSizeWithHeaders(uri, headers)`         | The same, with a `fetch` that sends the headers.                                                                                                         |
+| `Image.prefetch(url)`                            | Loads the image into the browser cache. Resolves `true`.                                                                                                 |
+| `Image.prefetchWithMetadata(url, queryRootName)` | The same as `prefetch`, as on Android. The other arguments are for native logs.                                                                          |
+| `Image.queryCache(urls)`                         | Resolves `{}`. The browser doesn't show its cache to a page.                                                                                             |
+| `Image.resolveAssetSource(source)`               | `{ uri, width, height, scale }` of the source. For a Metro asset id, the file for the screen, as on native. `null` for an id that Metro didn't register. |
 
 `getSize` needs a browser. On the server it rejects.
 
@@ -2063,6 +2064,10 @@ The ref is the scroll element with the React Native methods added, and the measu
 | `flashScrollIndicators()`                                             | Does nothing. The browser has no API for it.                                                                        |
 
 The old positional form `scrollTo(y, x)` doesn't work, because the DOM `scrollTo(x, y)` takes the same arguments in the other order.
+
+## Context
+
+`ScrollView.Context` is a React context, as in React Native. A component inside a `ScrollView` reads `{ horizontal }` from it. Outside a `ScrollView`, it reads `null`.
 
 ---
 
