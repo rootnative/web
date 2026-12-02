@@ -181,10 +181,7 @@ react-dom/client in place of AppRegistry.runApplication, which
 remove the workarounds; check the changed behavior.
 Change: flat accessibility props (accessibilityDisabled) to
 aria-* props; CheckBox, Picker, ProgressBar (not React Native APIs) to a
-library; @expo/html-elements to View and Text with a role; Jest (see Expo);
-the responder props on View or Text (onStartShouldSetResponder,
-onResponderMove, ...) to PanResponder, with the same callbacks named
-onStartShouldSetPanResponder, onPanResponderMove, ...
+library; @expo/html-elements to View and Text with a role; Jest (see Expo).
 Remove web-only workarounds, because these work here and not in
 react-native-web 0.21: Space presses a Pressable of any role (an app
 onKeyDown that presses on Space must call preventDefault(), or onPress fires
@@ -255,8 +252,7 @@ Easing, LayoutAnimation, usePressability.
 Compat, for libraries only, do not call in app code: unstable_createElement,
 findNodeHandle, TurboModuleRegistry. Compat props: hrefAttrs and dataSet.
 
-NOT SUPPORTED YET, dropped: the responder props on View and Text (use
-PanResponder); onTextLayout on Text (use onLayout for the size);
+NOT SUPPORTED YET, dropped: onTextLayout on Text (use onLayout for the size);
 StickyHeaderComponent (stickyHeaderIndices works); accessibilityActions and
 onAccessibilityAction.
 
@@ -368,6 +364,19 @@ View
 - onLayout comes from a ResizeObserver. It fires after mount and after each
   size change. A move with no size change doesn't fire it.
 - pointerEvents: none, auto, box-none, box-only.
+- The 12 responder props (onStartShouldSetResponder, onResponderGrant, ...)
+  work as on native, with a mouse, a pen, or a finger, and share one gesture
+  with PanResponder and Pressable. The view captures the pointer at the
+  grant. A touch scroll takes the gesture (onResponderTerminate) unless
+  onResponderGrant returns true. A view with onMoveShouldSetResponder holds a
+  one-finger touch until it decides, unless something scrolls along the move.
+  hitSlop on a View does nothing. A view with panHandlers and responder props
+  uses the panHandlers, with a development warning.
+- The responder props also work on Image, ScrollView (not
+  onStartShouldSetResponder(Capture), onResponderTerminationRequest, or
+  onResponderReject, which the ScrollView sets, as on native), and each
+  component built on View. Pressable, the touchables, a pressable Text, and
+  TextInput ignore them: the press sets them, as on native.
 
 Text
 - A Text inside a Text takes the font, color, alignment, and decoration of

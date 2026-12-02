@@ -7,6 +7,7 @@ import type {
   DOMEventHandlers,
   HostInstance,
   LayoutChangeEvent,
+  ResponderProps,
 } from '../View/types'
 
 export type ImageInstance = HostInstance
@@ -51,7 +52,10 @@ type ReservedDOMHandlers = 'onLoad' | 'onLoadStart' | 'onError' | 'onProgress'
 
 // An interface, as in React Native, so a library can add props with a module augmentation.
 export interface ImageProps
-  extends AccessibilityProps, Omit<DOMEventHandlers<HTMLElement>, ReservedDOMHandlers> {
+  extends
+    AccessibilityProps,
+    ResponderProps,
+    Omit<DOMEventHandlers<HTMLElement>, ReservedDOMHandlers> {
   source?: ImageSource | undefined
   src?: string | undefined
   srcSet?: string | undefined

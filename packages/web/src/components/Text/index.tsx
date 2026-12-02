@@ -8,6 +8,7 @@ import {
 } from 'react'
 
 import { usePanHost } from '../../events/panTouch'
+import { attachResponder, useResponder } from '../../events/useResponder'
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
 import type { PressabilityConfig } from '../../events/press/types'
@@ -104,6 +105,8 @@ const selectionClass = (registry: StyleRegistry, color: string): string | undefi
   return registry.staticClass(name, [`.${name}::selection{background-color:${css}}`])
 }
 
+const noProps = {}
+
 export function Text(props: TextProps): ReactElement {
   const {
     children,
@@ -131,12 +134,14 @@ export function Text(props: TextProps): ReactElement {
   const element = useRef<HTMLElement | null>(null)
   useImperativeHandle(ref, () => withHostMethods(element.current as HTMLElement), [])
   useElementLayout(element, onLayout)
-  usePanHost(element, rest.onPointerDownCapture)
   const registry = useStyleRegistry()
 
   // As in React Native, onPress or onLongPress makes a Text pressable. onPressIn and onPressOut
   // alone don't.
   const pressable = (onPress != null || onLongPress != null) && disabled !== true
+  // The press responder owns the pointer of a pressable Text, so its responder props do nothing.
+  const responder = useResponder(pressable ? noProps : rest)
+  usePanHost(element, responder?.onPointerDownCapture ?? rest.onPointerDownCapture)
   const config = useMemo<PressabilityConfig | null>(
     () =>
       pressable
@@ -190,6 +195,7 @@ export function Text(props: TextProps): ReactElement {
   }
 
   const domProps = toDOMProps(rest)
+  if (responder !== null) attachResponder(domProps, responder)
   if (role !== undefined) domProps['role'] = role
   if (tag.length === 2 && tag[0] === 'h') delete domProps['aria-level']
   // A button submits its form by default. A React Native button never does.

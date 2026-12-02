@@ -77,6 +77,7 @@ As on native, only a `Pressable` whose `style` or `children` is a function rende
 | `focusable`                                                        | `false` takes the element out of the tab order.                                                                                                                   |
 | `onClick`, `onKeyDown`, and the other DOM handlers                 | **Web only.** Your handler runs first, then the press handling.                                                                                                   |
 | View props                                                         | As on [`View`](/view).                                                                                                                                            |
+| The responder props                                                | Do nothing: the press sets them, as on native.                                                                                                                    |
 | `android_ripple`, `android_disableSound`, `blockNativeResponder`   | Native only. Accepted and ignored.                                                                                                                                |
 
 ## Ref

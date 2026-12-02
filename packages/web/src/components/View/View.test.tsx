@@ -374,35 +374,6 @@ describe('View', () => {
       warn.mockRestore()
     })
 
-    test('a responder prop of React Native warns once, links to the docs, and is dropped', () => {
-      resetWarnings()
-      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-      const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-      const responderProps: object = {
-        onStartShouldSetResponder: () => true,
-        onResponderGrant: () => {},
-        onResponderMove: () => {},
-        onResponderRelease: () => {},
-      }
-      const { container } = render(
-        <View>
-          <View {...responderProps} />
-          <View {...responderProps} />
-        </View>,
-      )
-      const element = first(container).firstElementChild
-      expect(element?.getAttributeNames().filter((name) => /responder/i.test(name))).toEqual([])
-      expect(error).not.toHaveBeenCalled()
-      expect(warn.mock.calls.map((call) => String(call[0]))).toEqual([
-        "[@rootnative/web] onStartShouldSetResponder doesn't work on the web yet, so it's dropped. See https://rootnative.github.io/web/status#props-that-dont-work-yet",
-        expect.stringContaining("onResponderGrant doesn't work on the web yet"),
-        expect.stringContaining("onResponderMove doesn't work on the web yet"),
-        expect.stringContaining("onResponderRelease doesn't work on the web yet"),
-      ])
-      error.mockRestore()
-      warn.mockRestore()
-    })
-
     test('a prop that the package drops on purpose gives no warning', () => {
       resetWarnings()
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})

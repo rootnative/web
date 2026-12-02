@@ -10,6 +10,7 @@ import {
 import type { ViewStyle } from '../../apis/StyleSheet/types'
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
+import { withoutResponderProps } from '../../events/useResponder'
 import type { PressabilityConfig } from '../../events/press/types'
 import { hitSlopClass } from '../../render/hitSlop'
 import { flattenStyle } from '../../style/compile'
@@ -161,7 +162,7 @@ export function TouchableOpacity(props: TouchableOpacityProps): ReactElement {
 
   const view = useViewElement(
     {
-      ...rest,
+      ...withoutResponderProps(rest),
       ...mergeHandlers(rest, handlers),
       ref: element,
       focusable: focusable !== false && onPress !== undefined && disabled !== true,

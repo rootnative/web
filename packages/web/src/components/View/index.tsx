@@ -1,6 +1,7 @@
 import { createElement, useImperativeHandle, useRef, type ReactElement } from 'react'
 
 import { usePanHost } from '../../events/panTouch'
+import { attachResponder, useResponder } from '../../events/useResponder'
 import { toDOMProps } from '../../render/domProps'
 import { withHostMethods } from '../../render/hostMethods'
 import { resolveTag } from '../../render/resolveTag'
@@ -66,7 +67,8 @@ export function useViewElement(props: ViewProps, extraClassName?: string): React
   const element = useRef<HTMLElement | null>(null)
   useImperativeHandle(ref, () => withHostMethods(element.current as HTMLElement), [])
   useElementLayout(element, onLayout)
-  usePanHost(element, rest.onPointerDownCapture)
+  const responder = useResponder(rest)
+  usePanHost(element, responder?.onPointerDownCapture ?? rest.onPointerDownCapture)
   const registry = useStyleRegistry()
 
   const { tag, role } = resolveTag(rest, 'div', children != null)
@@ -79,6 +81,7 @@ export function useViewElement(props: ViewProps, extraClassName?: string): React
   if (extraClassName !== undefined) className = `${className} ${extraClassName}`
 
   const domProps = toDOMProps(rest)
+  if (responder !== null) attachResponder(domProps, responder)
   if (role !== undefined) domProps['role'] = role
   if (tag.length === 2 && tag[0] === 'h') delete domProps['aria-level']
   // A button submits its form by default. A React Native button never does.

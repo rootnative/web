@@ -11,6 +11,7 @@ import {
 
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
+import { withoutResponderProps } from '../../events/useResponder'
 import type { PressabilityConfig } from '../../events/press/types'
 import { hitSlopClass } from '../../render/hitSlop'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
@@ -162,7 +163,7 @@ export function TouchableHighlight(props: TouchableHighlightProps): ReactElement
 
   return useViewElement(
     {
-      ...rest,
+      ...withoutResponderProps(rest),
       ...mergeHandlers(rest, handlers),
       focusable: focusable !== false && onPress !== undefined && disabled !== true,
       style: [

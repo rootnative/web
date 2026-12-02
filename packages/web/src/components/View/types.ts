@@ -1,7 +1,7 @@
 import type { DOMAttributes, ReactNode, Ref } from 'react'
 
 import type { ViewStyle } from '../../apis/StyleSheet/types'
-import type { NativeSyntheticEvent } from '../../events/types'
+import type { GestureResponderEvent, NativeSyntheticEvent } from '../../events/types'
 import type { StyleProp } from '../../style/types'
 
 export type MeasureOnSuccessCallback = (
@@ -177,8 +177,26 @@ export interface AccessibilityProps {
   'aria-valuetext'?: string | undefined
 }
 
+// React Native's responder props. `onResponderGrant` can return `true` to stop the native scroll
+// while the view holds the gesture.
+export interface ResponderProps {
+  onStartShouldSetResponder?: ((event: GestureResponderEvent) => boolean) | undefined
+  onStartShouldSetResponderCapture?: ((event: GestureResponderEvent) => boolean) | undefined
+  onMoveShouldSetResponder?: ((event: GestureResponderEvent) => boolean) | undefined
+  onMoveShouldSetResponderCapture?: ((event: GestureResponderEvent) => boolean) | undefined
+  onResponderGrant?: ((event: GestureResponderEvent) => void | boolean) | undefined
+  onResponderReject?: ((event: GestureResponderEvent) => void) | undefined
+  onResponderStart?: ((event: GestureResponderEvent) => void) | undefined
+  onResponderMove?: ((event: GestureResponderEvent) => void) | undefined
+  onResponderEnd?: ((event: GestureResponderEvent) => void) | undefined
+  onResponderRelease?: ((event: GestureResponderEvent) => void) | undefined
+  onResponderTerminationRequest?: ((event: GestureResponderEvent) => boolean) | undefined
+  onResponderTerminate?: ((event: GestureResponderEvent) => void) | undefined
+}
+
 // An interface, as in React Native, so a library can add props with a module augmentation.
-export interface ViewProps extends AccessibilityProps, DOMEventHandlers<HTMLElement> {
+export interface ViewProps
+  extends AccessibilityProps, ResponderProps, DOMEventHandlers<HTMLElement> {
   children?: ReactNode
   style?: StyleProp<ViewStyle> | undefined
   ref?: Ref<ViewInstance> | undefined

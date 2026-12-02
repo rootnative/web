@@ -23,6 +23,7 @@ import { splitLayoutProps } from '../../style/splitLayoutProps'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
 import { webStyle } from '../../style/webStyle'
 import { hasDOM } from '../../utils/env'
+import { withoutResponderProps } from '../../events/useResponder'
 import { useViewElement, View } from '../View'
 import type { LayoutChangeEvent } from '../View/types'
 import { describeScroll } from './describeScroll'
@@ -244,6 +245,14 @@ type ScrollHandlers = Pick<
   | 'onMomentumScrollBegin'
   | 'onMomentumScrollEnd'
 >
+
+// React Native's ScrollView sets these four itself, so the app's do nothing.
+const scrollViewOwnResponderProps = [
+  'onStartShouldSetResponder',
+  'onStartShouldSetResponderCapture',
+  'onResponderTerminationRequest',
+  'onResponderReject',
+] as const
 
 function ScrollViewComponent(props: ScrollViewProps): ReactElement {
   const {
@@ -699,7 +708,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
 
   const scrollerElement = useViewElement(
     {
-      ...rest,
+      ...withoutResponderProps(rest, scrollViewOwnResponderProps),
       ref: scroller,
       style: [
         scrollerStyle,

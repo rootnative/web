@@ -97,27 +97,26 @@ type AccessibilityGaps =
   | 'onAccessibilityAction'
   | 'screenReaderFocusable'
 
-// `Text` has these seven in React Native. The other responder props are only on `View`.
-type TextResponderGaps =
+// `TextInput` doesn't take the responder props: on native, its press responder sets them.
+type ResponderGaps =
   | 'onMoveShouldSetResponder'
+  | 'onMoveShouldSetResponderCapture'
+  | 'onResponderEnd'
   | 'onResponderGrant'
   | 'onResponderMove'
+  | 'onResponderReject'
   | 'onResponderRelease'
+  | 'onResponderStart'
   | 'onResponderTerminate'
   | 'onResponderTerminationRequest'
   | 'onStartShouldSetResponder'
+  | 'onStartShouldSetResponderCapture'
 
 type ViewGaps =
   | AccessibilityGaps
-  | TextResponderGaps
   | 'hitSlop'
-  | 'onMoveShouldSetResponderCapture'
   | 'onPointerEnterCapture'
   | 'onPointerLeaveCapture'
-  | 'onResponderEnd'
-  | 'onResponderReject'
-  | 'onResponderStart'
-  | 'onStartShouldSetResponderCapture'
   // iOS, Android, and TV only.
   | 'collapsableChildren'
   | 'experimental_accessibilityOrder'
@@ -139,7 +138,6 @@ type ViewGaps =
 
 type TextGaps =
   | AccessibilityGaps
-  | TextResponderGaps
   | 'adjustsFontSizeToFit'
   | 'allowFontScaling'
   | 'android_hyphenationFrequency'
@@ -173,6 +171,7 @@ type ScrollViewGaps =
 
 type TextInputGaps =
   | Exclude<ViewGaps, 'experimental_accessibilityOrder'>
+  | ResponderGaps
   | 'children'
   | 'collapsable'
   | 'disableKeyboardShortcuts'

@@ -26,25 +26,42 @@ const styles = StyleSheet.create({
 
 ## Props
 
-| Prop                                                   | On the web                                                                                                                                                                                       |
-| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `style`                                                | Compiles to atomic CSS. See [Styles](/styles).                                                                                                                                                   |
-| `role`, `accessibilityRole`                            | Picks the element. See [Semantic HTML](/semantic-html).                                                                                                                                          |
-| `accessibilityLabel` and the other accessibility props | Become ARIA attributes. See [Accessibility props](/semantic-html#accessibility-props).                                                                                                           |
-| `onLayout`                                             | Fires after mount and after each size change, from a `ResizeObserver`. `x` and `y` are relative to the parent view. A move with no size change doesn't fire it.                                  |
-| `pointerEvents`                                        | `none`, `auto`, `box-none`, and `box-only`, as on native.                                                                                                                                        |
-| `focusable`, `tabIndex`                                | `focusable` sets `tabIndex` to 0, or to -1 for `false`. `tabIndex` wins when you set both.                                                                                                       |
-| `nativeID`, `id`, `testID`                             | `id`, `id`, and `data-testid`.                                                                                                                                                                   |
-| `href`                                                 | **Web only.** Renders an `<a>`.                                                                                                                                                                  |
-| `hrefAttrs`                                            | **Web only.** The react-native-web form of `target`, `rel`, and `download`. See [Props from react-native-web](/compat#props-from-react-native-web).                                              |
-| `dataSet`                                              | **Web only.** The react-native-web form of `data-*` props. See [Props from react-native-web](/compat#props-from-react-native-web).                                                               |
-| `inert`                                                | **Web only.** The element and its children take no focus and no clicks, and screen readers skip them.                                                                                            |
-| `suppressHydrationWarning`                             | **Web only.** React doesn't report a difference from the server HTML in the text and the attributes of this element. See [Server rendering](/server-rendering#values-that-differ-on-the-server). |
-| `aria-level`                                           | **Web only.** The heading level of `role="heading"`, 1 to 6.                                                                                                                                     |
-| `onClick`, `onKeyDown`, and the other DOM handlers     | **Web only.** Every React DOM event handler passes to the element.                                                                                                                               |
-| `collapsable`, `accessible`                            | Accepted and ignored.                                                                                                                                                                            |
+| Prop                                                                           | On the web                                                                                                                                                                                       |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `style`                                                                        | Compiles to atomic CSS. See [Styles](/styles).                                                                                                                                                   |
+| `role`, `accessibilityRole`                                                    | Picks the element. See [Semantic HTML](/semantic-html).                                                                                                                                          |
+| `accessibilityLabel` and the other accessibility props                         | Become ARIA attributes. See [Accessibility props](/semantic-html#accessibility-props).                                                                                                           |
+| `onLayout`                                                                     | Fires after mount and after each size change, from a `ResizeObserver`. `x` and `y` are relative to the parent view. A move with no size change doesn't fire it.                                  |
+| `onStartShouldSetResponder`, `onResponderGrant`, and the other responder props | As on native. See [Responder props](#responder-props).                                                                                                                                           |
+| `pointerEvents`                                                                | `none`, `auto`, `box-none`, and `box-only`, as on native.                                                                                                                                        |
+| `focusable`, `tabIndex`                                                        | `focusable` sets `tabIndex` to 0, or to -1 for `false`. `tabIndex` wins when you set both.                                                                                                       |
+| `nativeID`, `id`, `testID`                                                     | `id`, `id`, and `data-testid`.                                                                                                                                                                   |
+| `href`                                                                         | **Web only.** Renders an `<a>`.                                                                                                                                                                  |
+| `hrefAttrs`                                                                    | **Web only.** The react-native-web form of `target`, `rel`, and `download`. See [Props from react-native-web](/compat#props-from-react-native-web).                                              |
+| `dataSet`                                                                      | **Web only.** The react-native-web form of `data-*` props. See [Props from react-native-web](/compat#props-from-react-native-web).                                                               |
+| `inert`                                                                        | **Web only.** The element and its children take no focus and no clicks, and screen readers skip them.                                                                                            |
+| `suppressHydrationWarning`                                                     | **Web only.** React doesn't report a difference from the server HTML in the text and the attributes of this element. See [Server rendering](/server-rendering#values-that-differ-on-the-server). |
+| `aria-level`                                                                   | **Web only.** The heading level of `role="heading"`, 1 to 6.                                                                                                                                     |
+| `onClick`, `onKeyDown`, and the other DOM handlers                             | **Web only.** Every React DOM event handler passes to the element.                                                                                                                               |
+| `collapsable`, `accessible`                                                    | Accepted and ignored.                                                                                                                                                                            |
 
 Any other prop that isn't a React Native prop is dropped.
+
+## Responder props
+
+The 12 responder props of React Native work with a mouse, a pen, or a finger:
+
+- The negotiation is the same as on native. The `Capture` callbacks ask from the parent to the child, and the others from the child to the parent. One view holds the gesture at a time. When another view asks for it, `onResponderTerminationRequest` of the holder decides.
+- A view, a [`PanResponder`](/panresponder), and a [`Pressable`](/pressable) share that one gesture. A pressable inside a responder view takes a tap first, as on native.
+- The event has the touch fields of React Native, such as `nativeEvent.locationX`, `pageX`, `touches`, and `changedTouches`.
+- At the grant, the view captures the pointer, so the moves come to it also outside its box.
+- A touch scroll of the page or of a [`ScrollView`](/scrollview) takes the gesture, and the view gets `onResponderTerminate`. Return `true` from `onResponderGrant` to stop the scroll while the view holds the gesture, as on Android.
+- A view with `onMoveShouldSetResponder` holds a one-finger touch until it decides, unless the page or a `ScrollView` can scroll along the move. Then the browser scrolls, as a scroll view does on native.
+
+Not as on native:
+
+- `hitSlop` on a `View` doesn't make the touch area bigger. Use it on a `Pressable`.
+- A view with the `panHandlers` of a `PanResponder` and responder props uses the `panHandlers`, and the responder props do nothing. In development, a warning tells you to put the callbacks in `PanResponder.create`.
 
 ## Ref
 

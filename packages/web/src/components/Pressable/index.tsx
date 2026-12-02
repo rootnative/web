@@ -2,6 +2,7 @@ import { memo, useMemo, useState, type NamedExoticComponent, type ReactElement }
 
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
+import { withoutResponderProps } from '../../events/useResponder'
 import type { PressabilityConfig } from '../../events/press/types'
 import { hitSlopClass } from '../../render/hitSlop'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
@@ -139,7 +140,7 @@ export const Pressable: NamedExoticComponent<PressableProps> = memo(function Pre
   }
 
   const viewProps: ViewProps = {
-    ...rest,
+    ...withoutResponderProps(rest),
     ...mergeHandlers(rest, handlers),
     focusable: disabled !== true && focusable !== false,
     style: [

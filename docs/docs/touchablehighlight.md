@@ -53,6 +53,7 @@ The child must be one element that takes a `style`, for example a `View`. Give t
 | `rejectResponderTermination`                                            | `true` sets `touch-action: none`, so a scroll that starts on the element can't cancel the press. |
 | `onClick` and the other DOM handlers                                    | **Web only.** Your handler runs first, then the press handling.                                  |
 | View props                                                              | As on [`View`](/view).                                                                           |
+| The responder props                                                     | Do nothing: the press sets them, as on native.                                                   |
 | `touchSoundDisabled`, `hasTVPreferredFocus`, `nextFocusDown` and others | Native only. Accepted and ignored.                                                               |
 
 ## Ref

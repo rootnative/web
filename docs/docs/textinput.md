@@ -70,6 +70,7 @@ This applies to a touch or a pen tap. A mouse click moves the focus as on any we
 | `onFocus`, `onBlur`, `onEndEditing`, `onKeyPress`, `onSubmitEditing`, `onContentSizeChange` | `nativeEvent` is the DOM event, with `text`, `eventCount`, `key`, `selection`, or `contentSize` added. `nativeEvent.target` is the element. `onEndEditing` fires on blur.                             |
 | `onPress`, `onPressIn`, `onPressOut`                                                        | A press with a pointer, as on native. `onPress` then focuses the field, unless `editable` is `false`. A key in the field never presses.                                                               |
 | `onLayout`, accessibility props, `nativeID`, `testID`                                       | As on [`View`](/view).                                                                                                                                                                                |
+| The responder props                                                                         | Do nothing: the press of the field sets them, as on native.                                                                                                                                           |
 
 These native-only props are accepted and ignored: `clearButtonMode`, `keyboardAppearance`, `textAlignVertical`, `underlineColorAndroid`, `passwordRules`, `dataDetectorTypes`, and the other iOS and Android props.
 

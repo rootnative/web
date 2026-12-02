@@ -14,7 +14,7 @@ export const markPanHandler = <T extends object>(handler: T): T => {
   return handler
 }
 
-const isPanHandler = (handler: unknown): boolean =>
+export const isPanHandler = (handler: unknown): boolean =>
   typeof handler === 'function' && (handler as { [panMark]?: boolean })[panMark] === true
 
 // The PanResponder module sets the decision, so this module doesn't import it.

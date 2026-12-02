@@ -9,12 +9,26 @@ import type {
   DOMEventHandlers,
   HostInstance,
   LayoutChangeEvent,
+  ResponderProps,
 } from '../View/types'
 
 export type TextInstance = HostInstance
 
 // An interface, as in React Native, so a library can add props with a module augmentation.
-export interface TextProps extends AccessibilityProps, DOMEventHandlers<HTMLElement> {
+// The responder props that React Native's Text has.
+type TextResponderProps = Pick<
+  ResponderProps,
+  | 'onStartShouldSetResponder'
+  | 'onMoveShouldSetResponder'
+  | 'onResponderGrant'
+  | 'onResponderMove'
+  | 'onResponderRelease'
+  | 'onResponderTerminate'
+  | 'onResponderTerminationRequest'
+>
+
+export interface TextProps
+  extends AccessibilityProps, TextResponderProps, DOMEventHandlers<HTMLElement> {
   children?: ReactNode
   style?: StyleProp<TextStyle> | undefined
   ref?: Ref<TextInstance> | undefined

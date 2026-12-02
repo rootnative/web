@@ -9,6 +9,8 @@ import {
   type SyntheticEvent,
 } from 'react'
 
+import { usePanHost } from '../../events/panTouch'
+import { attachResponder, useResponder } from '../../events/useResponder'
 import { toDOMProps } from '../../render/domProps'
 import { withHostMethods } from '../../render/hostMethods'
 import { resolveTag } from '../../render/resolveTag'
@@ -204,6 +206,8 @@ function ImageComponent(props: ImageProps): ReactElement {
   const img = useRef<ImgElement | null>(null)
   useImperativeHandle(ref, () => withHostMethods(element.current as HTMLElement), [])
   useElementLayout(element, onLayout)
+  const responder = useResponder(rest)
+  usePanHost(element, responder?.onPointerDownCapture ?? rest.onPointerDownCapture)
   const registry = useStyleRegistry()
 
   const flat = flattenStyle(style) ?? {}
@@ -342,6 +346,7 @@ function ImageComponent(props: ImageProps): ReactElement {
 
   const label = alt ?? rest.accessibilityLabel ?? rest['aria-label']
   const domProps = toDOMProps(rest)
+  if (responder !== null) attachResponder(domProps, responder)
   domProps['className'] = boxClassName
   if (compiledBox.style !== undefined) domProps['style'] = compiledBox.style
   domProps['ref'] = element
