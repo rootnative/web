@@ -195,11 +195,10 @@ type TextInputGaps =
   | 'tabIndex'
 
 // A style for native must type-check here, and a style written here must type-check on native.
-// `transform` takes no `Animated` node here. `resizeMode` has no `'none'` yet.
+// `transform` takes no `Animated` node here.
 type StyleGaps = 'transform'
 // The keys that React Native doesn't have. Each one needs a row in the Styles docs.
 type WebOnlyStyleKeys = 'touchAction'
-type ImageStyleGaps = StyleGaps | 'resizeMode'
 
 type StyleValueMismatches =
   | Mismatch<'BoxShadowValue', Native.BoxShadowValue, Web.BoxShadowValue>
@@ -230,7 +229,7 @@ export type StyleParity = [
   None<FitDiff<Web.TextStyle, Native.TextStyle, never>>,
   None<PropDiff<Native.ImageStyle, Web.ImageStyle, never>>,
   None<PropDiff<Web.ImageStyle, Native.ImageStyle, WebOnlyStyleKeys>>,
-  None<FitDiff<Native.ImageStyle, Web.ImageStyle, ImageStyleGaps>>,
+  None<FitDiff<Native.ImageStyle, Web.ImageStyle, StyleGaps>>,
   None<FitDiff<Web.ImageStyle, Native.ImageStyle, never>>,
   None<FitDiff<Web.TransformsStyle, Native.TransformsStyle, never>>,
   None<StyleValueMismatches>,

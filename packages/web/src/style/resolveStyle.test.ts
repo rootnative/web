@@ -301,6 +301,16 @@ describe('resolveStyle', () => {
         objectFit: 'contain',
       })
     })
+
+    test('resizeMode none keeps the size and puts the image in the top left corner', () => {
+      expect(resolveStyle({ resizeMode: 'none' })).toEqual({
+        objectFit: 'none',
+        objectPosition: 'left top',
+      })
+      expect(resolveStyle({ objectFit: 'cover', resizeMode: 'none' })).toEqual({
+        objectFit: 'cover',
+      })
+    })
   })
 
   describe('native-only properties', () => {

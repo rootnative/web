@@ -80,6 +80,7 @@ const objectFitOf: Record<ImageResizeMode, string> = {
   stretch: 'fill',
   center: 'none',
   repeat: 'none',
+  none: 'none',
 }
 
 const resizeModeOfObjectFit: Record<string, ImageResizeMode> = {
@@ -96,6 +97,7 @@ const maskSizeOf: Record<ImageResizeMode, string> = {
   stretch: '100% 100%',
   center: 'auto',
   repeat: 'auto',
+  none: 'auto',
 }
 
 const cssURL = (url: string): string => `url("${url.replace(/["\\]/g, '\\$&')}")`
@@ -349,8 +351,11 @@ function ImageComponent(props: ImageProps): ReactElement {
     domProps['aria-label'] = label
   }
 
+  // iOS draws a `none` image at its own size in the top left corner. Android scales it down.
+  const topLeft = resizeMode === 'none' ? 'left top' : undefined
   const imgStyle = {
     objectFit: objectFitOf[resizeMode],
+    objectPosition: topLeft,
     filter: blurRadius !== undefined && blurRadius > 0 ? `blur(${blurRadius}px)` : undefined,
   }
 
@@ -376,8 +381,8 @@ function ImageComponent(props: ImageProps): ReactElement {
             maskImage: url,
             WebkitMaskRepeat: repeat,
             maskRepeat: repeat,
-            WebkitMaskPosition: 'center',
-            maskPosition: 'center',
+            WebkitMaskPosition: topLeft ?? 'center',
+            maskPosition: topLeft ?? 'center',
             WebkitMaskSize: maskSizeOf[resizeMode],
             maskSize: maskSizeOf[resizeMode],
           }

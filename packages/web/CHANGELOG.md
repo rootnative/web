@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- **`resizeMode: 'none'` on an `Image`, as in React Native 0.88.** The image keeps its own size and sits in the top left corner of the box, as on iOS. Before, the type didn't allow `'none'`, and the image stretched to fill the box. See [Image](https://rootnative.github.io/web/image#props).
+
 ### Fixed
 
 - **`fontVariationSettings` as an object, such as `{ wght: 600 }`, sets the axes of a variable font.** Before, the style wrote `[object Object]`, which isn't valid CSS, so the font kept its default axes. A string works as before.

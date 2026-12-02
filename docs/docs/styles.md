@@ -90,13 +90,12 @@ The start and end props map to CSS logical properties, so the browser flips them
 
 The style props take the types of React Native 0.88: `ViewStyle`, `TextStyle`, and `ImageStyle`. A style that type-checks on native type-checks here, and `StyleSheet.create` checks each key and value, as on native.
 
-The types differ from native for three keys:
+The types differ from native for two keys:
 
 | Key           | On the web                                                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
 | `touchAction` | Web only. Set it on an element that you drag along the axis of a scroll on a touch screen. See [`PanResponder`](/panresponder). |
 | `transform`   | Takes no `Animated` value, as a plain `View` can't animate it. Use [`Animated.View`](/animated).                                |
-| `resizeMode`  | Has no `'none'` yet.                                                                                                            |
 
 The package passes any other CSS property through to CSS, but the types don't have it. Cast the style:
 

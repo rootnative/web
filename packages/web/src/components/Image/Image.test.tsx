@@ -105,9 +105,21 @@ describe('Image', () => {
       ['contain', 'contain'],
       ['stretch', 'fill'],
       ['center', 'none'],
+      ['none', 'none'],
     ] as const)('resizeMode %s is object-fit %s', (mode, fit) => {
       const { container } = render(<Image source={{ uri: png(2, 2) }} resizeMode={mode} />)
       expect(getComputedStyle(img(container)).objectFit).toBe(fit)
+    })
+
+    test('none puts the image in the top left corner, center in the middle', () => {
+      const { container, rerender } = render(
+        <Image source={{ uri: png(2, 2) }} resizeMode="none" style={{ width: 20, height: 20 }} />,
+      )
+      expect(getComputedStyle(img(container)).objectPosition).toBe('0% 0%')
+      rerender(
+        <Image source={{ uri: png(2, 2) }} resizeMode="center" style={{ width: 20, height: 20 }} />,
+      )
+      expect(getComputedStyle(img(container)).objectPosition).toBe('50% 50%')
     })
 
     test('style.resizeMode works, the prop wins, objectFit wins over both', () => {
@@ -167,6 +179,21 @@ describe('Image', () => {
       expect(computed.maskImage).toBe(`url("${uri}")`)
       expect(computed.maskSize).toBe('contain')
       expect(computed.maskRepeat).toBe('no-repeat')
+      expect(computed.maskPosition).toBe('50% 50%')
+    })
+
+    test('with resizeMode none, the mask keeps the image size in the top left corner', () => {
+      const { container } = render(
+        <Image
+          source={{ uri: png(2, 2) }}
+          tintColor="rgb(0, 0, 255)"
+          resizeMode="none"
+          style={{ width: 20, height: 20 }}
+        />,
+      )
+      const computed = getComputedStyle(box(container).lastElementChild as HTMLElement)
+      expect(computed.maskSize).toBe('auto')
+      expect(computed.maskPosition).toBe('0% 0%')
     })
 
     test('comes from the style too, and names the box as the image', () => {

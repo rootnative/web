@@ -84,6 +84,7 @@ const resizeModeToObjectFit: Record<string, string> = {
   stretch: 'fill',
   center: 'none',
   repeat: 'none',
+  none: 'none',
 }
 
 // The font React Native calls "System".
@@ -188,7 +189,9 @@ const resolveProperty = (name: string, value: unknown, out: CSSDeclarations): vo
     }
     case 'resizeMode': {
       const fit = resizeModeToObjectFit[String(value)]
-      if (fit !== undefined && out['objectFit'] === undefined) out['objectFit'] = fit
+      if (fit === undefined || out['objectFit'] !== undefined) return
+      out['objectFit'] = fit
+      if (value === 'none') out['objectPosition'] = 'left top'
       return
     }
     case 'objectFit':

@@ -331,8 +331,7 @@ them. In development, a warning names the aria-* prop to use.
 - Types: the style props take React Native 0.88's ViewStyle, TextStyle, and
   ImageStyle, and StyleSheet.create checks each key and value. touchAction is
   the one web-only key. transform takes no Animated value (animate it with
-  Animated.View), and resizeMode has no 'none' yet. Any other CSS property
-  passes through at runtime but needs a
+  Animated.View). Any other CSS property passes through at runtime but needs a
   cast: { transition: '...' } as ViewStyle, or as unknown as ViewStyle for a
   value that React Native's type doesn't allow.
 
@@ -370,7 +369,8 @@ Image
   the size of the image as the default size. On the dev server the URL has
   ?platform=web, so a .web.png file wins. An id that nobody registered (Vite
   gives no number) loads nothing and warns once.
-- resizeMode: cover (default), contain, stretch, center, repeat.
+- resizeMode: cover (default), contain, stretch, center, repeat, none. none
+  keeps the image size and puts it in the top left corner, as on iOS.
 - tintColor, blurRadius, defaultSource (also an asset id) work. onProgress
   never fires.
 - A failed image leaves the box empty, as on native: the <img> hides, and

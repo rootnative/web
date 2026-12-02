@@ -1,11 +1,10 @@
 // The style types of React Native 0.88, so a style that type-checks on native type-checks here.
 // `parity/typeParity.test-d.ts` compares them with the React Native types in both directions.
-// The differences: `transform` takes no `Animated` node, `resizeMode` has no `'none'`, and
-// `touchAction` is a web-only key.
+// The differences: `transform` takes no `Animated` node, and `touchAction` is a web-only key.
 
 import type { CSSProperties } from 'react'
 
-export type ImageResizeMode = 'cover' | 'contain' | 'stretch' | 'repeat' | 'center'
+export type ImageResizeMode = 'cover' | 'contain' | 'stretch' | 'repeat' | 'center' | 'none'
 
 /** A color from `PlatformColor` or `DynamicColorIOS` on native. The web has neither. */
 export type NativeColorValue = symbol & { __NativeColorValue__: string }
