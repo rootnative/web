@@ -367,7 +367,9 @@ describe('View', () => {
       expect(element?.getAttribute('aria-label')).toBe('React Native prop')
       expect(warn.mock.calls.map((call) => String(call[0]))).toEqual([
         expect.stringContaining('accessibilityDisabled is a react-native-web prop'),
-        expect.stringContaining('Use aria-colcount.'),
+        expect.stringContaining(
+          'Use aria-colcount. See https://rootnative.github.io/web/from-react-native-web#changes-you-make',
+        ),
       ])
       warn.mockRestore()
     })

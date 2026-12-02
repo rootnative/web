@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Changed
+
+- **The development warning for a flat accessibility prop of react-native-web, such as `accessibilityDisabled`, has a link to the steps.** It goes to [From react-native-web](https://rootnative.github.io/web/from-react-native-web#changes-you-make).
+
 ## [0.0.11] - 2026-12-02
 
 ### Added

@@ -87,7 +87,7 @@ const warnRNWAccessibility = (name: string): void => {
   if (aria === undefined) return
   warnOnce(
     `rnw-prop-${name}`,
-    `${name} is a react-native-web prop. React Native doesn't have it, so it's dropped. Use ${aria}.`,
+    `${name} is a react-native-web prop. React Native doesn't have it, so it's dropped. Use ${aria}. See https://rootnative.github.io/web/from-react-native-web#changes-you-make`,
   )
 }
 
