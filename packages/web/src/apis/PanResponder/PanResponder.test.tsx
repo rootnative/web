@@ -103,6 +103,65 @@ const realDrag = async (element: HTMLElement, distance: number, axis: 'x' | 'y')
   await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
 }
 
+// Removes the touch listeners that can cancel from the window of the page of the test runner, and
+// returns a function that puts them back. Playwright adds a `touchstart` one there with its first
+// click, hover, or screenshot. From then on, also in the test files that come after in that page,
+// Chromium sends the start and the first move of each touch as events that the page can cancel,
+// also where nothing listens. The page of the test, which is in a frame, stays as it is.
+const removeRunnerTouchListeners = async (): Promise<() => Promise<void>> => {
+  const session: CDPSession = cdp()
+  const { frameTree } = await session.send('Page.getFrameTree')
+  // Playwright has its script in two JavaScript worlds, and CDP lists the listeners of one world
+  // for each call. `Runtime.enable` reports each world that exists.
+  const worlds: number[] = []
+  const collect = ({
+    context,
+  }: {
+    context: { id: number; auxData?: { frameId?: string } }
+  }): void => {
+    if (context.auxData?.frameId === frameTree.frame.id) worlds.push(context.id)
+  }
+  session.on('Runtime.executionContextCreated', collect)
+  await session.send('Runtime.enable')
+  await expect.poll(() => worlds.length).toBeGreaterThan(0)
+  session.off('Runtime.executionContextCreated', collect)
+  await session.send('Runtime.disable')
+
+  const found = await Promise.all(
+    worlds.map(async (contextId) => {
+      // With an object group, CDP gives the function of each listener.
+      const { result } = await session.send('Runtime.evaluate', {
+        expression: 'window',
+        contextId,
+        objectGroup: 'runner-touch-listeners',
+      })
+      if (result.objectId === undefined) return []
+      const { listeners } = await session.send('DOMDebugger.getEventListeners', {
+        objectId: result.objectId,
+      })
+      return listeners.filter(
+        ({ type, passive }) => !passive && (type === 'touchstart' || type === 'touchmove'),
+      )
+    }),
+  )
+  const each = async (method: 'addEventListener' | 'removeEventListener'): Promise<void> => {
+    await Promise.all(
+      found.flat().map(async ({ type, useCapture, handler }) => {
+        if (handler?.objectId === undefined) return
+        // The function runs in the world of the listener.
+        await session.send('Runtime.callFunctionOn', {
+          objectId: handler.objectId,
+          functionDeclaration: `function () {
+            window.${method}('${type}', this, { capture: ${useCapture}, passive: false })
+          }`,
+        })
+      }),
+    )
+  }
+  await each('removeEventListener')
+  return () => each('addEventListener')
+}
+
 const style = { width: 100, height: 100 }
 
 describe('PanResponder', () => {
@@ -547,13 +606,6 @@ describe('PanResponder', () => {
           <View testID="elsewhere" style={{ width: 300, height: 100 }} />
         </View>,
       )
-      // Chromium can send the first touch of a page as one that the page can cancel, also where
-      // nothing listens: after a failure screenshot, or after other test files in the same page
-      // (CI, 2026-12-02). One touch sequence and two frames first clear that state. If the views
-      // block the touch, the drag that the test measures blocks too.
-      await realDrag(byTestId(container, 'elsewhere'), 40, 'y')
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-
       const cancelable: boolean[] = []
       // For the failure message.
       const events: string[] = []
@@ -573,6 +625,7 @@ describe('PanResponder', () => {
         )
         return `frame top ${frame?.top}, responder top ${responder}, elsewhere top ${elsewhere}`
       }
+      const restoreRunnerListeners = await removeRunnerTouchListeners()
       document.addEventListener('touchstart', record, { passive: true })
       document.addEventListener('touchmove', record, { passive: true })
       try {
@@ -589,6 +642,7 @@ describe('PanResponder', () => {
       } finally {
         document.removeEventListener('touchstart', record)
         document.removeEventListener('touchmove', record)
+        await restoreRunnerListeners()
       }
     })
 
