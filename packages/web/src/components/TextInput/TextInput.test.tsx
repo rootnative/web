@@ -1,5 +1,6 @@
 import { act, createRef, useState } from 'react'
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
+import { cdp, server, userEvent } from 'vitest/browser'
 
 import { cleanup, render } from '../../test/render'
 import { View } from '../View'
@@ -411,4 +412,71 @@ describe('TextInput', () => {
       expect(TextInput.State.currentlyFocusedInput()).toBeNull()
     })
   })
+})
+
+describe('TextInput press', () => {
+  test('a click calls onPressIn, onPress, and onPressOut once, and focuses the field', async () => {
+    const onPressIn = vi.fn()
+    const onPress = vi.fn()
+    const onPressOut = vi.fn()
+    const { container } = render(
+      <TextInput onPressIn={onPressIn} onPress={onPress} onPressOut={onPressOut} />,
+    )
+    await act(() => userEvent.click(field(container)))
+    await vi.waitFor(() => expect(onPressOut).toHaveBeenCalledTimes(1))
+    expect(onPressIn).toHaveBeenCalledTimes(1)
+    expect(onPress).toHaveBeenCalledTimes(1)
+    expect(document.activeElement).toBe(field(container))
+  })
+
+  test('typing, Space, and Enter in the field call no press', async () => {
+    const onPress = vi.fn()
+    const onChangeText = vi.fn()
+    const { container } = render(<TextInput onPress={onPress} onChangeText={onChangeText} />)
+    await act(() => userEvent.click(field(container)))
+    await act(() => userEvent.keyboard('a b{Enter}'))
+    expect(field(container).value).toBe('a b')
+    expect(onChangeText).toHaveBeenLastCalledWith('a b')
+    expect(onPress).toHaveBeenCalledTimes(1)
+  })
+
+  test("the app's own pointer handler runs too", async () => {
+    const onPress = vi.fn()
+    const onPointerDown = vi.fn()
+    const props: object = { onPointerDown }
+    const { container } = render(<TextInput onPress={onPress} {...props} />)
+    await act(() => userEvent.click(field(container)))
+    await vi.waitFor(() => expect(onPress).toHaveBeenCalledTimes(1))
+    expect(onPointerDown).toHaveBeenCalledTimes(1)
+  })
+
+  test.runIf(server.browser === 'chromium')(
+    'a mouse drag over the text still selects it in Chromium',
+    async () => {
+      const { container } = render(
+        <TextInput onPress={() => {}} defaultValue="hello world" style={{ width: 200 }} />,
+      )
+      const element = field(container)
+      const rect = element.getBoundingClientRect()
+      // CDP takes the point in the page of the test runner, which holds this page in a frame.
+      const runner = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0 }
+      const y = runner.top + rect.top + rect.height / 2
+      const session = cdp()
+      const mouse = (kind: 'mousePressed' | 'mouseMoved' | 'mouseReleased', x: number) =>
+        session.send('Input.dispatchMouseEvent', {
+          type: kind,
+          x: runner.left + rect.left + x,
+          y,
+          button: 'left',
+          buttons: kind === 'mouseReleased' ? 0 : 1,
+          clickCount: 1,
+        })
+      await mouse('mousePressed', 2)
+      for (let x = 20; x <= 160; x += 20) await mouse('mouseMoved', x)
+      await mouse('mouseReleased', 160)
+      await vi.waitFor(() =>
+        expect((element.selectionEnd ?? 0) - (element.selectionStart ?? 0)).toBeGreaterThan(3),
+      )
+    },
+  )
 })

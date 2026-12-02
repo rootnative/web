@@ -257,8 +257,7 @@ findNodeHandle, TurboModuleRegistry. Compat props: hrefAttrs and dataSet.
 
 NOT SUPPORTED YET, dropped: the responder props on View and Text (use
 PanResponder); onTextLayout on Text (use onLayout for the size);
-StickyHeaderComponent (stickyHeaderIndices works); onPress, onPressIn,
-onPressOut on TextInput (use onFocus); accessibilityActions and
+StickyHeaderComponent (stickyHeaderIndices works); accessibilityActions and
 onAccessibilityAction.
 
 NOT IMPLEMENTED, do not import:
@@ -671,6 +670,8 @@ TextInput
   no validation. returnKeyType becomes enterkeyhint. secureTextEntry is
   type="password". showSoftInputOnFocus={false} is inputmode="none".
 - editable={false} is readonly, not disabled.
+- onPress, onPressIn, onPressOut: a press with a pointer, as on native. onPress
+  then focuses the field unless editable is false. A key never presses.
 - autoComplete and textContentType use the HTML tokens. React Native-only
   values map (name-given to given-name, sms-otp to one-time-code).
 - A value with no change handler stays fixed, with no React warning.

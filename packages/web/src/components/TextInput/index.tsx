@@ -3,6 +3,7 @@ import {
   useEffect,
   useImperativeHandle,
   useLayoutEffect,
+  useMemo,
   useRef,
   type ChangeEvent,
   type FocusEvent,
@@ -15,6 +16,9 @@ import {
 } from 'react'
 
 import { listenForTapsOutsideField } from '../../events/keyboardTaps'
+import { usePressability } from '../../events/press'
+import { mergeHandlers } from '../../events/press/mergeHandlers'
+import type { PressabilityConfig } from '../../events/press/types'
 import { toDOMProps } from '../../render/domProps'
 import { applyNativeProps, withHostMethods } from '../../render/hostMethods'
 import { resolveRole } from '../../render/resolveTag'
@@ -139,6 +143,14 @@ const sameSelection = (a: TextInputSelection | null, b: TextInputSelection): boo
 const isField = (node: Element | null): node is Field =>
   node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement
 
+const pressHandlerNames = [
+  'onClick',
+  'onPointerCancel',
+  'onPointerDown',
+  'onPointerMove',
+  'onPointerUp',
+] as const
+
 function TextInputComponent(props: TextInputProps): ReactElement {
   const {
     autoCapitalize,
@@ -169,6 +181,9 @@ function TextInputComponent(props: TextInputProps): ReactElement {
     onKeyDown: _onKeyDown,
     onKeyPress: _onKeyPress,
     onLayout,
+    onPress,
+    onPressIn,
+    onPressOut,
     onScroll: _onScroll,
     onSelectionChange: _onSelectionChange,
     onSubmitEditing: _onSubmitEditing,
@@ -378,6 +393,25 @@ function TextInputComponent(props: TextInputProps): ReactElement {
     return Object.assign(withHostMethods(element), methods) as TextInputInstance
   }, [grow])
 
+  // As in React Native, the press props make the field a press responder, and onPress focuses an
+  // editable field. The field keeps its own focus, blur, key, and context menu handlers.
+  const pressable = onPress != null || onPressIn != null || onPressOut != null
+  const pressConfig = useMemo<PressabilityConfig | null>(
+    () =>
+      pressable
+        ? {
+            onPress: (event) => {
+              onPress?.(event)
+              if (editable) field.current?.focus()
+            },
+            onPressIn,
+            onPressOut,
+          }
+        : null,
+    [editable, onPress, onPressIn, onPressOut, pressable],
+  )
+  const pressHandlers = usePressability(pressConfig)
+
   const flat = flattenStyle(style)
   const colorStyle: Record<string, unknown> = {}
   const caret = cursorColor ?? selectionColor
@@ -415,6 +449,10 @@ function TextInputComponent(props: TextInputProps): ReactElement {
   domProps['enterKeyHint'] = toEnterKeyHint(enterKeyHint, returnKeyType)
   domProps['dir'] ??= 'auto'
 
+  if (pressable && pressHandlers !== null) {
+    const merged = mergeHandlers(rest, pressHandlers)
+    for (const name of pressHandlerNames) domProps[name] = merged[name]
+  }
   domProps['onChange'] = handleChange
   domProps['onFocus'] = handleFocus
   domProps['onBlur'] = handleBlur

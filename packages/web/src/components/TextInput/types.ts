@@ -1,7 +1,7 @@
 import type { Ref } from 'react'
 
 import type { TextStyle } from '../../apis/StyleSheet/types'
-import type { NativeSyntheticEvent } from '../../events/types'
+import type { GestureResponderEvent, NativeSyntheticEvent } from '../../events/types'
 import type { StyleProp } from '../../style/types'
 import type { NativeScrollEvent } from '../ScrollView/types'
 import type {
@@ -125,6 +125,9 @@ export interface TextInputProps
   onChangeText?: ((text: string) => void) | undefined
   onFocus?: ((event: TextInputFocusEvent) => void) | undefined
   onBlur?: ((event: TextInputFocusEvent) => void) | undefined
+  onPress?: ((event: GestureResponderEvent) => void) | undefined
+  onPressIn?: ((event: GestureResponderEvent) => void) | undefined
+  onPressOut?: ((event: GestureResponderEvent) => void) | undefined
   onEndEditing?: ((event: TextInputEndEditingEvent) => void) | undefined
   onSubmitEditing?: ((event: TextInputSubmitEditingEvent) => void) | undefined
   onKeyPress?: ((event: TextInputKeyPressEvent) => void) | undefined
