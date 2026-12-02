@@ -49,10 +49,10 @@ function installTarball() {
   installExpoFont()
 }
 
-// A project with Expo installed has the real `expo-font`. It loads `expo-asset`, which imports
-// `AssetRegistry` from `react-native`. The package doesn't export that name, so without the
-// plugin's alias the Vite build stops with MISSING_EXPORT. This copy has the same import and
-// nothing else.
+// A project with Expo installed has the real `expo-font`. It loads `expo-modules-core`, whose
+// JavaScript imports names that only its type files declare, such as `EventEmitter`. So without
+// the plugin's alias the Vite build stops with MISSING_EXPORT. This copy has the same kind of
+// import and nothing else.
 function installExpoFont() {
   const dir = join(appDir, 'node_modules', 'expo-font')
   mkdirSync(dir, { recursive: true })
@@ -62,8 +62,9 @@ function installExpoFont() {
   )
   writeFileSync(
     join(dir, 'index.js'),
-    "import { AssetRegistry } from 'react-native'\n\nexport const loadAsync = (id) => AssetRegistry.getAssetByID(id)\n",
+    "import { EventEmitter } from './declarations.js'\n\nexport const emitter = new EventEmitter()\n",
   )
+  writeFileSync(join(dir, 'declarations.js'), 'export {}\n')
 }
 
 function listScripts(dir) {
@@ -167,7 +168,7 @@ async function checkPage() {
     expectEqual(
       'The native API names',
       await page.getByTestId('native-names').textContent(),
-      'event UIManager',
+      'event UIManager consumer no asset',
     )
     await page.getByTestId('press').click()
     await page

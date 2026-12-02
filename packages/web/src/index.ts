@@ -19,6 +19,16 @@ export type {
   ColorSchemeName,
   NativeEventSubscription,
 } from './apis/Appearance'
+export { AppRegistry } from './apis/AppRegistry'
+export type {
+  AppConfig,
+  Application,
+  AppParameters,
+  ComponentProvider,
+  ComponentProviderInstrumentationHook,
+  Runnable,
+  WrapperComponentProvider,
+} from './apis/AppRegistry'
 export { AppState } from './apis/AppState'
 export type { AppStateEvent, AppStateStatus } from './apis/AppState'
 export { BackHandler } from './apis/BackHandler'
@@ -238,6 +248,7 @@ export type {
   VirtualizedSectionListInstance,
   VirtualizedSectionListProps,
 } from './components/VirtualizedSectionList'
+export { AssetRegistry } from './compat/AssetRegistry'
 export { unstable_createElement } from './compat/createElement'
 export type { CreateElementProps } from './compat/createElement'
 export { DeviceEventEmitter } from './compat/DeviceEventEmitter'

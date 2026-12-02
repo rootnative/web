@@ -1,16 +1,11 @@
+import { RESET_SHEET_ID, resetRules } from '@rootnative/web/internal/apis/AppRegistry/resetRules.js'
+
 // Expo's `AppRegistry` for the web calls `createSheet(rootTag)` from
 // `react-native-web/dist/exports/StyleSheet/dom` before the first render. In react-native-web, that
-// sheet starts with a small reset of the document, and Expo's default `index.html` relies on it:
-// without it, `body` keeps the 8 px margin of the browser, and the page scrolls. These are the
-// same rules, in a sheet with the same id.
-export const resetRules = [
-  'html{-ms-text-size-adjust:100%;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:rgba(0,0,0,0);}',
-  'body{margin:0;}',
-  'button::-moz-focus-inner,input::-moz-focus-inner{border:0;padding:0;}',
-  'input::-webkit-search-cancel-button,input::-webkit-search-decoration,input::-webkit-search-results-button,input::-webkit-search-results-decoration{display:none;}',
-]
-
-export function createSheet(root, id = 'react-native-stylesheet') {
+// sheet starts with a small reset of the document, and Expo's default `index.html` relies on it.
+// These are the same rules, in a sheet with the same id, as `getStyleElement` of `AppRegistry`
+// renders them on the server.
+export function createSheet(root, id = RESET_SHEET_ID) {
   if (typeof document === 'undefined') {
     const rules = [...resetRules]
     return {

@@ -162,6 +162,8 @@ createRoot(document.getElementById('root')!).render(
 )
 ```
 
+[`AppRegistry.runApplication`](/appregistry) works too, as on native.
+
 Now `flex: 1` on your root view fills the window, as it does on iOS and Android:
 
 ```tsx title="src/App.tsx"

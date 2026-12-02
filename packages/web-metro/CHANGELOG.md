@@ -6,9 +6,17 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+### Added
+
+- **`AppRegistry` has each member of react-native-web's: `unmountApplicationComponentAtRootTag`, `registerRunnable`, `registerConfig`, `getAppKeys`, `setWrapperComponentProvider`, and `setComponentProviderInstrumentationHook`.** Before, it had only `registerComponent`, `runApplication`, and `getApplication`. See [AppRegistry](https://rootnative.github.io/web/appregistry).
+
 ### Changed
 
 - **The error of a name that loads as a stub, such as `Picker is not in @rootnative/web yet`, has a link to the steps for a react-native-web name.** It goes to [From react-native-web](https://rootnative.github.io/web/from-react-native-web#changes-you-make). Before, it had only the link to Status.
+
+### Fixed
+
+- **A second `AppRegistry.runApplication` on the same element renders into its React root.** Before, it made a new root, and React logged an error.
 
 ## [0.0.11] - 2026-12-02
 

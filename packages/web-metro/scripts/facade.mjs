@@ -54,12 +54,11 @@ export const runtimeModules = () => {
 // function as `unstable_createElement`.
 const runtimeName = (name) => (name === 'createElement' ? 'unstable_createElement' : name)
 
-// The names that this package gives itself, and their files in `src/`. `@rootnative/web` doesn't
-// have them: Expo's own launch code calls `AppRegistry`, and `expo-asset` imports
-// `AssetRegistry`.
+// The names that load from a file of this package in `src/`, and their files. `AppRegistry` is
+// the one of `@rootnative/web`, in a file of its own: the build of web-metro adds its dev client
+// to that file.
 export const SUPPLIED = {
   AppRegistry: 'AppRegistry.js',
-  AssetRegistry: 'AssetRegistry.js',
 }
 
 const exportFile = (name, missing, modules) => {

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { posix } from 'node:path'
 import { runInNewContext } from 'node:vm'
 
@@ -63,6 +64,7 @@ describe('the generated files', () => {
 
   test('loads the native APIs that Expo imports from the compat modules of the runtime', () => {
     for (const name of [
+      'AssetRegistry',
       'DeviceEventEmitter',
       'LogBox',
       'NativeEventEmitter',
@@ -104,6 +106,13 @@ describe('the generated files', () => {
     const target = posix.join('dist', posix.dirname(NORMALIZE_COLOR_FILE), required[0])
     expect(target).toBe('dist/normalizeColor.js')
     expect(SOURCE_FILES).toContain('normalizeColor.js')
+  })
+
+  test('gives AppRegistry its own file, which loads the one of the runtime', () => {
+    expect(SUPPLIED).toEqual({ AppRegistry: 'AppRegistry.js' })
+    expect(readFileSync(new URL('../src/AppRegistry.js', import.meta.url), 'utf8')).toContain(
+      `export { AppRegistry } from '@rootnative/web/internal/apis/AppRegistry/index.js'`,
+    )
   })
 
   test('gives a name that this package supplies its own file', () => {

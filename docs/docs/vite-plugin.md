@@ -77,7 +77,7 @@ At run time `Platform.OS` is `'web'` anyway, so only the bundle size changes. So
 
 ## Expo modules
 
-The icon sets of `@react-native-vector-icons` load `expo-font` in a `try` block, when Expo runs the app. The bundler still follows that import when `expo-font` is installed, for example when a native Expo app shares your project. `expo-font` loads `expo-asset`, which imports `AssetRegistry` from `react-native`. `@rootnative/web` doesn't have that name, so the build stops with `MISSING_EXPORT` errors.
+The icon sets of `@react-native-vector-icons` load `expo-font` in a `try` block, when Expo runs the app. The bundler still follows that import when `expo-font` is installed, for example when a native Expo app shares your project. `expo-font` loads `expo-modules-core`, whose JavaScript imports names that only its type files declare, such as `EventEmitter`. So the build stops with `MISSING_EXPORT` errors.
 
 So the plugin resolves `expo-font` to a module that throws, as a missing module does. The icon set then goes on without it. The dev server and its pre-bundled dependencies get the same alias.
 

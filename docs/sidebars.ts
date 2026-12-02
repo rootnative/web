@@ -55,6 +55,7 @@ const sidebars: SidebarsConfig = {
         'platform',
         'dimensions',
         'appearance',
+        'appregistry',
         'appstate',
         'keyboard',
         'linking',

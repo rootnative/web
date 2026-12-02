@@ -41,8 +41,6 @@ type Mismatch<Name extends string, NativeType, OurType> = [NativeType] extends [
 type ExportGaps =
   // Native platform, native modules, and development tools.
   | 'ActionSheetIOS'
-  | 'AppRegistry'
-  | 'AssetRegistry'
   | 'DevMenu'
   | 'DevSettings'
   | 'DeviceInfo'
@@ -448,4 +446,23 @@ export type TypeParity = [
   None<PropDiff<Native.NativeEventEmitter, Web.NativeEventEmitter, never>>,
   None<Misfit<'NativeEventEmitter', Web.NativeEventEmitter, Native.NativeEventEmitter>>,
   None<Misfit<'NativeModules', typeof Web.NativeModules, typeof Native.NativeModules>>,
+  None<PropDiff<typeof Native.AssetRegistry, typeof Web.AssetRegistry, never>>,
+  // A browser has no headless tasks, sections, or surfaces.
+  None<
+    PropDiff<
+      typeof Native.AppRegistry,
+      typeof Web.AppRegistry,
+      | 'cancelHeadlessTask'
+      | 'getRegistry'
+      | 'getRunnable'
+      | 'getSectionKeys'
+      | 'getSections'
+      | 'registerCancellableHeadlessTask'
+      | 'registerHeadlessTask'
+      | 'registerSection'
+      | 'setRootViewStyleProvider'
+      | 'setSurfaceProps'
+      | 'startHeadlessTask'
+    >
+  >,
 ]

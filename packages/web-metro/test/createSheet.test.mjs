@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, test } from 'vitest'
 
-import { createSheet, resetRules } from '../src/createSheet.js'
+import { resetRules } from '@rootnative/web/internal/apis/AppRegistry/resetRules.js'
+
+import { createSheet } from '../src/createSheet.js'
 
 // A document with only what `createSheet` uses. `check:expo` checks the real one in Chromium.
 const fakeParent = () => ({

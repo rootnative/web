@@ -1,6 +1,8 @@
 // Names that React Native and react-native-web have, and that libraries import on the web, such as
 // `NativeModules` in `expo-constants`. Without them, the build stops with MISSING_EXPORT.
 import {
+  AppRegistry,
+  AssetRegistry,
   DeviceEventEmitter,
   LogBox,
   NativeEventEmitter,
@@ -15,4 +17,11 @@ const subscription = DeviceEventEmitter.addListener('ping', (value: string) => r
 new NativeEventEmitter().emit('ping', 'event')
 subscription.remove()
 
-export const nativeNames = `${received.join(' ')} ${NativeModules.UIManager === UIManager ? 'UIManager' : 'no UIManager'}`
+AppRegistry.registerComponent('consumer', () => () => null)
+
+export const nativeNames = [
+  ...received,
+  NativeModules.UIManager === UIManager ? 'UIManager' : 'no UIManager',
+  ...AppRegistry.getAppKeys(),
+  AssetRegistry.getAssetByID(1) === undefined ? 'no asset' : 'an asset',
+].join(' ')
