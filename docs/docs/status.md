@@ -32,7 +32,6 @@ React Native has these props on each platform. `@rootnative/web` doesn't support
 
 | Prop                                               | Component                  | Do this                                                                                                    |
 | -------------------------------------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| `onTextLayout`                                     | `Text`                     | For the size of the text, use `onLayout`. It doesn't give the lines.                                       |
 | `StickyHeaderComponent`                            | `ScrollView` and the lists | Leave it out. `stickyHeaderIndices` works, with the default sticky header.                                 |
 | `accessibilityActions` and `onAccessibilityAction` | Each component             | A screen reader on the web has no custom actions. Give a keyboard user the same action with a key handler. |
 

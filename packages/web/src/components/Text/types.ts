@@ -14,6 +14,23 @@ import type {
 
 export type TextInstance = HostInstance
 
+// One line of a Text, as `onTextLayout` gives it. The coordinates are relative to the content box
+// of the Text. `ascender` and `descender` are the distances from the baseline to the top and the
+// bottom of the line.
+export type TextLayoutLine = Readonly<{
+  x: number
+  y: number
+  width: number
+  height: number
+  ascender: number
+  capHeight: number
+  descender: number
+  text: string
+  xHeight: number
+}>
+
+export type TextLayoutEvent = { nativeEvent: Readonly<{ lines: TextLayoutLine[] }> }
+
 // An interface, as in React Native, so a library can add props with a module augmentation.
 // The responder props that React Native's Text has.
 type TextResponderProps = Pick<
@@ -50,6 +67,7 @@ export interface TextProps
   // The web ignores it, as Android does. Only iOS highlights a pressed Text.
   suppressHighlighting?: boolean | undefined
   onLayout?: ((event: LayoutChangeEvent) => void) | undefined
+  onTextLayout?: ((event: TextLayoutEvent) => void) | undefined
   // Web only. The level of a `heading` role, 1 to 6.
   'aria-level'?: number | undefined
   // Web only. Renders an anchor.

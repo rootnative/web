@@ -139,7 +139,6 @@ type TextGaps =
   | 'lineBreakStrategyIOS'
   | 'maxFontSizeMultiplier'
   | 'minimumFontScale'
-  | 'onTextLayout'
   | 'textBreakStrategy'
 
 type ImageGaps =

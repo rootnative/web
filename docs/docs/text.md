@@ -38,6 +38,7 @@ A `Text` starts at 14 px, black, in the system font, and keeps its spaces and li
 | `disabled`                                                                     | Sets `aria-disabled`. The `Text` isn't pressable, so a pressable parent gets the press.                                                                                                                                                       |
 | `role`, accessibility props                                                    | See [Semantic HTML](/semantic-html).                                                                                                                                                                                                          |
 | `onLayout`, `pointerEvents`                                                    | As on [`View`](/view).                                                                                                                                                                                                                        |
+| `onTextLayout`                                                                 | The lines of the text, after each change of the lines. See [Lines of the text](#lines-of-the-text).                                                                                                                                           |
 | `nativeID`, `id`, `testID`                                                     | `id`, `id`, and `data-testid`.                                                                                                                                                                                                                |
 | `href`                                                                         | **Web only.** Renders an `<a>`.                                                                                                                                                                                                               |
 | `target`, `rel`, `download`                                                    | **Web only.** Pass to the anchor.                                                                                                                                                                                                             |
@@ -51,6 +52,25 @@ A `Text` starts at 14 px, black, in the system font, and keeps its spaces and li
 | `onStartShouldSetResponder`, `onResponderGrant`, and the other responder props | As on [`View`](/view#responder-props). On a pressable `Text`, the press holds the pointer, and they do nothing. On native, the press also calls your `onResponderGrant`, `onResponderMove`, `onResponderRelease`, and `onResponderTerminate`. |
 
 As on native, only `onPress` or `onLongPress` makes a `Text` pressable. A `Text` with only `onPressIn` or `onPressOut` doesn't respond. A pressable `Text` that isn't `disabled` shows the `pointer` cursor, and a `cursor` in `style` wins.
+
+## Lines of the text
+
+`onTextLayout` gets `{ nativeEvent: { lines } }`, as on native. It fires after the first layout, and again when the lines change: a new width, text, style, or a font that loads. Each line has these fields:
+
+| Field                   | Value                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------- |
+| `text`                  | The characters of the line, with the space or the line break at its end.                                |
+| `x`, `y`                | The position of the line, relative to the content box of the `Text`: inside the padding and the border. |
+| `width`                 | The width of the characters, without the space at the end of the line.                                  |
+| `height`                | The `lineHeight` of the style. With no `lineHeight`, the height of the font.                            |
+| `ascender`, `descender` | The distance from the baseline to the top and to the bottom of the line. Together they make `height`.   |
+| `capHeight`, `xHeight`  | The height of `T` and of `x` in the font of the start of the line.                                      |
+
+```jsx
+<Text onTextLayout={(event) => setLineCount(event.nativeEvent.lines.length)}>{text}</Text>
+```
+
+With `numberOfLines`, you get only the lines that show, as on iOS. A nested `Text` has no lines of its own: the outermost `Text` gets the lines, with the text of the nested ones in them, as on native.
 
 :::note A pressable text is a link
 

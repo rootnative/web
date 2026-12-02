@@ -26,11 +26,12 @@ import {
 } from '../../style/compile'
 import type { StyleRegistry } from '../../style/registry'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
+import { useTextLayout } from './textLayout'
 import { TextAncestorContext } from './TextAncestorContext'
 import type { TextProps } from './types'
 
 export { TextAncestorContext } from './TextAncestorContext'
-export type { TextInstance, TextProps } from './types'
+export type { TextInstance, TextLayoutEvent, TextLayoutLine, TextProps } from './types'
 
 // What a native Text looks like before any style is applied.
 const resetStyle = Object.freeze({
@@ -120,6 +121,7 @@ export function Text(props: TextProps): ReactElement {
     onPress,
     onPressIn,
     onPressOut,
+    onTextLayout,
     pointerEvents,
     pressRetentionOffset,
     ref,
@@ -134,6 +136,8 @@ export function Text(props: TextProps): ReactElement {
   const element = useRef<HTMLElement | null>(null)
   useImperativeHandle(ref, () => withHostMethods(element.current as HTMLElement), [])
   useElementLayout(element, onLayout)
+  // As on native, a nested Text has no lines of its own: the outermost Text lays them out.
+  useTextLayout(element, nested ? undefined : onTextLayout, numberOfLines)
   const registry = useStyleRegistry()
 
   // As in React Native, onPress or onLongPress makes a Text pressable. onPressIn and onPressOut

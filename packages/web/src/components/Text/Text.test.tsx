@@ -1,14 +1,14 @@
 import { act, createRef } from 'react'
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { LONGHAND_PRECEDENCE } from '../../style/registry'
 import { cleanup, render } from '../../test/render'
-import { resetWarnings } from '../../utils/warn'
 import { Pressable } from '../Pressable'
 import { View } from '../View'
 import { Text, TextAncestorContext } from './index'
 import type { HostInstance } from '../View/types'
+import type { TextLayoutEvent, TextLayoutLine } from './types'
 
 afterEach(() => {
   cleanup()
@@ -54,27 +54,6 @@ describe('Text', () => {
     expect(computed.color).toBe('rgb(0, 0, 0)')
     expect(computed.whiteSpace).toBe('pre-wrap')
     expect(computed.fontFamily).toContain('system-ui')
-  })
-
-  test('onTextLayout warns once, links to the docs, and is dropped', () => {
-    resetWarnings()
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
-    const props: object = { onTextLayout: () => {} }
-    const { container } = render(
-      <View>
-        <Text {...props}>One</Text>
-        <Text {...props}>Two</Text>
-      </View>,
-    )
-    const element = first(container).firstElementChild
-    expect(element?.getAttributeNames().filter((name) => /textlayout/i.test(name))).toEqual([])
-    expect(error).not.toHaveBeenCalled()
-    expect(warn.mock.calls.map((call) => String(call[0]))).toEqual([
-      "[@rootnative/web] onTextLayout doesn't work on the web yet, so it's dropped. See https://rootnative.github.io/web/status#props-that-dont-work-yet",
-    ])
-    error.mockRestore()
-    warn.mockRestore()
   })
 
   test('is a block-level flex item inside a View', () => {
@@ -507,5 +486,144 @@ describe('Text', () => {
     for (const name of ['numberoflines', 'selectable', 'ellipsizemode']) {
       expect(element.hasAttribute(name)).toBe(false)
     }
+  })
+})
+
+const linesOf = (handler: ReturnType<typeof vi.fn>, call = 0): TextLayoutLine[] => {
+  const event = handler.mock.calls[call]?.[0] as TextLayoutEvent | undefined
+  return event?.nativeEvent.lines ?? []
+}
+
+describe('onTextLayout', () => {
+  const font = { fontFamily: 'monospace', fontSize: 10, lineHeight: 20 }
+  test('fires after mount with each line, relative to the content box', async () => {
+    const warn = vi.spyOn(console, 'warn')
+    onTestFinished(() => warn.mockRestore())
+    const onTextLayout = vi.fn()
+    const { container } = render(
+      <View style={{ width: 200, alignItems: 'flex-start' }}>
+        <Text onTextLayout={onTextLayout} style={[font, { padding: 5, borderWidth: 3 }]}>
+          {'One\nTwo three'}
+        </Text>
+      </View>,
+    )
+    await vi.waitFor(() => expect(onTextLayout).toHaveBeenCalledTimes(1))
+
+    const lines = linesOf(onTextLayout)
+    expect(lines.map((line) => line.text)).toEqual(['One\n', 'Two three'])
+    expect(lines.map((line) => [line.x, line.y, line.height])).toEqual([
+      [0, 0, 20],
+      [0, 20, 20],
+    ])
+    const [one, two] = lines as [TextLayoutLine, TextLayoutLine]
+    expect(two.width).toBeCloseTo((one.width / 3) * 9, 0)
+    for (const line of lines) {
+      expect(line.ascender + line.descender).toBeCloseTo(20, 5)
+      expect(line.ascender).toBeGreaterThan(line.descender)
+      expect(line.capHeight).toBeGreaterThan(line.xHeight)
+      expect(line.xHeight).toBeGreaterThan(0)
+    }
+    const element = first(first(container))
+    expect(element.getAttributeNames().filter((name) => /textlayout/i.test(name))).toEqual([])
+    expect(warn).not.toHaveBeenCalled()
+  })
+
+  test('splits a wrapped text into its lines, with all its characters', async () => {
+    const onTextLayout = vi.fn()
+    const text = 'The quick brown fox jumps over the lazy dog, again and again 😀 and again.'
+    render(
+      <View style={{ width: 120 }}>
+        <Text onTextLayout={onTextLayout} style={font}>
+          {text}
+        </Text>
+      </View>,
+    )
+    await vi.waitFor(() => expect(onTextLayout).toHaveBeenCalledTimes(1))
+
+    const lines = linesOf(onTextLayout)
+    expect(lines.length).toBeGreaterThan(3)
+    expect(lines.map((line) => line.text).join('')).toBe(text)
+    lines.forEach((line, index) => {
+      expect(line.y).toBe(index * 20)
+      expect(line.width).toBeLessThanOrEqual(120)
+      // The width doesn't count the space at the end of the line. An emoji is wider than a
+      // character of the monospace font.
+      if (!line.text.includes('😀')) {
+        expect(line.width).toBeCloseTo(
+          (line.text.trimEnd().length * lines[0]!.width) / lines[0]!.text.trimEnd().length,
+          0,
+        )
+      }
+    })
+  })
+
+  test('gives only the lines that numberOfLines shows', async () => {
+    const onTextLayout = vi.fn()
+    render(
+      <View>
+        <Text numberOfLines={2} onTextLayout={onTextLayout} style={font}>
+          {'a\nb\nc\nd'}
+        </Text>
+      </View>,
+    )
+    await vi.waitFor(() => expect(onTextLayout).toHaveBeenCalledTimes(1))
+    expect(linesOf(onTextLayout).map((line) => line.text)).toEqual(['a\n', 'b\n'])
+  })
+
+  test('a line holds the text of nested Texts, which have no lines of their own', async () => {
+    const outer = vi.fn()
+    const inner = vi.fn()
+    render(
+      <View style={{ alignItems: 'flex-start' }}>
+        <Text onTextLayout={outer} style={{ fontSize: 10 }}>
+          a
+          <Text onTextLayout={inner} style={{ fontSize: 30 }}>
+            B
+          </Text>
+          c
+        </Text>
+      </View>,
+    )
+    await vi.waitFor(() => expect(outer).toHaveBeenCalledTimes(1))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+
+    const lines = linesOf(outer)
+    expect(lines.map((line) => line.text)).toEqual(['aBc'])
+    expect(lines[0]!.height).toBeGreaterThan(30)
+    expect(inner).not.toHaveBeenCalled()
+  })
+
+  test('fires again when the lines change, and not when they stay the same', async () => {
+    const onTextLayout = vi.fn()
+    const view = (text: string, color: string) => (
+      <View style={{ width: 200, alignItems: 'flex-start' }}>
+        <Text onTextLayout={onTextLayout} style={[font, { color }]}>
+          {text}
+        </Text>
+      </View>
+    )
+    const { rerender } = render(view('abc', 'red'))
+    await vi.waitFor(() => expect(onTextLayout).toHaveBeenCalledTimes(1))
+
+    rerender(view('abc', 'blue'))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    expect(onTextLayout).toHaveBeenCalledTimes(1)
+
+    // The same width: only the text tells the change.
+    rerender(view('xyz', 'blue'))
+    await vi.waitFor(() => expect(onTextLayout).toHaveBeenCalledTimes(2))
+    expect(linesOf(onTextLayout, 1).map((line) => line.text)).toEqual(['xyz'])
+  })
+
+  test('without ResizeObserver, as in jsdom, mounts and does not fire', async () => {
+    vi.stubGlobal('ResizeObserver', undefined)
+    onTestFinished(() => {
+      vi.unstubAllGlobals()
+    })
+    const onTextLayout = vi.fn()
+    render(<Text onTextLayout={onTextLayout}>abc</Text>)
+    await new Promise((resolve) => requestAnimationFrame(resolve))
+    expect(onTextLayout).not.toHaveBeenCalled()
   })
 })

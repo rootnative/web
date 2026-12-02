@@ -253,9 +253,8 @@ Compat, for libraries only, do not call in app code: unstable_createElement,
 findNodeHandle, TurboModuleRegistry, AssetRegistry, DeviceEventEmitter,
 NativeEventEmitter, NativeModules, UIManager, LogBox. Compat props: hrefAttrs and dataSet.
 
-NOT SUPPORTED YET, dropped: onTextLayout on Text (use onLayout for the size);
-StickyHeaderComponent (stickyHeaderIndices works); accessibilityActions and
-onAccessibilityAction.
+NOT SUPPORTED YET, dropped: StickyHeaderComponent (stickyHeaderIndices works);
+accessibilityActions and onAccessibilityAction.
 
 NOT IMPLEMENTED, do not import:
 - A Next.js plugin, and templates for a Vite app with and without server
@@ -400,6 +399,11 @@ Text
   pressable, so a pressable parent gets the press.
 - On a pressable Text, onClick and the other DOM handlers run before the press
   handlers, and both run.
+- onTextLayout gets { nativeEvent: { lines } } after the first layout and after
+  each change of the lines. Each line has text, x, y, width, height,
+  ascender, descender, capHeight, and xHeight, as on native. x and y are
+  relative to the content box. With numberOfLines, only the lines that show.
+  A nested Text has no lines of its own: the outermost Text gets them.
 
 Image
 - Renders a div box with an <img> inside. The style sizes the box. With no

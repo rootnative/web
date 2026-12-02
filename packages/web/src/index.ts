@@ -182,7 +182,7 @@ export type {
 export { Switch } from './components/Switch'
 export type { SwitchChangeEvent, SwitchChangeEventData, SwitchProps } from './components/Switch'
 export { Text, TextAncestorContext } from './components/Text'
-export type { TextInstance, TextProps } from './components/Text'
+export type { TextInstance, TextLayoutEvent, TextLayoutLine, TextProps } from './components/Text'
 export { TextInput } from './components/TextInput'
 export type {
   EnterKeyHint,
