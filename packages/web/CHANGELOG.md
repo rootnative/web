@@ -4,6 +4,8 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.0.12] - 2026-12-03
+
 ### Added
 
 - **React Native's 12 responder props, such as `onStartShouldSetResponder` and `onResponderMove`, on `View`, `Text`, `Image`, `ScrollView`, and each component built on `View`.** They work with a mouse, a pen, or a finger, with the negotiation of native, and share one gesture with `PanResponder` and `Pressable`. `onResponderGrant` can return `true` to stop the touch scroll. As on native, `Pressable`, the touchables, a pressable `Text`, and `TextInput` ignore them, and a `ScrollView` ignores the four it sets itself. Before, the package dropped them, with a development warning. See [Responder props](https://rootnative.github.io/web/view#responder-props).
