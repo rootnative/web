@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.0.11] - 2026-12-02
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.0.11`.** The style takes gradient arrays in `backgroundImage`. An `Image` takes `resizeMode: 'none'`, and `center` shrinks a large image. `Dimensions` reports a new root font size, and `fontVariationSettings` takes an object of axes. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ## [0.0.10] - 2026-11-28
 
 ### Changed

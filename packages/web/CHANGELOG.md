@@ -4,6 +4,8 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.0.11] - 2026-12-02
+
 ### Added
 
 - **Gradients in `backgroundImage`, as in React Native 0.88.** The style takes the array of `linear-gradient` and `radial-gradient` objects. `backgroundSize`, `backgroundPosition`, and `backgroundRepeat` take their arrays, with one item for each layer. The `experimental_` names of the four keys work too. Before, only a CSS string in `backgroundImage` had an effect. See [Styles](https://rootnative.github.io/web/styles#background-gradients).
