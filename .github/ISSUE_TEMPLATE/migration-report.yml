@@ -1,0 +1,89 @@
+name: Migration report
+description: Tell us how your app runs on @rootnative/web. Send one also when everything works.
+title: 'Migration report: '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying the package on your app. Send one report for each app. Put each problem in its own [bug report](https://github.com/rootnative/web/issues/new?template=bug.yml), and link it here.
+
+  - type: textarea
+    id: app
+    attributes:
+      label: Your app
+      description: The type of app (for example a store, a dashboard, or a static site), and its libraries for navigation, animation, and gestures.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: setup
+    attributes:
+      label: Setup
+      options:
+        - Expo (@rootnative/web-expo)
+        - React Native CLI (@rootnative/web-metro)
+        - Vite (the plugin of @rootnative/web)
+        - Another bundler
+    validations:
+      required: true
+
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The version of @rootnative/web, and of Expo or React Native.
+      placeholder: '@rootnative/web 0.0.12, Expo SDK 58'
+    validations:
+      required: true
+
+  - type: dropdown
+    id: before
+    attributes:
+      label: Before the move
+      options:
+        - react-native-web 0.21
+        - An older react-native-web
+        - The app had no web build
+    validations:
+      required: true
+
+  - type: textarea
+    id: works
+    attributes:
+      label: What works
+      description: The screens and the features that you checked.
+
+  - type: textarea
+    id: broke
+    attributes:
+      label: What broke
+      description: A link to the bug report for each problem.
+
+  - type: textarea
+    id: removed
+    attributes:
+      label: Workarounds that you removed
+      description: Web-only code that you deleted after the move.
+
+  - type: textarea
+    id: numbers
+    attributes:
+      label: Numbers
+      description: Optional. Bundle size, load time, or Lighthouse scores, before and after. Tell us how you measured them.
+
+  - type: dropdown
+    id: keep
+    attributes:
+      label: Do you keep @rootnative/web in your app?
+      options:
+        - 'Yes'
+        - Not yet, a bug stops me
+        - 'No'
+    validations:
+      required: true
+
+  - type: textarea
+    id: other
+    attributes:
+      label: Anything else
+      description: Optional. Setup steps that were hard, or docs that were wrong or missing.
