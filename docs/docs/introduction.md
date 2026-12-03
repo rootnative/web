@@ -34,3 +34,4 @@ Import `@rootnative/web/dom` only in code that runs on the web. The rest of your
 - [Expo](/expo): the details of the Expo setup, also with Expo Router.
 - [React Native CLI](/react-native-cli): the dev server, the build, and what works with no Expo.
 - [Status](/status): what ships today, what's planned, and how it's tested.
+- [Try it on your app](/try-it): what to check after the move, and how to send us a report.

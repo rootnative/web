@@ -203,6 +203,17 @@ locate module react-native mapped as" (Jest): map react-native to
 react-native-web has. "<prop> is a react-native-web prop" (development): use
 the aria-* prop that the warning names.
 
+## Try it on your app
+
+Move the app on a new branch, check it in the browser, and send a report.
+Expo: the tests run on Expo SDK 58. Check: layout in a narrow and a wide
+window, press and keyboard (Tab, Enter, Space), scroll and lists, text input,
+modals and the browser's Back button, Reanimated and PanResponder, the console,
+and static output. Report: one migration report for each app, one bug report
+for each problem.
+Page: https://rootnative.github.io/web/try-it
+Forms: https://github.com/rootnative/web/issues/new/choose
+
 ## Benchmarks
 
 Three apps on react-native-web 0.21.4 and on @rootnative/web 0.0.8 (Chromium,

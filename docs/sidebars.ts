@@ -8,6 +8,7 @@ const sidebars: SidebarsConfig = {
     { type: 'doc', id: 'react-native-cli', label: 'React Native CLI' },
     { type: 'doc', id: 'vite-plugin', label: 'Vite plugin' },
     { type: 'doc', id: 'from-react-native-web', label: 'From react-native-web' },
+    { type: 'doc', id: 'try-it', label: 'Try it on your app' },
     { type: 'doc', id: 'benchmarks', label: 'Benchmarks' },
     { type: 'doc', id: 'status', label: 'Status' },
     {
