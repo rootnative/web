@@ -48,6 +48,18 @@ A tap outside a focused field keeps the focus in the field, so the keyboard stay
 
 This applies to a touch or a pen tap. A mouse click moves the focus as on any web page.
 
+## Zoom in Safari on iOS
+
+Safari on iOS zooms in on a focused field when its text is smaller than 16 px. The page stays zoomed after the blur. A `TextInput` with no `fontSize` uses 14, as on native, so Safari zooms in on it.
+
+To stop the zoom, give each field a `fontSize` of 16 or more:
+
+```tsx
+<TextInput style={{ fontSize: 16 }} />
+```
+
+Don't add `maximum-scale=1` to the viewport meta tag. It stops this zoom, but Chrome on Android then blocks pinch zoom too, and some users need pinch zoom to read.
+
 ## Props
 
 | Prop                                                                                        | On the web                                                                                                                                                                                            |
