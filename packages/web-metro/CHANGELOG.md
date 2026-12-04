@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.0.13] - 2026-12-04
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.0.13`.** An element that a role picks keeps the `role` attribute, for example `<button role="button">`, so the `Pressable` of `react-native-gesture-handler` presses. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ## [0.0.12] - 2026-12-03
 
 ### Added
