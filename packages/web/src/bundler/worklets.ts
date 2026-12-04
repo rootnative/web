@@ -1,9 +1,10 @@
 /**
  * The source of a file that can hold a worklet: a `'worklet'` directive, an import of
  * Reanimated or Worklets, or a call that the Worklets Babel plugin turns into a worklet.
+ * `worklet` must start a word: React DOM has `"audioworklet"`, and a match sends it through Babel.
  */
 export const WORKLET_CODE: RegExp =
-  /worklet|reanimated|useAnimated|useDerivedValue|useFrameCallback|runOnUI|scheduleOnUI|with(?:Timing|Spring|Decay|Repeat)\b/
+  /\bworklet|reanimated|useAnimated|useDerivedValue|useFrameCallback|runOnUI|scheduleOnUI|with(?:Timing|Spring|Decay|Repeat)\b/
 
 const SCRIPT_FILE = /\.[cm]?[jt]sx?$/
 

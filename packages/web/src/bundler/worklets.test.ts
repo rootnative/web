@@ -13,6 +13,8 @@ const component = decodeURIComponent(
 describe('WORKLET_CODE', () => {
   test.each([
     "'worklet'",
+    '"worklet"',
+    "import { scheduleOnRN } from 'react-native-worklets'",
     "import Animated from 'react-native-reanimated'",
     "import { useAnimatedStyle } from '@rootnative/inertia/reanimated'",
     'const style = useAnimatedStyle(() => ({}))',
@@ -25,6 +27,14 @@ describe('WORKLET_CODE', () => {
   test('does not match plain code', () => {
     expect(WORKLET_CODE.test("import { View } from 'react-native'")).toBe(false)
   })
+
+  // React DOM has these `as` values of a preload link. A match ran Babel on all of React DOM.
+  test.each(['case "audioworklet":', 'case "paintworklet":', 'globalThis.__workletsNetworking'])(
+    'does not match %s, with worklet inside a word',
+    (code) => {
+      expect(WORKLET_CODE.test(code)).toBe(false)
+    },
+  )
 })
 
 describe('createWorkletTransform', () => {

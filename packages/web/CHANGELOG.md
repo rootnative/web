@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- **With `worklets: true`, the Vite plugin no longer runs Babel on React DOM.** The filter for files with worklets matched the word `audioworklet` in React DOM, so a cold start of the dev server ran the Worklets plugin on more than 500 KB of code with no worklet, and printed `[BABEL] Note: The code generator has deoptimised the styling` for it. Now `worklet` must start a word. In a test app with Reanimated and gesture-handler, the filter takes about half the bytes it took before. See [`worklets`](https://rootnative.github.io/web/vite-plugin#worklets).
+
 ## [0.0.13] - 2026-12-04
 
 ### Fixed
