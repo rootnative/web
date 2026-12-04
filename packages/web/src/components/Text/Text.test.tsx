@@ -43,10 +43,10 @@ const user = async (action: () => Promise<void>): Promise<void> => {
 }
 
 describe('Text', () => {
-  test('renders a span with the native reset', () => {
+  test('renders a div with the native reset', () => {
     const { container } = render(<Text>Hello</Text>)
     const element = first(container)
-    expect(element.tagName).toBe('SPAN')
+    expect(element.tagName).toBe('DIV')
     expect(element.textContent).toBe('Hello')
     const computed = getComputedStyle(element)
     expect(computed.display).toBe('inline')
@@ -64,6 +64,21 @@ describe('Text', () => {
     )
     const text = first(container).firstElementChild as HTMLElement
     expect(getComputedStyle(text).display).toBe('block')
+  })
+
+  test('sibling Texts are divs, and a nested Text is a span', () => {
+    const { container } = render(
+      <View style={{ flexDirection: 'row' }}>
+        <Text>Start</Text>
+        <Text>
+          End <Text>bold</Text>
+        </Text>
+      </View>,
+    )
+    const [start, end] = Array.from(first(container).children)
+    expect(start?.tagName).toBe('DIV')
+    expect(end?.tagName).toBe('DIV')
+    expect(end?.firstElementChild?.tagName).toBe('SPAN')
   })
 
   test('a nested Text inherits from its parent', () => {
@@ -300,7 +315,7 @@ describe('Text', () => {
         </Text>,
       )
       const element = byTestId('t')
-      expect(element.tagName).toBe('SPAN')
+      expect(element.tagName).toBe('DIV')
       expect(element.getAttribute('role')).toBe('link')
       expect(element.tabIndex).toBe(0)
       act(() => element.focus())
@@ -462,9 +477,9 @@ describe('Text', () => {
       expect((first(container) as HTMLButtonElement).type).toBe('button')
     })
 
-    test('a separator with text is a span with the role', () => {
+    test('a separator with text is a div with the role', () => {
       const { container } = render(<Text role="separator">·</Text>)
-      expect(first(container).tagName).toBe('SPAN')
+      expect(first(container).tagName).toBe('DIV')
       expect(first(container).getAttribute('role')).toBe('separator')
     })
   })
@@ -665,8 +680,8 @@ const px = (element: Element, property: 'fontSize' | 'lineHeight'): number =>
   parseFloat(getComputedStyle(element)[property])
 
 const byText = (container: HTMLElement, text: string): HTMLElement =>
-  Array.from(container.querySelectorAll('span')).find(
-    (span) => span.firstChild?.textContent === text,
+  Array.from(container.querySelectorAll('.rn-text')).find(
+    (element) => element.firstChild?.textContent === text,
   ) as HTMLElement
 
 describe('font scaling', () => {

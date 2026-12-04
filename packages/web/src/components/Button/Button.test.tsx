@@ -10,7 +10,7 @@ afterEach(cleanup)
 
 const button = (): HTMLButtonElement => document.querySelector('button') as HTMLButtonElement
 
-const label = (): HTMLElement => button().querySelector('span') as HTMLElement
+const label = (): HTMLElement => button().querySelector('.rn-text') as HTMLElement
 
 // Playwright waits for an element with aria-disabled to become enabled, so a disabled button
 // gets a DOM click.

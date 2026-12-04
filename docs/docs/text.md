@@ -1,12 +1,12 @@
 ---
 id: text
 title: Text
-description: Renders text in a span, or the element that its role picks, with the React Native text defaults, line clamping, and nesting.
+description: Renders text in a div, or the element that its role picks, with the React Native text defaults, line clamping, and nesting.
 ---
 
 # `Text`
 
-Renders text in a `<span>`, or the element that its [`role`](/semantic-html) picks.
+Renders text in a `<div>`, or the element that its [`role`](/semantic-html) picks. A `Text` inside a `Text` is a `<span>`, as on react-native-web.
 
 ```tsx
 import { Text } from 'react-native'

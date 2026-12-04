@@ -185,7 +185,9 @@ export function Text(props: TextProps): ReactElement {
     pressable && rest.role === undefined && rest.accessibilityRole === undefined
       ? { ...rest, role: 'link' as const }
       : rest
-  const { tag, role } = resolveTag(roleProps, 'span', children != null)
+  // The outermost Text is a <div>, as on react-native-web. Chrome on Android merges sibling
+  // <span> elements into one accessibility node, with the frame of their container.
+  const { tag, role } = resolveTag(roleProps, nested ? 'span' : 'div', children != null)
 
   const lineStyle =
     numberOfLines === undefined || numberOfLines < 1

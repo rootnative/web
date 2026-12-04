@@ -30,7 +30,7 @@ The `role` prop picks the HTML element. You don't need a web-only component or a
   <nav></nav>
   <h1>Title</h1>
   <ul>
-    <li><span>One</span></li>
+    <li><div>One</div></li>
   </ul>
   <a href="/about">About</a>
 </main>
@@ -59,7 +59,7 @@ Screen readers, search engines, and browser features such as reader mode get the
 
 Each element in this table keeps the `role` attribute too, for example `<button role="button">`, as on react-native-web. Some libraries read the role from the attribute and not from the tag.
 
-Every other role keeps the default element, `<div>` for `View` and `<span>` for `Text`, with a `role` attribute.
+Every other role keeps the default element, with a `role` attribute: `<div>` for `View` and `Text`, and `<span>` for a `Text` inside a `Text`.
 
 A `TextInput` always keeps its `<input>` or `<textarea>`. Each role is a `role` attribute there, for example `role="searchbox"` or `role="combobox"`.
 

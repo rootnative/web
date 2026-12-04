@@ -88,10 +88,10 @@ describe('server render', () => {
       })
     })
     expect(errors).toEqual([])
-    expect(container.querySelector('span')?.textContent).toBe('Server time')
+    expect(container.querySelector('.rn-text')?.textContent).toBe('Server time')
 
     await act(async () => root?.render(<Text suppressHydrationWarning>Later time</Text>))
-    expect(container.querySelector('span')?.textContent).toBe('Later time')
+    expect(container.querySelector('.rn-text')?.textContent).toBe('Later time')
 
     act(() => root?.unmount())
     container.remove()

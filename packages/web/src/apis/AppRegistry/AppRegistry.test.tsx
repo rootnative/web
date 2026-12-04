@@ -33,7 +33,7 @@ describe('AppRegistry', () => {
     act(() => AppRegistry.runApplication('Greeting', { rootTag, initialProps: { name: 'Ada' } }))
 
     expect(rootTag.textContent).toBe('Hello Ada')
-    expect(rootTag.firstElementChild?.tagName).toBe('SPAN')
+    expect(rootTag.firstElementChild?.tagName).toBe('DIV')
   })
 
   test('a second run on the same element renders into the same root, with no React error', () => {
@@ -53,13 +53,13 @@ describe('AppRegistry', () => {
     rootTag.innerHTML = renderAsServer(() =>
       renderToString(AppRegistry.getApplication('Greeting').element),
     )
-    const serverSpan = rootTag.querySelector('span')
+    const serverText = rootTag.querySelector('.rn-text')
 
     await act(async () => AppRegistry.runApplication('Greeting', { rootTag, hydrate: true }))
 
-    expect(serverSpan).not.toBeNull()
-    expect(rootTag.querySelector('span')).toBe(serverSpan)
-    expect(serverSpan?.textContent).toBe('Hello World')
+    expect(serverText).not.toBeNull()
+    expect(rootTag.querySelector('.rn-text')).toBe(serverText)
+    expect(serverText?.textContent).toBe('Hello World')
     resetStyleRegistry()
   })
 

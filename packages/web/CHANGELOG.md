@@ -7,6 +7,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 ### Fixed
 
 - **With `worklets: true`, the Vite plugin no longer runs Babel on React DOM.** The filter for files with worklets matched the word `audioworklet` in React DOM, so a cold start of the dev server ran the Worklets plugin on more than 500 KB of code with no worklet, and printed `[BABEL] Note: The code generator has deoptimised the styling` for it. Now `worklet` must start a word. In a test app with Reanimated and gesture-handler, the filter takes about half the bytes it took before. See [`worklets`](https://rootnative.github.io/web/vite-plugin#worklets).
+- **A `Text` is a `<div>`, and a `Text` inside a `Text` is a `<span>`, as on react-native-web.** Before, each `Text` was a `<span>`. Chrome on Android then merged sibling texts into one accessibility node with the frame of their container: a row with "Start" and "End" was one node "StartEnd", 100 % wide. A tool that reads the Android accessibility tree, such as `uiautomator`, got one item for the row. The layout doesn't change: the outermost `Text` keeps `display: inline`. A selector or a test that finds a `Text` by its `span` tag must change. See [Text](https://rootnative.github.io/web/text).
 
 ## [0.0.13] - 2026-12-04
 
