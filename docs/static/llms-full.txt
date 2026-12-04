@@ -348,7 +348,7 @@ These names aren't in React Native 0.88: `CheckBox`, `Picker`, `ProgressBar`, an
 
 ## Tests
 
-The `jest-expo/web` preset maps `react-native` to react-native-web. Without react-native-web, Jest can't find `react-native`. If you keep react-native-web for Jest, your web tests run on react-native-web, and not on the runtime that your app ships.
+On the web, Expo's Babel preset rewrites each import of `react-native` to a file of react-native-web, such as `react-native-web/dist/exports/View`. The `jest-expo/web` preset also maps `react-native` to react-native-web. Without react-native-web, Jest can't find these files. If you keep react-native-web for Jest, your web tests run on react-native-web, and not on the runtime that your app ships.
 
 So map `react-native` and react-native-web to the package. Also let Babel transform `@rootnative`, because its packages are ES modules:
 
@@ -676,7 +676,7 @@ You don't change an import of `react-native` in your code. Each setup sends that
 
 ## Move your tests
 
-The `jest-expo/web` preset maps `react-native` to react-native-web. Map `react-native` to `@rootnative/web-expo` in your Jest config, or your web tests can't find `react-native`. See [Tests](https://rootnative.github.io/web/expo#tests) for the config.
+Under Jest, Expo's Babel preset and the `jest-expo/web` preset send each import of `react-native` to react-native-web. Map `react-native` and react-native-web to `@rootnative/web-expo` in your Jest config, or your web tests can't find these files. See [Tests](https://rootnative.github.io/web/expo#tests) for the config.
 
 ## Changes you make
 
@@ -715,13 +715,13 @@ Libraries written for react-native-web send some props and import some exports t
 
 Find the text that you see in the terminal, the test output, or the browser console.
 
-| Text                                                                                              | Where           | Cause                                                                                                  | Do this                                                                                                                 |
-| ------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
-| `react-native-web is not installed. Some React Native components may not work on web without it.` | Expo's terminal | Expo's CLI looks for react-native-web on each start or export of the web target.                       | Nothing. Don't install react-native-web: the bundle doesn't use it. See [Expo](https://rootnative.github.io/web/expo#install).                          |
-| `Unable to resolve "react-native-web/dist/…"`                                                     | Metro           | A library imports an internal file of react-native-web that the package doesn't have.                  | For `@expo/html-elements`, see [Changes you make](#changes-you-make). For another library, see [Libraries](https://rootnative.github.io/web/libraries). |
-| `Could not locate module react-native mapped as`                                                  | Jest            | The `jest-expo/web` preset maps `react-native` to react-native-web, which isn't installed now.         | Map `react-native` to `@rootnative/web-expo`. See [Move your tests](#move-your-tests).                                  |
-| `Picker is not in @rootnative/web yet`, or the same text with another name                        | Browser console | Your code, or a library, uses a name that only react-native-web has. Under Expo, the name is a stub.   | Use a library or your own component. See [Names that load as stubs](https://rootnative.github.io/web/expo#names-that-load-as-stubs).                    |
-| `accessibilityDisabled is a react-native-web prop`, or the same text with another flat prop       | Browser console | A flat accessibility prop of react-native-web. The package drops it. The warning shows in development. | Use the `aria-*` prop that the warning names. See [Props from react-native-web](https://rootnative.github.io/web/compat#props-from-react-native-web).   |
+| Text                                                                                                 | Where           | Cause                                                                                                                | Do this                                                                                                                 |
+| ---------------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `react-native-web is not installed. Some React Native components may not work on web without it.`    | Expo's terminal | Expo's CLI looks for react-native-web on each start or export of the web target.                                     | Nothing. Don't install react-native-web: the bundle doesn't use it. See [Expo](https://rootnative.github.io/web/expo#install).                          |
+| `Unable to resolve "react-native-web/dist/…"`                                                        | Metro           | A library imports an internal file of react-native-web that the package doesn't have.                                | For `@expo/html-elements`, see [Changes you make](#changes-you-make). For another library, see [Libraries](https://rootnative.github.io/web/libraries). |
+| `Cannot find module 'react-native-web/dist/exports/View'`, or another `react-native-web/dist/…` path | Jest            | Expo's Babel preset rewrites each import of `react-native` to a file of react-native-web, which isn't installed now. | Map `react-native` and react-native-web to `@rootnative/web-expo`. See [Move your tests](#move-your-tests).             |
+| `Picker is not in @rootnative/web yet`, or the same text with another name                           | Browser console | Your code, or a library, uses a name that only react-native-web has. Under Expo, the name is a stub.                 | Use a library or your own component. See [Names that load as stubs](https://rootnative.github.io/web/expo#names-that-load-as-stubs).                    |
+| `accessibilityDisabled is a react-native-web prop`, or the same text with another flat prop          | Browser console | A flat accessibility prop of react-native-web. The package drops it. The warning shows in development.               | Use the `aria-*` prop that the warning names. See [Props from react-native-web](https://rootnative.github.io/web/compat#props-from-react-native-web).   |
 
 ---
 

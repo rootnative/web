@@ -125,7 +125,7 @@ These names aren't in React Native 0.88: `CheckBox`, `Picker`, `ProgressBar`, an
 
 ## Tests
 
-The `jest-expo/web` preset maps `react-native` to react-native-web. Without react-native-web, Jest can't find `react-native`. If you keep react-native-web for Jest, your web tests run on react-native-web, and not on the runtime that your app ships.
+On the web, Expo's Babel preset rewrites each import of `react-native` to a file of react-native-web, such as `react-native-web/dist/exports/View`. The `jest-expo/web` preset also maps `react-native` to react-native-web. Without react-native-web, Jest can't find these files. If you keep react-native-web for Jest, your web tests run on react-native-web, and not on the runtime that your app ships.
 
 So map `react-native` and react-native-web to the package. Also let Babel transform `@rootnative`, because its packages are ES modules:
 

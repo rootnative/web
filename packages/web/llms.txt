@@ -77,7 +77,9 @@ and more) loads as a stub that throws
 expo-exports.json of the package lists them under "missing"
 (node_modules/@rootnative/web-expo/, or node_modules/react-native-web/ with
 the alias).
-Jest: the jest-expo/web preset maps react-native to react-native-web. Map
+Jest: Expo's Babel preset rewrites react-native imports to
+react-native-web/dist/exports/<Name>, and the jest-expo/web preset maps
+react-native to react-native-web. Map
 react-native, react-native-web, and react-native-web/(.*) to
 @rootnative/web-expo (and /$1) in moduleNameMapper, and add @rootnative to
 the packages that transformIgnorePatterns lets Babel transform (ES modules).
@@ -197,9 +199,9 @@ accessibilityRole="search" renders role="searchbox" (react-native-web: the
 search landmark; use role="search" for the landmark).
 Messages: "react-native-web is not installed" (Expo's CLI): ignore it, and
 don't install react-native-web. "Unable to resolve react-native-web/dist/..."
-(Metro): a library imports a react-native-web internal file. "Could not
-locate module react-native mapped as" (Jest): map react-native to
-@rootnative/web-expo. "<Name> is not in @rootnative/web yet": a name that only
+(Metro): a library imports a react-native-web internal file. "Cannot find
+module 'react-native-web/dist/...'" (Jest): map react-native and
+react-native-web to @rootnative/web-expo. "<Name> is not in @rootnative/web yet": a name that only
 react-native-web has. "<prop> is a react-native-web prop" (development): use
 the aria-* prop that the warning names.
 
