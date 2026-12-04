@@ -237,7 +237,11 @@ https://rootnative.github.io/web/benchmarks
 
 Libraries: react-native-svg, react-native-safe-area-context, and
 @react-native-async-storage/async-storage need nothing more. Reanimated and
-libraries on it need rootnative({ worklets: true }). An icon set of
+libraries on it need rootnative({ worklets: true }) on Vite, and nothing on
+Expo. react-native-gesture-handler 3 works on Expo and on Vite: the gesture
+hooks, Gesture with GestureDetector, RectButton, Pressable,
+ReanimatedSwipeable, and its FlatList. Wrap the app in GestureHandlerRootView.
+Its Pressable needs 0.0.13 or later. An icon set of
 @react-native-vector-icons gets its font from the plugin. Without the plugin,
 import the .ttf of the package with ?url, then
 document.fonts.add(new FontFace(name, url)).

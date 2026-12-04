@@ -1,26 +1,29 @@
 ---
 id: libraries
 title: Libraries
-description: What a React Native library needs to run on @rootnative/web. The worklets option for Reanimated, the fonts of the icon sets, and the TypeScript setting for library types.
+description: What a React Native library needs to run on @rootnative/web. Reanimated, react-native-gesture-handler, the fonts of the icon sets, and the TypeScript setting for library types.
 ---
 
 # Libraries
 
-A React Native library runs here when it has a web build, or when it's plain React Native code. The [Vite plugin](/vite-plugin) resolves `react-native` inside the library too, and loads its `.web.js` files. Some libraries need one more step.
+A React Native library runs here when it has a web build, or when it's plain React Native code. Your setup sends each `react-native` import inside the library to this package, and loads its `.web.js` files: `withRootNative` on [Expo](/expo), or the [Vite plugin](/vite-plugin). Some libraries need one more step.
 
-| Library                                        | What it needs                                           |
-| ---------------------------------------------- | ------------------------------------------------------- |
-| `react-native-reanimated`, and libraries on it | The [`worklets` option](#reanimated) of the plugin.     |
-| `@react-native-vector-icons/*`                 | Nothing with the plugin. See [Icon fonts](#icon-fonts). |
-| `react-native-svg`                             | Nothing.                                                |
-| `react-native-safe-area-context`               | Nothing.                                                |
-| `@react-native-async-storage/async-storage`    | Nothing.                                                |
+| Library                                        | What it needs                                                                                                                 |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `react-native-reanimated`, and libraries on it | On Expo, nothing. On Vite, the [`worklets` option](#reanimated) of the plugin.                                                |
+| `react-native-gesture-handler`                 | What Reanimated needs, if your app uses it. Its `Pressable` needs `0.0.13` or later. See [Gesture handler](#gesture-handler). |
+| `@react-native-vector-icons/*`                 | Nothing with the plugin. See [Icon fonts](#icon-fonts).                                                                       |
+| `react-native-svg`                             | Nothing.                                                                                                                      |
+| `react-native-safe-area-context`               | Nothing.                                                                                                                      |
+| `@react-native-async-storage/async-storage`    | Nothing.                                                                                                                      |
 
 A library with only native code, and no web build, doesn't run in a browser.
 
 ## Reanimated
 
-Reanimated needs the Babel plugin of `react-native-worklets`. Set the option of the Vite plugin:
+Reanimated needs the Babel plugin of `react-native-worklets`. On Expo, the Babel preset of your app runs it, so you don't set anything.
+
+On Vite, set the option of the plugin:
 
 ```ts title="vite.config.ts"
 export default defineConfig({
@@ -29,6 +32,17 @@ export default defineConfig({
 ```
 
 A library built on Reanimated needs the same option. See [`worklets`](/vite-plugin#worklets).
+
+## Gesture handler
+
+`react-native-gesture-handler` 3 runs on its own web build. Wrap your app in `GestureHandlerRootView`, as on native. These parts work, on Expo and on Vite, in Chrome, Firefox, and Safari:
+
+- The gesture hooks, such as `usePanGesture`, `useTapGesture`, and `useLongPressGesture`, with JavaScript callbacks or with Reanimated.
+- The `Gesture` builder, such as `Gesture.Pan()`, with `GestureDetector`.
+- `RectButton` and `Pressable`.
+- `ReanimatedSwipeable`, and the `FlatList` of the library.
+
+Use `0.0.13` or later. In an earlier version, the `Pressable` of the library doesn't press: its button looks for `role="button"` on the element, and the package didn't write that attribute.
 
 ## Icon fonts
 
