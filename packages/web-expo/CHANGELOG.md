@@ -103,7 +103,8 @@ The first stable release. An Expo app, also with Expo Router, runs on `@rootnati
 - **`createSheet`**, with the four reset rules of react-native-web, such as `body { margin: 0 }`.
 - **A stub for each name that `@rootnative/web` doesn't have**, such as `Picker`. The import works, and a use throws an error with the name. `expo-exports.json` lists these names under `missing`.
 
-[unreleased]: https://github.com/rootnative/web/compare/web@0.0.12...HEAD
+[unreleased]: https://github.com/rootnative/web/compare/web@0.0.13...HEAD
+[0.0.13]: https://github.com/rootnative/web/releases/tag/web@0.0.13
 [0.0.12]: https://github.com/rootnative/web/releases/tag/web@0.0.12
 [0.0.11]: https://github.com/rootnative/web/releases/tag/web@0.0.11
 [0.0.10]: https://github.com/rootnative/web/releases/tag/web@0.0.10
