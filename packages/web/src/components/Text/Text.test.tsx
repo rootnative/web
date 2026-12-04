@@ -320,7 +320,7 @@ describe('Text', () => {
         </>,
       )
       expect(byTestId('button').tagName).toBe('BUTTON')
-      expect(byTestId('button').hasAttribute('role')).toBe(false)
+      expect(byTestId('button').getAttribute('role')).toBe('button')
       expect(byTestId('link').tagName).toBe('A')
       expect(byTestId('link').hasAttribute('tabindex')).toBe(false)
     })

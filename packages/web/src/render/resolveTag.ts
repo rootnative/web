@@ -22,7 +22,9 @@ const legacyRoleToRole: Record<string, string> = {
   keyboardkey: 'none',
 }
 
-// Roles whose HTML element carries the role on its own.
+// Roles whose HTML element carries the role on its own. The element keeps the role attribute
+// too, as on react-native-web, because libraries read the role from the attribute and not
+// from the tag.
 //
 // The table roles are not here. The HTML parser moves any child of a <table> that is not a
 // row group out of the table, and wraps a bare <tr> in a <tbody>. Server-rendered markup
@@ -61,31 +63,24 @@ export const resolveTag = (
   hasChildren = false,
 ): ResolvedTag => {
   const role = resolveRole(props)
-  const resolved = tagForRole(role, props, defaultTag)
-  return hasChildren && voidTags.has(resolved.tag) ? { tag: defaultTag, role } : resolved
+  const tag = tagForRole(role, props, defaultTag)
+  return { tag: hasChildren && voidTags.has(tag) ? defaultTag : tag, role }
 }
 
 const tagForRole = (
   role: string | undefined,
   props: ResolveTagInput,
   defaultTag: string,
-): ResolvedTag => {
+): string => {
   if (role === 'heading') {
-    return { tag: `h${headingLevel(props['aria-level'])}`, role: undefined }
+    return `h${headingLevel(props['aria-level'])}`
   }
 
-  if (role === 'link') {
-    return props.href === undefined
-      ? { tag: defaultTag, role: 'link' }
-      : { tag: 'a', role: undefined }
+  if (role === undefined || role === 'link') {
+    return props.href === undefined ? defaultTag : 'a'
   }
 
-  if (role === undefined) {
-    return { tag: props.href === undefined ? defaultTag : 'a', role: undefined }
-  }
-
-  const tag = roleToTag[role]
-  return tag === undefined ? { tag: defaultTag, role } : { tag, role: undefined }
+  return roleToTag[role] ?? defaultTag
 }
 
 const mapLegacyRole = (legacy: string | undefined): string | undefined =>

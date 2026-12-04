@@ -156,9 +156,11 @@ describe('View', () => {
           <View role="img" />
         </View>,
       )
-      expect(container.innerHTML).toMatch(
-        /^<main class="[^"]*"><nav class="[^"]*"><\/nav><ul class="[^"]*"><li class="[^"]*"><\/li><\/ul><h1 class="[^"]*"><\/h1><div role="img" class="[^"]*"><\/div><\/main>$/,
-      )
+      const main = first(container)
+      const elements = [main, ...Array.from(main.querySelectorAll('*'))]
+      expect(
+        elements.map((el) => `${el.tagName.toLowerCase()} ${el.getAttribute('role')}`),
+      ).toEqual(['main main', 'nav navigation', 'ul list', 'li listitem', 'h1 heading', 'div img'])
     })
 
     test('table roles render divs with role attributes', () => {
@@ -207,7 +209,21 @@ describe('View', () => {
       const a = first(container) as HTMLAnchorElement
       expect(a.tagName).toBe('A')
       expect(a.getAttribute('href')).toBe('/a')
+      expect(a.getAttribute('role')).toBe('link')
+    })
+
+    test('href with no role renders an anchor with no role attribute', () => {
+      const { container } = render(<View href="/a" />)
+      const a = first(container) as HTMLAnchorElement
+      expect(a.tagName).toBe('A')
       expect(a.hasAttribute('role')).toBe(false)
+    })
+
+    test('an element picked by its role keeps the role attribute', () => {
+      const { container } = render(<View role="button" />)
+      const button = first(container)
+      expect(button.tagName).toBe('BUTTON')
+      expect(button.getAttribute('role')).toBe('button')
     })
 
     test('hrefAttrs sets the attributes of the anchor', () => {

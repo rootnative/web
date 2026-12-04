@@ -10,7 +10,7 @@ describe('resolveTag', () => {
 
   describe('heading', () => {
     test('defaults to level 2', () => {
-      expect(resolveTag({ role: 'heading' }, 'div')).toEqual({ tag: 'h2', role: undefined })
+      expect(resolveTag({ role: 'heading' }, 'div')).toEqual({ tag: 'h2', role: 'heading' })
     })
 
     test('uses aria-level from 1 to 6', () => {
@@ -32,10 +32,7 @@ describe('resolveTag', () => {
 
   describe('link', () => {
     test('is an anchor when href is set', () => {
-      expect(resolveTag({ role: 'link', href: '/a' }, 'span')).toEqual({
-        tag: 'a',
-        role: undefined,
-      })
+      expect(resolveTag({ role: 'link', href: '/a' }, 'span')).toEqual({ tag: 'a', role: 'link' })
     })
 
     test('keeps the default tag with an explicit role when href is missing', () => {
@@ -61,8 +58,8 @@ describe('resolveTag', () => {
       ['main', 'main'],
       ['navigation', 'nav'],
       ['separator', 'hr'],
-    ])('%s renders <%s> without a role attribute', (role, tag) => {
-      expect(resolveTag({ role }, 'div')).toEqual({ tag, role: undefined })
+    ])('%s renders <%s> and keeps the role attribute', (role, tag) => {
+      expect(resolveTag({ role }, 'div')).toEqual({ tag, role })
     })
   })
 
@@ -79,7 +76,7 @@ describe('resolveTag', () => {
     })
 
     test('children do not change a tag that takes children', () => {
-      expect(resolveTag({ role: 'list' }, 'div', true)).toEqual({ tag: 'ul', role: undefined })
+      expect(resolveTag({ role: 'list' }, 'div', true)).toEqual({ tag: 'ul', role: 'list' })
     })
   })
 
@@ -113,12 +110,12 @@ describe('resolveTag', () => {
 
     test.each([
       ['image', 'div', 'img'],
-      ['imagebutton', 'button', undefined],
+      ['imagebutton', 'button', 'button'],
       ['adjustable', 'div', 'slider'],
       ['search', 'div', 'searchbox'],
       ['text', 'span', 'none'],
-      ['button', 'button', undefined],
-      ['list', 'ul', undefined],
+      ['button', 'button', 'button'],
+      ['list', 'ul', 'list'],
       ['tabbar', 'div', 'tabbar'],
     ])('%s resolves to <%s> with role %s', (legacy, tag, role) => {
       const defaultTag = legacy === 'text' ? 'span' : 'div'

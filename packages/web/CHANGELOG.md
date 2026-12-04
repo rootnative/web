@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- **An element that a role picks keeps the `role` attribute, as in react-native-web: for example `<button role="button">`, `<nav role="navigation">`, and `<h2 role="heading">`.** Some libraries read the role from the attribute and not from the tag. Before, the package dropped the attribute, so the `Pressable` of `react-native-gesture-handler` never pressed: its button handler looks for `role="button"`. An `href` with no role still renders an `<a>` with no `role` attribute. See [Semantic HTML](https://rootnative.github.io/web/semantic-html#roles-that-pick-an-element).
+
 ## [0.0.12] - 2026-12-03
 
 ### Added

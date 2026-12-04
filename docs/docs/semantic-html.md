@@ -57,6 +57,8 @@ Screen readers, search engines, and browser features such as reader mode get the
 | `navigation`       | `<nav>`                                                       |
 | `separator`        | `<hr>`. A separator with children is a `<div>` with the role. |
 
+Each element in this table keeps the `role` attribute too, for example `<button role="button">`, as on react-native-web. Some libraries read the role from the attribute and not from the tag.
+
 Every other role keeps the default element, `<div>` for `View` and `<span>` for `Text`, with a `role` attribute.
 
 A `TextInput` always keeps its `<input>` or `<textarea>`. Each role is a `role` attribute there, for example `role="searchbox"` or `role="combobox"`.
