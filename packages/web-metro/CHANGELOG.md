@@ -6,6 +6,13 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.0.14] - 2026-12-05
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.0.14`.** A list with `initialScrollIndex` renders the items before that index with no scroll from the user. A `Text` is a `<div>`, and a `Text` inside a `Text` is a `<span>`, as on react-native-web. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+- **The links to the docs go to `rootnative.org/web`.** The docs moved there from `rootnative.github.io/web`, and an old link goes on to the new address. The package's `homepage`, its README, and the error of a name that loads as a stub use the new address.
+
 ## [0.0.13] - 2026-12-04
 
 ### Changed
