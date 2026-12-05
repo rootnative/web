@@ -958,7 +958,7 @@ The button and menu results come from the press animation of the buttons. Each c
 
 This page lists what `@rootnative/web` ships today, what's planned, and what's out of scope.
 
-The latest release is [`0.0.13`](https://www.npmjs.com/package/@rootnative/web) on npm. The [changelog](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) lists the changes in each release.
+The latest release is [`0.0.14`](https://www.npmjs.com/package/@rootnative/web) on npm. The [changelog](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) lists the changes in each release.
 
 ## What ships today
 

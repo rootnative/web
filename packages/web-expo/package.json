@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/web-expo",
-  "version": "0.0.13",
+  "version": "0.0.14",
   "description": "Runs an Expo app on @rootnative/web, with the file layout of react-native-web",
   "license": "MIT",
   "homepage": "https://rootnative.org/web/",
