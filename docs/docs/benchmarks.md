@@ -21,7 +21,7 @@ What you gain:
 
 What's worse:
 
-- **Style work in some interactions.** Style recalculation is 90 % higher for a menu and 54 % higher for button presses in the component gallery. It's 24 % higher for a scroll on one phone-sized page. Without the CPU throttle, that's a few milliseconds for each interaction, and the script time of the same interactions is the same or lower. The cause isn't known yet.
+- **Style work for a short click.** In the component gallery, style recalculation is 90 % higher for a menu and 54 % higher for button presses. On a click shorter than 50 ms, `@rootnative/web` runs the press animation, as React Native does, and react-native-web skips it. With a hold of 150 ms on each press, the gap for button presses is 16 %: about 0.5 ms for each press without the CPU throttle. See [Interactions](#interactions).
 - **Style work at load on one page.** The text field page of the gallery has 74 % more style recalculation at load. The other 6 pages have 11–67 % less.
 - **Layout time** at load is 2 % higher on the dashboard, and 7 % higher on one phone-sized page of the static site. The gallery has less layout time on 6 of 7 pages.
 - **Images in the server HTML come first.** The browser requests them before the first paint, and the first paint comes 14 ms later on one phone-sized page. On the simulated slow 4G of Lighthouse, Time to Interactive came 0.6 s later on the same page. In exchange, LCP is 7–14 % sooner in the other three page groups. For an image far below the first screen, use `loading="lazy"`: React's server render then doesn't preload it. See [Images in server HTML](/image#images-in-server-html).
@@ -93,6 +93,8 @@ Four groups: the home page and the showcase page, at 390 × 844 and at 1280 × 8
 On the phone home page, the largest element is the heading, so LCP is the same as FCP there.
 
 The JavaScript heap right after the load is 15 % lower on the showcase page, and 8–11 % higher on the home page. That number depends on when the garbage collector runs. After a forced garbage collection, `@rootnative/web` uses about 5–8 % less on each page, and neither runtime grows over 45 idle seconds.
+
+Style recalculation in the scroll depends on the garbage collector too. A later check on the same exports found that a major garbage collection ran during the scroll in each run on `@rootnative/web`, and in no run on react-native-web. With a forced garbage collection before the scroll on both runtimes, the time is about the same: 29.3 → 28.5 ms without the CPU throttle, and +4 % with it.
 
 ### Lighthouse
 
@@ -174,10 +176,13 @@ Seven pages of the gallery, at 1280 × 800. Each page gets one interaction after
 | Menu       | Open and close, 5 times  | 533 → 483 ms (−9 %)      | 55 → 105 ms (+90 %) | 176 → 172 ms        |
 | Carousel   | Scroll, 30 wheel steps   | 39 → 31 ms (−20 %)       | 0 → 0 ms            | 16 → 16 ms          |
 
+The button and menu results come from the press animation of the buttons. Each click of the benchmark lasts less than 50 ms. react-native-web then ends the press in the same tick, so the animation doesn't move. `@rootnative/web` keeps React Native's minimum press of 130 ms, so the button animates as on a phone. With a hold of 150 ms on each press, style recalculation for the 12 button presses is 155 → 181 ms (+16 %). The menu also closes before its entrance animation ends, so its result depends on the timing of each runtime.
+
 ## Measure your own app
 
 1. Export your app two times from one commit: one with react-native-web, one with `@rootnative/web`.
 2. Serve both exports from a local server.
 3. Load them in turns in the same browser, with the cache off and a CPU throttle.
-4. Take 10 runs or more of each runtime.
-5. Compare the medians, and count how often each runtime wins a pair of runs.
+4. Force a garbage collection before each measure, for example with the DevTools command `HeapProfiler.collectGarbage`.
+5. Take 10 runs or more of each runtime.
+6. Compare the medians, and count how often each runtime wins a pair of runs.
