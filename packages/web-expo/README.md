@@ -1,6 +1,6 @@
 # @rootnative/web-expo
 
-Runs an Expo app on [`@rootnative/web`](https://rootnative.github.io/web/) in place of react-native-web.
+Runs an Expo app on [`@rootnative/web`](https://rootnative.org/web/) in place of react-native-web.
 
 Expo's web bundler rewrites each `react-native` import to a file of react-native-web. This package has the same file layout, and each file loads `@rootnative/web`.
 
@@ -43,7 +43,7 @@ An Expo app, also with Expo Router, on the dev server and in a web export (`expo
 
 The names of React Native that `@rootnative/web` doesn't have yet load as stubs, and a stub throws when your code uses it. `expo-exports.json` lists them under `missing`.
 
-Some web-only code that you wrote for react-native-web isn't necessary now. See [From react-native-web](https://rootnative.github.io/web/from-react-native-web).
+Some web-only code that you wrote for react-native-web isn't necessary now. See [From react-native-web](https://rootnative.org/web/from-react-native-web).
 
 ## Tests
 
@@ -66,4 +66,4 @@ module.exports = {
 }
 ```
 
-jsdom has no layout, so `onLayout` doesn't fire, and a scroll does nothing. See [Tests](https://rootnative.github.io/web/expo#tests).
+jsdom has no layout, so `onLayout` doesn't fire, and a scroll does nothing. See [Tests](https://rootnative.org/web/expo#tests).

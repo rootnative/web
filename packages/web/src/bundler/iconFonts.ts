@@ -26,7 +26,7 @@ const fontFaceCode = (indent: string): string =>
 
 /** The message when the file doesn't have the line that the patch needs. */
 export const ICON_FONT_WARNING =
-  "@rootnative/web: this version of @react-native-vector-icons/common has new code, so the plugin can't load the fonts of its icon sets. Add each font in your app: https://rootnative.github.io/web/libraries#icon-fonts"
+  "@rootnative/web: this version of @react-native-vector-icons/common has new code, so the plugin can't load the fonts of its icon sets. Add each font in your app: https://rootnative.org/web/libraries#icon-fonts"
 
 /**
  * The code of `create-icon-set.js` with the `FontFace` step, or `null` when the file doesn't have

@@ -6,5 +6,5 @@
 export {}
 
 throw new Error(
-  "expo-font doesn't run on @rootnative/web without Expo. The Vite plugin resolves it to this module. See https://rootnative.github.io/web/vite-plugin#expo-modules",
+  "expo-font doesn't run on @rootnative/web without Expo. The Vite plugin resolves it to this module. See https://rootnative.org/web/vite-plugin#expo-modules",
 )

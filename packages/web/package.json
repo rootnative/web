@@ -3,7 +3,7 @@
   "version": "0.0.13",
   "description": "A standalone web runtime for React Native apps",
   "license": "MIT",
-  "homepage": "https://rootnative.github.io/web/",
+  "homepage": "https://rootnative.org/web/",
   "repository": {
     "type": "git",
     "url": "https://github.com/rootnative/web.git",

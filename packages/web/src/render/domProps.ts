@@ -94,12 +94,12 @@ const warnDropped = (name: string): void => {
   if (aria !== undefined) {
     warnOnce(
       `rnw-prop-${name}`,
-      `${name} is a react-native-web prop. React Native doesn't have it, so it's dropped. Use ${aria}. See https://rootnative.github.io/web/from-react-native-web#changes-you-make`,
+      `${name} is a react-native-web prop. React Native doesn't have it, so it's dropped. Use ${aria}. See https://rootnative.org/web/from-react-native-web#changes-you-make`,
     )
   } else if (unsupportedProps.has(name)) {
     warnOnce(
       `unsupported-prop-${name}`,
-      `${name} doesn't work on the web yet, so it's dropped. See https://rootnative.github.io/web/status#props-that-dont-work-yet`,
+      `${name} doesn't work on the web yet, so it's dropped. See https://rootnative.org/web/status#props-that-dont-work-yet`,
     )
   }
 }

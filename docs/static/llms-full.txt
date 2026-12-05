@@ -3,7 +3,7 @@
 > Every page of the docs site, in sidebar order. scripts/build-llms.mjs generates this file
 > from docs/docs. Don't edit it by hand.
 
-Docs: https://rootnative.github.io/web/
+Docs: https://rootnative.org/web/
 Source: https://github.com/rootnative/web
 
 ---
@@ -22,23 +22,23 @@ Source: https://github.com/rootnative/web
 
 ## How it works
 
-Your app imports `react-native`. In an Expo app, [`@rootnative/web-expo`](https://rootnative.github.io/web/expo) resolves that name to `@rootnative/web` on Metro, in place of react-native-web. In a React Native app with no Expo, [`@rootnative/web-metro`](https://rootnative.github.io/web/react-native-cli) does it on Metro. In a Vite app, the [Vite plugin](https://rootnative.github.io/web/vite-plugin) does it. Your app code uses three layers:
+Your app imports `react-native`. In an Expo app, [`@rootnative/web-expo`](https://rootnative.org/web/expo) resolves that name to `@rootnative/web` on Metro, in place of react-native-web. In a React Native app with no Expo, [`@rootnative/web-metro`](https://rootnative.org/web/react-native-cli) does it on Metro. In a Vite app, the [Vite plugin](https://rootnative.org/web/vite-plugin) does it. Your app code uses three layers:
 
 | Layer  | Import                | What's in it                                                                                                |
 | ------ | --------------------- | ----------------------------------------------------------------------------------------------------------- |
 | Parity | `@rootnative/web`     | The React Native components and APIs                                                                        |
 | Web    | `@rootnative/web/dom` | Browser features that native doesn't have, for example `<Head>`                                             |
-| Server | `react-dom/server`    | React's own renderer. Each component sends its CSS with its HTML. See [Server rendering](https://rootnative.github.io/web/server-rendering) |
+| Server | `react-dom/server`    | React's own renderer. Each component sends its CSS with its HTML. See [Server rendering](https://rootnative.org/web/server-rendering) |
 
 Import `@rootnative/web/dom` only in code that runs on the web. The rest of your app stays the same code that runs on iOS and Android. One more entry, `@rootnative/web/vite`, is the Vite plugin, for `vite.config.ts` only.
 
 ## Next steps
 
-- [Installation](https://rootnative.github.io/web/installation): set up an Expo app, a React Native CLI app, or a Vite app.
-- [Expo](https://rootnative.github.io/web/expo): the details of the Expo setup, also with Expo Router.
-- [React Native CLI](https://rootnative.github.io/web/react-native-cli): the dev server, the build, and what works with no Expo.
-- [Status](https://rootnative.github.io/web/status): what ships today, what's planned, and how it's tested.
-- [Try it on your app](https://rootnative.github.io/web/try-it): what to check after the move, and how to send us a report.
+- [Installation](https://rootnative.org/web/installation): set up an Expo app, a React Native CLI app, or a Vite app.
+- [Expo](https://rootnative.org/web/expo): the details of the Expo setup, also with Expo Router.
+- [React Native CLI](https://rootnative.org/web/react-native-cli): the dev server, the build, and what works with no Expo.
+- [Status](https://rootnative.org/web/status): what ships today, what's planned, and how it's tested.
+- [Try it on your app](https://rootnative.org/web/try-it): what to check after the move, and how to send us a report.
 
 ---
 
@@ -50,7 +50,7 @@ You need React 19 and React DOM 19. Pick the setup for your app:
 - [React Native CLI (Metro)](#react-native-cli-metro): a React Native app with no Expo.
 - [Vite](#vite): a web-only app, or server rendering on Vite.
 
-If your app uses react-native-web now, also read [From react-native-web](https://rootnative.github.io/web/from-react-native-web).
+If your app uses react-native-web now, also read [From react-native-web](https://rootnative.org/web/from-react-native-web).
 
 ## Expo (Metro)
 
@@ -78,7 +78,7 @@ npx expo start --clear
 
 Keep `react-dom` in the `dependencies` of your `package.json`, or Expo stops with an error. Expo still warns that react-native-web isn't installed, but the warning stops nothing.
 
-Your app code and its types don't change. [Expo](https://rootnative.github.io/web/expo) shows a setup with no Metro config, what works, and the Jest setup.
+Your app code and its types don't change. [Expo](https://rootnative.org/web/expo) shows a setup with no Metro config, what works, and the Jest setup.
 
 ## React Native CLI (Metro)
 
@@ -109,11 +109,11 @@ AppRegistry.registerComponent(name, () => App)
 AppRegistry.runApplication(name, { rootTag: document.getElementById('root') })
 ```
 
-Run `npx react-native start`, and open `http://localhost:8081/index.html`. [React Native CLI](https://rootnative.github.io/web/react-native-cli) shows the build, your own page, and what works.
+Run `npx react-native start`, and open `http://localhost:8081/index.html`. [React Native CLI](https://rootnative.org/web/react-native-cli) shows the build, your own page, and what works.
 
 ## Vite
 
-This setup uses Vite 8 and the Vite plugin of the package. For another bundler, see [Without the plugin](https://rootnative.github.io/web/vite-plugin#without-the-plugin).
+This setup uses Vite 8 and the Vite plugin of the package. For another bundler, see [Without the plugin](https://rootnative.org/web/vite-plugin#without-the-plugin).
 
 ### Install the package
 
@@ -137,7 +137,7 @@ export default defineConfig({
 })
 ```
 
-It also resolves `.web.tsx` files first, defines `__DEV__`, and puts `'web'` in place of `Platform.OS`. See [Vite plugin](https://rootnative.github.io/web/vite-plugin).
+It also resolves `.web.tsx` files first, defines `__DEV__`, and puts `'web'` in place of `Platform.OS`. See [Vite plugin](https://rootnative.org/web/vite-plugin).
 
 ### Add the types
 
@@ -200,7 +200,7 @@ createRoot(document.getElementById('root')!).render(
 )
 ```
 
-[`AppRegistry.runApplication`](https://rootnative.github.io/web/appregistry) works too, as on native.
+[`AppRegistry.runApplication`](https://rootnative.org/web/appregistry) works too, as on native.
 
 Now `flex: 1` on your root view fills the window, as it does on iOS and Android:
 
@@ -225,7 +225,7 @@ const styles = StyleSheet.create({
 
 The package targets Chrome 95, Edge 95, Firefox 93, Safari 15.1, and iOS Safari 15.1. Where an older browser lacks a feature, the package uses a fallback.
 
-See [Status](https://rootnative.github.io/web/status) for what ships today and how it's tested.
+See [Status](https://rootnative.org/web/status) for what ships today and how it's tested.
 
 ---
 
@@ -276,7 +276,7 @@ react-native-web is not installed. Some React Native components may not work on 
 
 The warning doesn't stop the dev server or `expo export`. Don't install react-native-web: the bundle doesn't use it. With the install [without a Metro config](#without-a-metro-config), Expo doesn't warn.
 
-Your code doesn't change, and TypeScript keeps the types of the `react-native` package. Some web-only code that you wrote for react-native-web isn't necessary now: see [From react-native-web](https://rootnative.github.io/web/from-react-native-web).
+Your code doesn't change, and TypeScript keeps the types of the `react-native` package. Some web-only code that you wrote for react-native-web isn't necessary now: see [From react-native-web](https://rootnative.org/web/from-react-native-web).
 
 ### Without a Metro config
 
@@ -290,11 +290,11 @@ An Expo app with web support lists `react-native-web` already, and the alias tak
 
 ### Versions
 
-The package depends on the same version of `@rootnative/web`, and works only with that version. If your app imports `@rootnative/web` itself, for example [`Head`](https://rootnative.github.io/web/seo) from `@rootnative/web/dom`, install the version that the package names.
+The package depends on the same version of `@rootnative/web`, and works only with that version. If your app imports `@rootnative/web` itself, for example [`Head`](https://rootnative.org/web/seo) from `@rootnative/web/dom`, install the version that the package names.
 
 ### Web-only props in TypeScript
 
-The `react-native` types don't declare the web-only props of this package, for example `loading` and `fetchPriority` on [`Image`](https://rootnative.github.io/web/image#images-in-server-html). Add the props that you use in a declaration file, in a folder that your `tsconfig.json` includes:
+The `react-native` types don't declare the web-only props of this package, for example `loading` and `fetchPriority` on [`Image`](https://rootnative.org/web/image#images-in-server-html). Add the props that you use in a declaration file, in a folder that your `tsconfig.json` includes:
 
 ```ts title="types/web-props.d.ts"
 import 'react-native'
@@ -329,16 +329,16 @@ Expo's libraries import `UIManager`, `NativeModules`, `LogBox`, `DeviceEventEmit
 
 | Part                         | Behavior                                                                                                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Components and APIs          | Each one that `@rootnative/web` has. See [Status](https://rootnative.github.io/web/status).                                                                                      |
+| Components and APIs          | Each one that `@rootnative/web` has. See [Status](https://rootnative.org/web/status).                                                                                      |
 | Expo Router                  | Tabs, a stack, links, the back button, and a URL that opens a screen directly.                                                                   |
 | The dev server               | Works.                                                                                                                                           |
 | `expo export --platform web` | Works with `web.output: 'single'`, the default, and with `'static'`: Expo Router renders each route on the server, and the page hydrates.        |
 | Reanimated 4                 | Animates the components. Expo's Babel preset runs the Worklets plugin, so the app needs no setup.                                                |
-| Image imports                | `require('./logo.png')` loads the image. On the web, Expo gives the import a `uri`, a `width`, and a `height`, and [`Image`](https://rootnative.github.io/web/image) reads them. |
+| Image imports                | `require('./logo.png')` loads the image. On the web, Expo gives the import a `uri`, a `width`, and a `height`, and [`Image`](https://rootnative.org/web/image) reads them. |
 | `react-native-svg`           | Renders. The package has the assets registry that it loads on the web.                                                                           |
 | `expo-system-ui`             | Sets and reads the background color of the page.                                                                                                 |
 
-`@expo/html-elements` doesn't work with the package. It imports internal files of react-native-web's `View`, which the package doesn't have, so the bundle fails. Give `View` and `Text` a `role` instead: see [Semantic HTML](https://rootnative.github.io/web/semantic-html).
+`@expo/html-elements` doesn't work with the package. It imports internal files of react-native-web's `View`, which the package doesn't have, so the bundle fails. Give `View` and `Text` a `role` instead: see [Semantic HTML](https://rootnative.org/web/semantic-html).
 
 ## Names that load as stubs
 
@@ -466,8 +466,8 @@ On iOS and Android, it changes nothing.
 
 | Part                | Behavior                                                                                                                           |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Components and APIs | Each one that `@rootnative/web` has. See [Status](https://rootnative.github.io/web/status).                                                                        |
-| Local images        | `require('./logo.png')` gives a number, as on native, and [`Image`](https://rootnative.github.io/web/image#local-images) loads it, with its `@2x` and `@3x` files. |
+| Components and APIs | Each one that `@rootnative/web` has. See [Status](https://rootnative.org/web/status).                                                                        |
+| Local images        | `require('./logo.png')` gives a number, as on native, and [`Image`](https://rootnative.org/web/image#local-images) loads it, with its `@2x` and `@3x` files. |
 | Reanimated 4        | Animates the components. Keep `react-native-worklets/plugin` as the last plugin of `babel.config.js`.                              |
 | The dev server      | The page, and Fast Refresh.                                                                                                        |
 | The build           | `rootnative-web build`, or `react-native bundle --platform web` with a page of your own.                                           |
@@ -500,7 +500,7 @@ module.exports = withRootNative(
 
 ## Versions
 
-The package depends on the same version of `@rootnative/web`, and works only with that version. If your app imports `@rootnative/web` itself, for example [`Head`](https://rootnative.github.io/web/seo) from `@rootnative/web/dom`, install the version that the package names.
+The package depends on the same version of `@rootnative/web`, and works only with that version. If your app imports `@rootnative/web` itself, for example [`Head`](https://rootnative.org/web/seo) from `@rootnative/web/dom`, install the version that the package names.
 
 ## Names that load as stubs
 
@@ -528,7 +528,7 @@ export default defineConfig({
 | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `react-native` alias  | Resolves the import name `react-native` to `@rootnative/web`. Only the exact name: a deep import such as `react-native/Libraries/Image` doesn't resolve.                                                                                 |
 | Assets registry alias | Resolves `@react-native/assets-registry/registry` to `@rootnative/web/assets-registry`. Libraries such as `react-native-svg` import that module on the web.                                                                              |
-| Reanimated aliases    | Resolves two `react-native-web` internal files, which Reanimated 4 reads its web style helpers from, to `@rootnative/web/style`. See [Compat exports](https://rootnative.github.io/web/compat).                                                                          |
+| Reanimated aliases    | Resolves two `react-native-web` internal files, which Reanimated 4 reads its web style helpers from, to `@rootnative/web/style`. See [Compat exports](https://rootnative.org/web/compat).                                                                          |
 | `expo-font` alias     | Resolves `expo-font` to a module that throws, as a missing module does, so a project with Expo installed still builds. See [Expo modules](#expo-modules).                                                                                |
 | Icon fonts            | Adds the font of each icon set of `@react-native-vector-icons` to the page, which the package loads only through Expo. See [Icon fonts](#icon-fonts).                                                                                    |
 | `.web` files          | Resolves `Button.web.tsx` before `Button.tsx` for an import of `./Button`, as Metro does for the web. Each extension gets a `.web` variant in front. Pre-bundled dependencies get the same list, so a library loads its `.web.js` files. |
@@ -538,7 +538,7 @@ export default defineConfig({
 
 Your own config wins. A `react-native` or `expo-font` alias, or a `__DEV__` or `global` define in your config, keeps its value. A `resolve.extensions` list of your own gets the `.web` variants in front.
 
-TypeScript doesn't read the Vite config. For `.web` files, add `moduleSuffixes` to `tsconfig.json`, as [Installation](https://rootnative.github.io/web/installation#add-the-types) shows.
+TypeScript doesn't read the Vite config. For `.web` files, add `moduleSuffixes` to `tsconfig.json`, as [Installation](https://rootnative.org/web/installation#add-the-types) shows.
 
 ## `worklets`
 
@@ -593,7 +593,7 @@ An icon set of `@react-native-vector-icons` knows the URL of its font, but it lo
 
 So the plugin adds one step to `createIconSet` in `@react-native-vector-icons/common`: in the browser, it adds a `FontFace` with the font of the set to `document.fonts`, under the family that the icons ask for. An icon set that you make with `createIconSet` and a `fontSource` gets its font too. A family that the page has already keeps its font. The dev server and its pre-bundled dependencies get the same step.
 
-If a new version of the package changes that code, the plugin changes nothing and warns once in the terminal. Then add the font in your app, as [Icon fonts](https://rootnative.github.io/web/libraries#icon-fonts) shows.
+If a new version of the package changes that code, the plugin changes nothing and warns once in the terminal. Then add the font in your app, as [Icon fonts](https://rootnative.org/web/libraries#icon-fonts) shows.
 
 ## Server rendering
 
@@ -638,9 +638,9 @@ export default defineConfig({
 
 `Platform.OS` then stays a read at run time. It still returns `'web'`.
 
-If your project has `expo-font` installed and uses an icon set, alias `expo-font` to a file of your own that throws an error. See [Expo modules](#expo-modules). Each icon set also needs its font from your app: see [Icon fonts](https://rootnative.github.io/web/libraries#icon-fonts).
+If your project has `expo-font` installed and uses an icon set, alias `expo-font` to a file of your own that throws an error. See [Expo modules](#expo-modules). Each icon set also needs its font from your app: see [Icon fonts](https://rootnative.org/web/libraries#icon-fonts).
 
-A library that needs a [compat entry](https://rootnative.github.io/web/compat) also needs its alias. The plugin adds these three:
+A library that needs a [compat entry](https://rootnative.org/web/compat) also needs its alias. The plugin adds these three:
 
 | Import name                                                                    | Alias to                          |
 | ------------------------------------------------------------------------------ | --------------------------------- |
@@ -668,23 +668,23 @@ This page compares with react-native-web 0.21.
 
 | Your app runs on                                 | Do this                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Expo, also with Expo Router                      | Install `@rootnative/web-expo`, remove react-native-web, and wrap your Metro config with `withRootNative`. See [Expo](https://rootnative.github.io/web/expo#install).                                                                                                                                                                                                                                                                           |
-| The React Native CLI, with a bundler for the web | Install `@rootnative/web-metro`, and remove react-native-web and the web bundler that you added for it. Metro builds the web app. See [React Native CLI](https://rootnative.github.io/web/react-native-cli).                                                                                                                                                                                                                                    |
-| Vite                                             | Install `@rootnative/web`, and add its plugin. Remove react-native-web and the alias from `react-native` to it in `vite.config.ts`. An entry file that calls `AppRegistry.runApplication` keeps the call. The app renders with no view around it, so give the root element the flex layout of [Mount your app](https://rootnative.github.io/web/installation#mount-your-app). See [Vite](https://rootnative.github.io/web/installation#vite) and [`AppRegistry`](https://rootnative.github.io/web/appregistry). |
+| Expo, also with Expo Router                      | Install `@rootnative/web-expo`, remove react-native-web, and wrap your Metro config with `withRootNative`. See [Expo](https://rootnative.org/web/expo#install).                                                                                                                                                                                                                                                                           |
+| The React Native CLI, with a bundler for the web | Install `@rootnative/web-metro`, and remove react-native-web and the web bundler that you added for it. Metro builds the web app. See [React Native CLI](https://rootnative.org/web/react-native-cli).                                                                                                                                                                                                                                    |
+| Vite                                             | Install `@rootnative/web`, and add its plugin. Remove react-native-web and the alias from `react-native` to it in `vite.config.ts`. An entry file that calls `AppRegistry.runApplication` keeps the call. The app renders with no view around it, so give the root element the flex layout of [Mount your app](https://rootnative.org/web/installation#mount-your-app). See [Vite](https://rootnative.org/web/installation#vite) and [`AppRegistry`](https://rootnative.org/web/appregistry). |
 
 You don't change an import of `react-native` in your code. Each setup sends that name to `@rootnative/web` on the web.
 
 ## Move your tests
 
-Under Jest, Expo's Babel preset and the `jest-expo/web` preset send each import of `react-native` to react-native-web. Map `react-native` and react-native-web to `@rootnative/web-expo` in your Jest config, or your web tests can't find these files. See [Tests](https://rootnative.github.io/web/expo#tests) for the config.
+Under Jest, Expo's Babel preset and the `jest-expo/web` preset send each import of `react-native` to react-native-web. Map `react-native` and react-native-web to `@rootnative/web-expo` in your Jest config, or your web tests can't find these files. See [Tests](https://rootnative.org/web/expo#tests) for the config.
 
 ## Changes you make
 
 | Your app uses                                                                       | Change                                                                                                                                                                                                                                         |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flat accessibility props, such as `accessibilityDisabled`                           | Use the `aria-*` prop, such as `aria-disabled`. React Native doesn't have the flat props, so this package drops them. In development, a warning names the prop to use. See [Props from react-native-web](https://rootnative.github.io/web/compat#props-from-react-native-web). |
-| `CheckBox`, `Picker`, `ProgressBar`, or another name that only react-native-web has | Use a library or your own component. These names aren't React Native APIs, so `@rootnative/web` doesn't export them. Under Expo, they load as stubs that throw on use: see [Names that load as stubs](https://rootnative.github.io/web/expo#names-that-load-as-stubs).         |
-| `@expo/html-elements`                                                               | Give `View` and `Text` a `role`. See [Semantic HTML](https://rootnative.github.io/web/semantic-html). The library imports internal files of react-native-web, so the bundle fails.                                                                                             |
+| Flat accessibility props, such as `accessibilityDisabled`                           | Use the `aria-*` prop, such as `aria-disabled`. React Native doesn't have the flat props, so this package drops them. In development, a warning names the prop to use. See [Props from react-native-web](https://rootnative.org/web/compat#props-from-react-native-web). |
+| `CheckBox`, `Picker`, `ProgressBar`, or another name that only react-native-web has | Use a library or your own component. These names aren't React Native APIs, so `@rootnative/web` doesn't export them. Under Expo, they load as stubs that throw on use: see [Names that load as stubs](https://rootnative.org/web/expo#names-that-load-as-stubs).         |
+| `@expo/html-elements`                                                               | Give `View` and `Text` a `role`. See [Semantic HTML](https://rootnative.org/web/semantic-html). The library imports internal files of react-native-web, so the bundle fails.                                                                                             |
 
 ## Workarounds you can remove
 
@@ -693,10 +693,10 @@ In each row, react-native-web leaves out the behavior, and `@rootnative/web` has
 | Behavior                                                                                   | react-native-web                                         | `@rootnative/web`                                                                                                                                                           | Remove                                                                                                                                  |
 | ------------------------------------------------------------------------------------------ | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | Space on a focused `Pressable` that isn't `role="button"`                                  | Doesn't press. Only Enter presses.                       | Presses, as Enter does.                                                                                                                                                     | An `onKeyDown` that presses on Space. If it calls `preventDefault()`, it does no harm. Else each Space press calls `onPress` two times. |
-| `Alert.alert`                                                                              | Does nothing.                                            | Shows a dialog with the title, the message, and the buttons. See [Alert](https://rootnative.github.io/web/alert).                                                                                           | A `window.alert` or a `window.confirm` that stands in for it.                                                                           |
-| `Keyboard` events and `KeyboardAvoidingView`                                               | No event fires, and `KeyboardAvoidingView` doesn't move. | `keyboardDidShow` and `keyboardDidHide` fire for the on-screen keyboard of a phone or a tablet, and `KeyboardAvoidingView` moves out of its way. See [Keyboard](https://rootnative.github.io/web/keyboard). | Web-only code that reads the height of the keyboard, for example from `window.visualViewport`.                                          |
-| `snapToInterval` and `snapToOffsets` of a `ScrollView`                                     | Ignored. Only `pagingEnabled` snaps.                     | All three snap. With a finger, a pen, or the mouse wheel, the browser's own scroll snap stops the scroll on a snap offset. See [ScrollView](https://rootnative.github.io/web/scrollview#props).             | `scrollSnapType` and `scrollSnapAlign` styles that stand in for them.                                                                   |
-| `onScrollBeginDrag`, `onScrollEndDrag`, `onMomentumScrollBegin`, and `onMomentumScrollEnd` | Never fire.                                              | Fire. See [ScrollView](https://rootnative.github.io/web/scrollview).                                                                                                                                        | Touch events or timers that stand in for them.                                                                                          |
+| `Alert.alert`                                                                              | Does nothing.                                            | Shows a dialog with the title, the message, and the buttons. See [Alert](https://rootnative.org/web/alert).                                                                                           | A `window.alert` or a `window.confirm` that stands in for it.                                                                           |
+| `Keyboard` events and `KeyboardAvoidingView`                                               | No event fires, and `KeyboardAvoidingView` doesn't move. | `keyboardDidShow` and `keyboardDidHide` fire for the on-screen keyboard of a phone or a tablet, and `KeyboardAvoidingView` moves out of its way. See [Keyboard](https://rootnative.org/web/keyboard). | Web-only code that reads the height of the keyboard, for example from `window.visualViewport`.                                          |
+| `snapToInterval` and `snapToOffsets` of a `ScrollView`                                     | Ignored. Only `pagingEnabled` snaps.                     | All three snap. With a finger, a pen, or the mouse wheel, the browser's own scroll snap stops the scroll on a snap offset. See [ScrollView](https://rootnative.org/web/scrollview#props).             | `scrollSnapType` and `scrollSnapAlign` styles that stand in for them.                                                                   |
+| `onScrollBeginDrag`, `onScrollEndDrag`, `onMomentumScrollBegin`, and `onMomentumScrollEnd` | Never fire.                                              | Fire. See [ScrollView](https://rootnative.org/web/scrollview).                                                                                                                                        | Touch events or timers that stand in for them.                                                                                          |
 
 ## Behavior that changes
 
@@ -704,12 +704,12 @@ These rows change what your app does, with no change in your code.
 
 | Behavior                                    | react-native-web                                    | `@rootnative/web`                                                                                                                                                                                                                                                                              |
 | ------------------------------------------- | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AccessibilityInfo.isScreenReaderEnabled()` | Resolves `true`.                                    | Resolves `false`, because a browser doesn't tell a page. A feature that shows only for screen reader users doesn't show on the web. See [AccessibilityInfo](https://rootnative.github.io/web/accessibilityinfo).                                                                                                               |
-| `RefreshControl`                            | Renders a plain view. A pull does nothing.          | A pull with a finger calls `onRefresh`. A mouse, a pen, or a keyboard has no pull, so keep a refresh button. See [RefreshControl](https://rootnative.github.io/web/refreshcontrol).                                                                                                                                            |
-| A tap outside a focused `TextInput`         | The browser moves the focus, so the keyboard hides. | The keyboard stays, as on native. Inside a `ScrollView`, `keyboardShouldPersistTaps` decides. See [A tap outside the field](https://rootnative.github.io/web/textinput#a-tap-outside-the-field).                                                                                                                               |
-| `accessibilityRole="search"`                | Renders `role="search"`, the landmark.              | Renders `role="searchbox"`, the role of a search field, which is React Native's meaning of the name. For a landmark around a search field, use `role="search"`. React Native's `Role` type doesn't have it, so TypeScript needs a cast. See [Semantic HTML](https://rootnative.github.io/web/semantic-html#accessibilityrole). |
+| `AccessibilityInfo.isScreenReaderEnabled()` | Resolves `true`.                                    | Resolves `false`, because a browser doesn't tell a page. A feature that shows only for screen reader users doesn't show on the web. See [AccessibilityInfo](https://rootnative.org/web/accessibilityinfo).                                                                                                               |
+| `RefreshControl`                            | Renders a plain view. A pull does nothing.          | A pull with a finger calls `onRefresh`. A mouse, a pen, or a keyboard has no pull, so keep a refresh button. See [RefreshControl](https://rootnative.org/web/refreshcontrol).                                                                                                                                            |
+| A tap outside a focused `TextInput`         | The browser moves the focus, so the keyboard hides. | The keyboard stays, as on native. Inside a `ScrollView`, `keyboardShouldPersistTaps` decides. See [A tap outside the field](https://rootnative.org/web/textinput#a-tap-outside-the-field).                                                                                                                               |
+| `accessibilityRole="search"`                | Renders `role="search"`, the landmark.              | Renders `role="searchbox"`, the role of a search field, which is React Native's meaning of the name. For a landmark around a search field, use `role="search"`. React Native's `Role` type doesn't have it, so TypeScript needs a cast. See [Semantic HTML](https://rootnative.org/web/semantic-html#accessibilityrole). |
 
-Libraries written for react-native-web send some props and import some exports that React Native doesn't have, such as `hrefAttrs`, `dataSet`, and `unstable_createElement`. See [Compat exports](https://rootnative.github.io/web/compat) for what this package does with them.
+Libraries written for react-native-web send some props and import some exports that React Native doesn't have, such as `hrefAttrs`, `dataSet`, and `unstable_createElement`. See [Compat exports](https://rootnative.org/web/compat) for what this package does with them.
 
 ## Errors and warnings
 
@@ -717,11 +717,11 @@ Find the text that you see in the terminal, the test output, or the browser cons
 
 | Text                                                                                                 | Where           | Cause                                                                                                                | Do this                                                                                                                 |
 | ---------------------------------------------------------------------------------------------------- | --------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `react-native-web is not installed. Some React Native components may not work on web without it.`    | Expo's terminal | Expo's CLI looks for react-native-web on each start or export of the web target.                                     | Nothing. Don't install react-native-web: the bundle doesn't use it. See [Expo](https://rootnative.github.io/web/expo#install).                          |
-| `Unable to resolve "react-native-web/dist/…"`                                                        | Metro           | A library imports an internal file of react-native-web that the package doesn't have.                                | For `@expo/html-elements`, see [Changes you make](#changes-you-make). For another library, see [Libraries](https://rootnative.github.io/web/libraries). |
+| `react-native-web is not installed. Some React Native components may not work on web without it.`    | Expo's terminal | Expo's CLI looks for react-native-web on each start or export of the web target.                                     | Nothing. Don't install react-native-web: the bundle doesn't use it. See [Expo](https://rootnative.org/web/expo#install).                          |
+| `Unable to resolve "react-native-web/dist/…"`                                                        | Metro           | A library imports an internal file of react-native-web that the package doesn't have.                                | For `@expo/html-elements`, see [Changes you make](#changes-you-make). For another library, see [Libraries](https://rootnative.org/web/libraries). |
 | `Cannot find module 'react-native-web/dist/exports/View'`, or another `react-native-web/dist/…` path | Jest            | Expo's Babel preset rewrites each import of `react-native` to a file of react-native-web, which isn't installed now. | Map `react-native` and react-native-web to `@rootnative/web-expo`. See [Move your tests](#move-your-tests).             |
-| `Picker is not in @rootnative/web yet`, or the same text with another name                           | Browser console | Your code, or a library, uses a name that only react-native-web has. Under Expo, the name is a stub.                 | Use a library or your own component. See [Names that load as stubs](https://rootnative.github.io/web/expo#names-that-load-as-stubs).                    |
-| `accessibilityDisabled is a react-native-web prop`, or the same text with another flat prop          | Browser console | A flat accessibility prop of react-native-web. The package drops it. The warning shows in development.               | Use the `aria-*` prop that the warning names. See [Props from react-native-web](https://rootnative.github.io/web/compat#props-from-react-native-web).   |
+| `Picker is not in @rootnative/web yet`, or the same text with another name                           | Browser console | Your code, or a library, uses a name that only react-native-web has. Under Expo, the name is a stub.                 | Use a library or your own component. See [Names that load as stubs](https://rootnative.org/web/expo#names-that-load-as-stubs).                    |
+| `accessibilityDisabled is a react-native-web prop`, or the same text with another flat prop          | Browser console | A flat accessibility prop of react-native-web. The package drops it. The warning shows in development.               | Use the `aria-*` prop that the warning names. See [Props from react-native-web](https://rootnative.org/web/compat#props-from-react-native-web).   |
 
 ---
 
@@ -739,9 +739,9 @@ We want to know how `@rootnative/web` runs in real apps. Move your app on a bran
 
 ## Move your app
 
-1. If your app uses react-native-web now, do the steps of [From react-native-web](https://rootnative.github.io/web/from-react-native-web). Else, do the steps of [Installation](https://rootnative.github.io/web/installation).
+1. If your app uses react-native-web now, do the steps of [From react-native-web](https://rootnative.org/web/from-react-native-web). Else, do the steps of [Installation](https://rootnative.org/web/installation).
 2. Restart the dev server and clear its cache. On Expo, run `npx expo start --clear`.
-3. Run your web tests, if your app has them. [Tests](https://rootnative.github.io/web/expo#tests) shows the Jest setup for Expo.
+3. Run your web tests, if your app has them. [Tests](https://rootnative.org/web/expo#tests) shows the Jest setup for Expo.
 
 ## What to check
 
@@ -753,19 +753,19 @@ Use the app in the browser as your users do. Start with these areas:
 - **Text input:** focus, selection, and the on-screen keyboard on a phone.
 - **Navigation and overlays:** a modal, an alert, Escape, and the Back button of the browser.
 - **Animations and gestures:** Reanimated, and your own `PanResponder` code.
-- **The console:** each error and warning. Find its text in [Errors and warnings](https://rootnative.github.io/web/from-react-native-web#errors-and-warnings).
+- **The console:** each error and warning. Find its text in [Errors and warnings](https://rootnative.org/web/from-react-native-web#errors-and-warnings).
 - **Static output:** if you export static HTML, the page before and after the JavaScript loads.
 
 Check in more than one browser: Chrome, Firefox, and Safari on a computer, and Safari on iOS and Chrome on Android on a phone.
 
 ## Tell us
 
-Before you report a problem, look for it on [Status](https://rootnative.github.io/web/status) and in the [open issues](https://github.com/rootnative/web/issues).
+Before you report a problem, look for it on [Status](https://rootnative.org/web/status) and in the [open issues](https://github.com/rootnative/web/issues).
 
 - Send one [migration report](https://github.com/rootnative/web/issues/new?template=migration-report.yml) for each app. Send it also when everything works.
 - Send one [bug report](https://github.com/rootnative/web/issues/new?template=bug.yml) for each problem. Give the smallest code that shows the problem.
 
-If you measure your app before and after the move, put the numbers in your migration report. [Measure your own app](https://rootnative.github.io/web/benchmarks#measure-your-own-app) shows the steps that we use.
+If you measure your app before and after the move, put the numbers in your migration report. [Measure your own app](https://rootnative.org/web/benchmarks#measure-your-own-app) shows the steps that we use.
 
 ---
 
@@ -789,7 +789,7 @@ What's worse:
 - **Style work in some interactions.** Style recalculation is 90 % higher for a menu and 54 % higher for button presses in the component gallery. It's 24 % higher for a scroll on one phone-sized page. Without the CPU throttle, that's a few milliseconds for each interaction, and the script time of the same interactions is the same or lower. The cause isn't known yet.
 - **Style work at load on one page.** The text field page of the gallery has 74 % more style recalculation at load. The other 6 pages have 11–67 % less.
 - **Layout time** at load is 2 % higher on the dashboard, and 7 % higher on one phone-sized page of the static site. The gallery has less layout time on 6 of 7 pages.
-- **Images in the server HTML come first.** The browser requests them before the first paint, and the first paint comes 14 ms later on one phone-sized page. On the simulated slow 4G of Lighthouse, Time to Interactive came 0.6 s later on the same page. In exchange, LCP is 7–14 % sooner in the other three page groups. For an image far below the first screen, use `loading="lazy"`: React's server render then doesn't preload it. See [Images in server HTML](https://rootnative.github.io/web/image#images-in-server-html).
+- **Images in the server HTML come first.** The browser requests them before the first paint, and the first paint comes 14 ms later on one phone-sized page. On the simulated slow 4G of Lighthouse, Time to Interactive came 0.6 s later on the same page. In exchange, LCP is 7–14 % sooner in the other three page groups. For an image far below the first screen, use `loading="lazy"`: React's server render then doesn't preload it. See [Images in server HTML](https://rootnative.org/web/image#images-in-server-html).
 
 Not measured:
 
@@ -805,7 +805,7 @@ Not measured:
 | Dashboard         | Expo, `web.output: 'single'`, no server rendering | 1              | 402 KB                                |
 | Component gallery | Expo Router, `web.output: 'static'`               | 48, 7 measured | 712 KB                                |
 
-Each app uses Reanimated and a component library on top of React Native. Each app moved through `@rootnative/web-expo`: see [Expo](https://rootnative.github.io/web/expo).
+Each app uses Reanimated and a component library on top of React Native. Each app moved through `@rootnative/web-expo`: see [Expo](https://rootnative.org/web/expo).
 
 ## How we measured
 
@@ -959,11 +959,11 @@ The latest release is [`0.0.13`](https://www.npmjs.com/package/@rootnative/web) 
 
 | Group      | Exports                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Components | [`View`](https://rootnative.github.io/web/view), [`Text`](https://rootnative.github.io/web/text), [`Image`](https://rootnative.github.io/web/image), [`ImageBackground`](https://rootnative.github.io/web/imagebackground), [`Pressable`](https://rootnative.github.io/web/pressable), [`TouchableHighlight`](https://rootnative.github.io/web/touchablehighlight), [`TouchableNativeFeedback`](https://rootnative.github.io/web/touchablenativefeedback), [`TouchableOpacity`](https://rootnative.github.io/web/touchableopacity), [`TouchableWithoutFeedback`](https://rootnative.github.io/web/touchablewithoutfeedback), [`Button`](https://rootnative.github.io/web/button), [`ScrollView`](https://rootnative.github.io/web/scrollview), [`FlatList`](https://rootnative.github.io/web/flatlist), [`VirtualizedList`](https://rootnative.github.io/web/virtualizedlist), [`SectionList`](https://rootnative.github.io/web/sectionlist), [`VirtualizedSectionList`](https://rootnative.github.io/web/sectionlist#virtualizedsectionlist), [`RefreshControl`](https://rootnative.github.io/web/refreshcontrol), [`TextInput`](https://rootnative.github.io/web/textinput), [`Switch`](https://rootnative.github.io/web/switch), [`ActivityIndicator`](https://rootnative.github.io/web/activityindicator), [`Modal`](https://rootnative.github.io/web/modal), [`KeyboardAvoidingView`](https://rootnative.github.io/web/keyboardavoidingview), [`SafeAreaView`](https://rootnative.github.io/web/safeareaview) (deprecated, as in React Native), [`InputAccessoryView`](https://rootnative.github.io/web/inputaccessoryview) (renders nothing, as on Android), [`StatusBar`](https://rootnative.github.io/web/statusbar) |
-| APIs       | [`StyleSheet`](https://rootnative.github.io/web/stylesheet), [`Platform`](https://rootnative.github.io/web/platform), [`Dimensions`](https://rootnative.github.io/web/dimensions), [`useWindowDimensions`](https://rootnative.github.io/web/dimensions), [`Appearance`](https://rootnative.github.io/web/appearance), [`useColorScheme`](https://rootnative.github.io/web/appearance), [`AppRegistry`](https://rootnative.github.io/web/appregistry), [`AppState`](https://rootnative.github.io/web/appstate), [`Keyboard`](https://rootnative.github.io/web/keyboard), [`Linking`](https://rootnative.github.io/web/linking), [`Alert`](https://rootnative.github.io/web/alert), [`Share`](https://rootnative.github.io/web/share), [`Vibration`](https://rootnative.github.io/web/vibration), [`Clipboard`](https://rootnative.github.io/web/clipboard), [`AccessibilityInfo`](https://rootnative.github.io/web/accessibilityinfo), [`I18nManager`](https://rootnative.github.io/web/i18nmanager), [`BackHandler`](https://rootnative.github.io/web/backhandler), [`PixelRatio`](https://rootnative.github.io/web/pixelratio), [`processColor`](https://rootnative.github.io/web/processcolor), [`PanResponder`](https://rootnative.github.io/web/panresponder), [`Animated`](https://rootnative.github.io/web/animated), [`useAnimatedValue`](https://rootnative.github.io/web/animated), [`useAnimatedValueXY`](https://rootnative.github.io/web/animated), [`useAnimatedColor`](https://rootnative.github.io/web/animated), [`Easing`](https://rootnative.github.io/web/easing), [`LayoutAnimation`](https://rootnative.github.io/web/layoutanimation), [`usePressability`](https://rootnative.github.io/web/usepressability)                                                                                           |
-| Compat     | [`unstable_createElement`](https://rootnative.github.io/web/compat), [`findNodeHandle`](https://rootnative.github.io/web/compat), [`TurboModuleRegistry`](https://rootnative.github.io/web/compat), the native APIs [`AssetRegistry`, `DeviceEventEmitter`, `NativeEventEmitter`, `NativeModules`, `UIManager`, and `LogBox`](https://rootnative.github.io/web/compat#native-apis), and the entries `@rootnative/web/assets-registry` and `@rootnative/web/style`. Libraries import them, your app doesn't. Also the react-native-web props [`hrefAttrs` and `dataSet`](https://rootnative.github.io/web/compat#props-from-react-native-web), which libraries send.                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| Web layer  | [`Head`](https://rootnative.github.io/web/seo), from `@rootnative/web/dom`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Tooling    | [`@rootnative/web-expo`](https://rootnative.github.io/web/expo), for an Expo app on Metro, also with Expo Router. [`@rootnative/web-metro`](https://rootnative.github.io/web/react-native-cli), for a React Native app with no Expo on Metro, with `rootnative-web build`. [`rootnative()`](https://rootnative.github.io/web/vite-plugin), the Vite plugin, from `@rootnative/web/vite`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Components | [`View`](https://rootnative.org/web/view), [`Text`](https://rootnative.org/web/text), [`Image`](https://rootnative.org/web/image), [`ImageBackground`](https://rootnative.org/web/imagebackground), [`Pressable`](https://rootnative.org/web/pressable), [`TouchableHighlight`](https://rootnative.org/web/touchablehighlight), [`TouchableNativeFeedback`](https://rootnative.org/web/touchablenativefeedback), [`TouchableOpacity`](https://rootnative.org/web/touchableopacity), [`TouchableWithoutFeedback`](https://rootnative.org/web/touchablewithoutfeedback), [`Button`](https://rootnative.org/web/button), [`ScrollView`](https://rootnative.org/web/scrollview), [`FlatList`](https://rootnative.org/web/flatlist), [`VirtualizedList`](https://rootnative.org/web/virtualizedlist), [`SectionList`](https://rootnative.org/web/sectionlist), [`VirtualizedSectionList`](https://rootnative.org/web/sectionlist#virtualizedsectionlist), [`RefreshControl`](https://rootnative.org/web/refreshcontrol), [`TextInput`](https://rootnative.org/web/textinput), [`Switch`](https://rootnative.org/web/switch), [`ActivityIndicator`](https://rootnative.org/web/activityindicator), [`Modal`](https://rootnative.org/web/modal), [`KeyboardAvoidingView`](https://rootnative.org/web/keyboardavoidingview), [`SafeAreaView`](https://rootnative.org/web/safeareaview) (deprecated, as in React Native), [`InputAccessoryView`](https://rootnative.org/web/inputaccessoryview) (renders nothing, as on Android), [`StatusBar`](https://rootnative.org/web/statusbar) |
+| APIs       | [`StyleSheet`](https://rootnative.org/web/stylesheet), [`Platform`](https://rootnative.org/web/platform), [`Dimensions`](https://rootnative.org/web/dimensions), [`useWindowDimensions`](https://rootnative.org/web/dimensions), [`Appearance`](https://rootnative.org/web/appearance), [`useColorScheme`](https://rootnative.org/web/appearance), [`AppRegistry`](https://rootnative.org/web/appregistry), [`AppState`](https://rootnative.org/web/appstate), [`Keyboard`](https://rootnative.org/web/keyboard), [`Linking`](https://rootnative.org/web/linking), [`Alert`](https://rootnative.org/web/alert), [`Share`](https://rootnative.org/web/share), [`Vibration`](https://rootnative.org/web/vibration), [`Clipboard`](https://rootnative.org/web/clipboard), [`AccessibilityInfo`](https://rootnative.org/web/accessibilityinfo), [`I18nManager`](https://rootnative.org/web/i18nmanager), [`BackHandler`](https://rootnative.org/web/backhandler), [`PixelRatio`](https://rootnative.org/web/pixelratio), [`processColor`](https://rootnative.org/web/processcolor), [`PanResponder`](https://rootnative.org/web/panresponder), [`Animated`](https://rootnative.org/web/animated), [`useAnimatedValue`](https://rootnative.org/web/animated), [`useAnimatedValueXY`](https://rootnative.org/web/animated), [`useAnimatedColor`](https://rootnative.org/web/animated), [`Easing`](https://rootnative.org/web/easing), [`LayoutAnimation`](https://rootnative.org/web/layoutanimation), [`usePressability`](https://rootnative.org/web/usepressability)                                                                                           |
+| Compat     | [`unstable_createElement`](https://rootnative.org/web/compat), [`findNodeHandle`](https://rootnative.org/web/compat), [`TurboModuleRegistry`](https://rootnative.org/web/compat), the native APIs [`AssetRegistry`, `DeviceEventEmitter`, `NativeEventEmitter`, `NativeModules`, `UIManager`, and `LogBox`](https://rootnative.org/web/compat#native-apis), and the entries `@rootnative/web/assets-registry` and `@rootnative/web/style`. Libraries import them, your app doesn't. Also the react-native-web props [`hrefAttrs` and `dataSet`](https://rootnative.org/web/compat#props-from-react-native-web), which libraries send.                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Web layer  | [`Head`](https://rootnative.org/web/seo), from `@rootnative/web/dom`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Tooling    | [`@rootnative/web-expo`](https://rootnative.org/web/expo), for an Expo app on Metro, also with Expo Router. [`@rootnative/web-metro`](https://rootnative.org/web/react-native-cli), for a React Native app with no Expo on Metro, with `rootnative-web build`. [`rootnative()`](https://rootnative.org/web/vite-plugin), the Vite plugin, from `@rootnative/web/vite`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## Planned, not written
 
@@ -973,7 +973,7 @@ The latest release is [`0.0.13`](https://www.npmjs.com/package/@rootnative/web) 
 
 ## Props that don't work yet
 
-None. Each prop that React Native has on each platform works, except two that the web drops on purpose: `accessibilityActions` and `onAccessibilityAction`. See [Accessibility props](https://rootnative.github.io/web/semantic-html#accessibility-props).
+None. Each prop that React Native has on each platform works, except two that the web drops on purpose: `accessibilityActions` and `onAccessibilityAction`. See [Accessibility props](https://rootnative.org/web/semantic-html#accessibility-props).
 
 ## Out of scope
 
@@ -1096,7 +1096,7 @@ The React Native accessibility props become ARIA attributes:
 
 A flat accessibility prop of react-native-web, such as `accessibilityDisabled`, is dropped, because React Native doesn't have it. In development, a warning names the `aria-*` prop to use.
 
-`data-*` props pass through too, and so does `dataSet`, their react-native-web form. See [Props from react-native-web](https://rootnative.github.io/web/compat#props-from-react-native-web). Any other prop that isn't a React Native prop is dropped, so it never reaches the element.
+`data-*` props pass through too, and so does `dataSet`, their react-native-web form. See [Props from react-native-web](https://rootnative.org/web/compat#props-from-react-native-web). Any other prop that isn't a React Native prop is dropped, so it never reaches the element.
 
 ---
 
@@ -1112,7 +1112,7 @@ const styles = StyleSheet.create({
 
 Prefer `StyleSheet.create` for static styles. Its objects are frozen, so their class names compile once. An inline style object compiles again on each render.
 
-A style value that moves, such as a position that you set from state on each frame, doesn't add a CSS rule for each value. In the browser, a property gets a class for its first 64 values. A new value after that goes into the `style` attribute of the element. The result on the screen is the same. For an animation, use [`Animated`](https://rootnative.github.io/web/animated), which writes the `style` attribute too.
+A style value that moves, such as a position that you set from state on each frame, doesn't add a CSS rule for each value. In the browser, a property gets a class for its first 64 values. A new value after that goes into the `style` attribute of the element. The result on the screen is the same. For an animation, use [`Animated`](https://rootnative.org/web/animated), which writes the `style` attribute too.
 
 ## Defaults
 
@@ -1162,7 +1162,7 @@ The start and end props map to CSS logical properties, so the browser flips them
 
 `marginHorizontal` and `paddingHorizontal` set the left and right sides, as on native.
 
-`marginLeft`, `paddingLeft`, `left`, and their right partners swap sides in a right-to-left layout, as on native. `I18nManager.swapLeftAndRightInRTL(false)` keeps them on the physical side. See [`I18nManager`](https://rootnative.github.io/web/i18nmanager#left-and-right-styles).
+`marginLeft`, `paddingLeft`, `left`, and their right partners swap sides in a right-to-left layout, as on native. `I18nManager.swapLeftAndRightInRTL(false)` keeps them on the physical side. See [`I18nManager`](https://rootnative.org/web/i18nmanager#left-and-right-styles).
 
 ## Transforms, shadows, and filters
 
@@ -1213,8 +1213,8 @@ The types differ from native for two keys:
 
 | Key           | On the web                                                                                                                      |
 | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `touchAction` | Web only. Set it on an element that you drag along the axis of a scroll on a touch screen. See [`PanResponder`](https://rootnative.github.io/web/panresponder). |
-| `transform`   | Takes no `Animated` value, as a plain `View` can't animate it. Use [`Animated.View`](https://rootnative.github.io/web/animated).                                |
+| `touchAction` | Web only. Set it on an element that you drag along the axis of a scroll on a touch screen. See [`PanResponder`](https://rootnative.org/web/panresponder). |
+| `transform`   | Takes no `Animated` value, as a plain `View` can't animate it. Use [`Animated.View`](https://rootnative.org/web/animated).                                |
 
 The package passes any other CSS property through to CSS, but the types don't have it. Cast the style:
 
@@ -1261,13 +1261,13 @@ export function renderPage(): string {
 }
 ```
 
-The script path depends on your bundler. Put the root CSS from [Installation](https://rootnative.github.io/web/installation#mount-your-app) in the head too.
+The script path depends on your bundler. Put the root CSS from [Installation](https://rootnative.org/web/installation#mount-your-app) in the head too.
 
 React puts the CSS of the render into `<head>`, in three groups, in this order: the defaults of the components, the shorthands, then the longhands. Each render gets only the CSS that it uses. You need no provider, no registry, and no step after the render.
 
-React 19 also puts the `<title>` and `<meta>` elements of [`Head`](https://rootnative.github.io/web/seo) into the `<head>` that it renders. So render the `<head>` with React.
+React 19 also puts the `<title>` and `<meta>` elements of [`Head`](https://rootnative.org/web/seo) into the `<head>` that it renders. So render the `<head>` with React.
 
-Your server code needs the same setup, so that `App` and its imports resolve to `@rootnative/web`. With Vite's server rendering, the [Vite plugin](https://rootnative.github.io/web/vite-plugin#server-rendering) does it.
+Your server code needs the same setup, so that `App` and its imports resolve to `@rootnative/web`. With Vite's server rendering, the [Vite plugin](https://rootnative.org/web/vite-plugin#server-rendering) does it.
 
 ## Into a template
 
@@ -1365,13 +1365,13 @@ Use `children` for a tag that has no prop, for example a Twitter card:
 - **A `Head` leaves with its screen.** Its elements go away when it unmounts, so the next screen's `Head` starts clean.
 - **The JSON-LD script stays where `Head` renders,** in the body. Search engines read JSON-LD there too. A `<` in the data is escaped, so a string can't close the script.
 - **Set the theme color in one place.** `themeColor` and the `backgroundColor` of `StatusBar` write the same meta tag.
-- **On the server, render the `<head>` with React,** so the tags land in it. See [Server rendering](https://rootnative.github.io/web/server-rendering).
+- **On the server, render the `<head>` with React,** so the tags land in it. See [Server rendering](https://rootnative.org/web/server-rendering).
 
 ---
 
 # Libraries
 
-A React Native library runs here when it has a web build, or when it's plain React Native code. Your setup sends each `react-native` import inside the library to this package, and loads its `.web.js` files: `withRootNative` on [Expo](https://rootnative.github.io/web/expo), or the [Vite plugin](https://rootnative.github.io/web/vite-plugin). Some libraries need one more step.
+A React Native library runs here when it has a web build, or when it's plain React Native code. Your setup sends each `react-native` import inside the library to this package, and loads its `.web.js` files: `withRootNative` on [Expo](https://rootnative.org/web/expo), or the [Vite plugin](https://rootnative.org/web/vite-plugin). Some libraries need one more step.
 
 | Library                                        | What it needs                                                                                                                 |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -1396,7 +1396,7 @@ export default defineConfig({
 })
 ```
 
-A library built on Reanimated needs the same option. See [`worklets`](https://rootnative.github.io/web/vite-plugin#worklets).
+A library built on Reanimated needs the same option. See [`worklets`](https://rootnative.org/web/vite-plugin#worklets).
 
 ## Gesture handler
 
@@ -1411,7 +1411,7 @@ Use `0.0.13` or later. In an earlier version, the `Pressable` of the library doe
 
 ## Icon fonts
 
-An icon set of `@react-native-vector-icons` renders each icon as a character of its font. The package loads the font file only through Expo. With the Vite plugin, you don't need Expo: the plugin adds the font of each icon set to the page when your app imports the set. See [Icon fonts](https://rootnative.github.io/web/vite-plugin#icon-fonts) on the plugin page.
+An icon set of `@react-native-vector-icons` renders each icon as a character of its font. The package loads the font file only through Expo. With the Vite plugin, you don't need Expo: the plugin adds the font of each icon set to the page when your app imports the set. See [Icon fonts](https://rootnative.org/web/vite-plugin#icon-fonts) on the plugin page.
 
 Without the plugin, give the browser the font yourself, or each icon is an empty box. Add it once, in the file that mounts your app:
 
@@ -1449,7 +1449,7 @@ A library can add a prop to a component with `declare module 'react-native'`. Th
 
 # `View`
 
-The basic container. It renders a `<div>`, or the element that its [`role`](https://rootnative.github.io/web/semantic-html) picks, with the React Native layout defaults.
+The basic container. It renders a `<div>`, or the element that its [`role`](https://rootnative.org/web/semantic-html) picks, with the React Native layout defaults.
 
 ```tsx
 import { StyleSheet, View } from 'react-native'
@@ -1471,22 +1471,22 @@ const styles = StyleSheet.create({
 
 | Prop                                                                           | On the web                                                                                                                                                                                       |
 | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `style`                                                                        | Compiles to atomic CSS. See [Styles](https://rootnative.github.io/web/styles).                                                                                                                                                   |
-| `role`, `accessibilityRole`                                                    | Picks the element. See [Semantic HTML](https://rootnative.github.io/web/semantic-html).                                                                                                                                          |
-| `accessibilityLabel` and the other accessibility props                         | Become ARIA attributes. See [Accessibility props](https://rootnative.github.io/web/semantic-html#accessibility-props).                                                                                                           |
+| `style`                                                                        | Compiles to atomic CSS. See [Styles](https://rootnative.org/web/styles).                                                                                                                                                   |
+| `role`, `accessibilityRole`                                                    | Picks the element. See [Semantic HTML](https://rootnative.org/web/semantic-html).                                                                                                                                          |
+| `accessibilityLabel` and the other accessibility props                         | Become ARIA attributes. See [Accessibility props](https://rootnative.org/web/semantic-html#accessibility-props).                                                                                                           |
 | `onLayout`                                                                     | Fires after mount and after each size change, from a `ResizeObserver`. `x` and `y` are relative to the parent view. A move with no size change doesn't fire it.                                  |
 | `onStartShouldSetResponder`, `onResponderGrant`, and the other responder props | As on native. See [Responder props](#responder-props).                                                                                                                                           |
 | `pointerEvents`                                                                | `none`, `auto`, `box-none`, and `box-only`, as on native.                                                                                                                                        |
 | `focusable`, `tabIndex`                                                        | `focusable` sets `tabIndex` to 0, or to -1 for `false`. `tabIndex` wins when you set both.                                                                                                       |
 | `nativeID`, `id`, `testID`                                                     | `id`, `id`, and `data-testid`.                                                                                                                                                                   |
 | `href`                                                                         | **Web only.** Renders an `<a>`.                                                                                                                                                                  |
-| `hrefAttrs`                                                                    | **Web only.** The react-native-web form of `target`, `rel`, and `download`. See [Props from react-native-web](https://rootnative.github.io/web/compat#props-from-react-native-web).                                              |
-| `dataSet`                                                                      | **Web only.** The react-native-web form of `data-*` props. See [Props from react-native-web](https://rootnative.github.io/web/compat#props-from-react-native-web).                                                               |
+| `hrefAttrs`                                                                    | **Web only.** The react-native-web form of `target`, `rel`, and `download`. See [Props from react-native-web](https://rootnative.org/web/compat#props-from-react-native-web).                                              |
+| `dataSet`                                                                      | **Web only.** The react-native-web form of `data-*` props. See [Props from react-native-web](https://rootnative.org/web/compat#props-from-react-native-web).                                                               |
 | `inert`                                                                        | **Web only.** The element and its children take no focus and no clicks, and screen readers skip them.                                                                                            |
-| `suppressHydrationWarning`                                                     | **Web only.** React doesn't report a difference from the server HTML in the text and the attributes of this element. See [Server rendering](https://rootnative.github.io/web/server-rendering#values-that-differ-on-the-server). |
+| `suppressHydrationWarning`                                                     | **Web only.** React doesn't report a difference from the server HTML in the text and the attributes of this element. See [Server rendering](https://rootnative.org/web/server-rendering#values-that-differ-on-the-server). |
 | `aria-level`                                                                   | **Web only.** The heading level of `role="heading"`, 1 to 6.                                                                                                                                     |
 | `onClick`, `onKeyDown`, and the other DOM handlers                             | **Web only.** Every React DOM event handler passes to the element.                                                                                                                               |
-| `accessibilityActions`, `onAccessibilityAction`                                | Accepted and dropped. See [Accessibility props](https://rootnative.github.io/web/semantic-html#accessibility-props).                                                                                                             |
+| `accessibilityActions`, `onAccessibilityAction`                                | Accepted and dropped. See [Accessibility props](https://rootnative.org/web/semantic-html#accessibility-props).                                                                                                             |
 | `collapsable`, `accessible`                                                    | Accepted and ignored.                                                                                                                                                                            |
 
 Any other prop that isn't a React Native prop is dropped.
@@ -1496,12 +1496,12 @@ Any other prop that isn't a React Native prop is dropped.
 The 12 responder props of React Native work with a mouse, a pen, or a finger:
 
 - The negotiation is the same as on native. The `Capture` callbacks ask from the parent to the child, and the others from the child to the parent. One view holds the gesture at a time. When another view asks for it, `onResponderTerminationRequest` of the holder decides.
-- A view, a [`PanResponder`](https://rootnative.github.io/web/panresponder), and a [`Pressable`](https://rootnative.github.io/web/pressable) share that one gesture. A pressable inside a responder view takes a tap first, as on native.
-- A touch that starts in a text field, such as a [`TextInput`](https://rootnative.github.io/web/textinput), doesn't ask the views above it with `onStartShouldSetResponder`, because on native the field is a responder of its own. `onStartShouldSetResponderCapture` still asks, and a view with `onMoveShouldSetResponder` can take the drag, as on native.
+- A view, a [`PanResponder`](https://rootnative.org/web/panresponder), and a [`Pressable`](https://rootnative.org/web/pressable) share that one gesture. A pressable inside a responder view takes a tap first, as on native.
+- A touch that starts in a text field, such as a [`TextInput`](https://rootnative.org/web/textinput), doesn't ask the views above it with `onStartShouldSetResponder`, because on native the field is a responder of its own. `onStartShouldSetResponderCapture` still asks, and a view with `onMoveShouldSetResponder` can take the drag, as on native.
 - The event has the touch fields of React Native, such as `nativeEvent.locationX`, `pageX`, `touches`, and `changedTouches`.
 - At the grant, the view captures the pointer, so the moves come to it also outside its box.
 - As in react-native-web, the context menu, a blur of the window, and a scroll of an element around the view end the gesture, and the view gets `onResponderTerminate`. For the context menu and the scroll, `onResponderTerminationRequest` decides first.
-- A touch scroll of the page or of a [`ScrollView`](https://rootnative.github.io/web/scrollview) takes the gesture, and the view gets `onResponderTerminate`. Return `true` from `onResponderGrant` to stop the scroll while the view holds the gesture, as on Android.
+- A touch scroll of the page or of a [`ScrollView`](https://rootnative.org/web/scrollview) takes the gesture, and the view gets `onResponderTerminate`. Return `true` from `onResponderGrant` to stop the scroll while the view holds the gesture, as on Android.
 - A view with `onMoveShouldSetResponder` holds a one-finger touch until it decides, unless the page or a `ScrollView` can scroll along the move. Then the browser scrolls, as a scroll view does on native.
 
 Not as on native:
@@ -1530,7 +1530,7 @@ The sizes come from `getBoundingClientRect()`, so they include a transform, as `
 
 # `Text`
 
-Renders text in a `<div>`, or the element that its [`role`](https://rootnative.github.io/web/semantic-html) picks. A `Text` inside a `Text` is a `<span>`, as on react-native-web.
+Renders text in a `<div>`, or the element that its [`role`](https://rootnative.org/web/semantic-html) picks. A `Text` inside a `Text` is a `<span>`, as on react-native-web.
 
 ```tsx
 import { Text } from 'react-native'
@@ -1550,31 +1550,31 @@ A `Text` starts at 14 px, black, in the system font, and keeps its spaces and li
 
 | Prop                                                                           | On the web                                                                                                                                                                                                                                    |
 | ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `style`                                                                        | Compiles to atomic CSS. See [Styles](https://rootnative.github.io/web/styles).                                                                                                                                                                                                |
+| `style`                                                                        | Compiles to atomic CSS. See [Styles](https://rootnative.org/web/styles).                                                                                                                                                                                                |
 | `numberOfLines`                                                                | `1` keeps the text on one line and ends it with an ellipsis. A larger number clamps the text to that many lines.                                                                                                                              |
 | `ellipsizeMode`                                                                | `tail` (the default) and `clip`. `head` and `middle` show the ellipsis at the end for now.                                                                                                                                                    |
 | `allowFontScaling`, `maxFontSizeMultiplier`                                    | With the opt-in, as on native: see [Font scaling](#font-scaling). A nested `Text` inherits both.                                                                                                                                              |
 | `selectable`                                                                   | The text is selectable by default, as web users expect. On native the default is `false`. `false` turns selection off.                                                                                                                        |
 | `selectionColor`                                                               | The background color of selected text.                                                                                                                                                                                                        |
-| `onPress`, `onPressIn`, `onPressOut`                                           | As on [`Pressable`](https://rootnative.github.io/web/pressable#how-a-press-works): a pointer, Enter or Space, or a click. The event is a `GestureResponderEvent`.                                                                                                             |
+| `onPress`, `onPressIn`, `onPressOut`                                           | As on [`Pressable`](https://rootnative.org/web/pressable#how-a-press-works): a pointer, Enter or Space, or a click. The event is a `GestureResponderEvent`.                                                                                                             |
 | `onLongPress`                                                                  | A press held for 500 ms. `onPress` then doesn't fire.                                                                                                                                                                                         |
 | `pressRetentionOffset`                                                         | How far a pointer can leave the text and still press it, as on `Pressable`.                                                                                                                                                                   |
 | `suppressHighlighting`                                                         | Ignored, as on Android. Only iOS highlights a pressed `Text`.                                                                                                                                                                                 |
 | `disabled`                                                                     | Sets `aria-disabled`. The `Text` isn't pressable, so a pressable parent gets the press.                                                                                                                                                       |
-| `role`, accessibility props                                                    | See [Semantic HTML](https://rootnative.github.io/web/semantic-html).                                                                                                                                                                                                          |
-| `onLayout`, `pointerEvents`                                                    | As on [`View`](https://rootnative.github.io/web/view).                                                                                                                                                                                                                        |
+| `role`, accessibility props                                                    | See [Semantic HTML](https://rootnative.org/web/semantic-html).                                                                                                                                                                                                          |
+| `onLayout`, `pointerEvents`                                                    | As on [`View`](https://rootnative.org/web/view).                                                                                                                                                                                                                        |
 | `onTextLayout`                                                                 | The lines of the text, after each change of the lines. See [Lines of the text](#lines-of-the-text).                                                                                                                                           |
 | `nativeID`, `id`, `testID`                                                     | `id`, `id`, and `data-testid`.                                                                                                                                                                                                                |
 | `href`                                                                         | **Web only.** Renders an `<a>`.                                                                                                                                                                                                               |
 | `target`, `rel`, `download`                                                    | **Web only.** Pass to the anchor.                                                                                                                                                                                                             |
-| `hrefAttrs`                                                                    | **Web only.** The react-native-web form of `target`, `rel`, and `download`. See [Props from react-native-web](https://rootnative.github.io/web/compat#props-from-react-native-web).                                                                                           |
-| `dataSet`                                                                      | **Web only.** The react-native-web form of `data-*` props. See [Props from react-native-web](https://rootnative.github.io/web/compat#props-from-react-native-web).                                                                                                            |
+| `hrefAttrs`                                                                    | **Web only.** The react-native-web form of `target`, `rel`, and `download`. See [Props from react-native-web](https://rootnative.org/web/compat#props-from-react-native-web).                                                                                           |
+| `dataSet`                                                                      | **Web only.** The react-native-web form of `data-*` props. See [Props from react-native-web](https://rootnative.org/web/compat#props-from-react-native-web).                                                                                                            |
 | `inert`                                                                        | **Web only.** The element and its children take no focus and no clicks, and screen readers skip them.                                                                                                                                         |
-| `suppressHydrationWarning`                                                     | **Web only.** React doesn't report a difference from the server HTML in the text and the attributes of this element. See [Server rendering](https://rootnative.github.io/web/server-rendering#values-that-differ-on-the-server).                                              |
+| `suppressHydrationWarning`                                                     | **Web only.** React doesn't report a difference from the server HTML in the text and the attributes of this element. See [Server rendering](https://rootnative.org/web/server-rendering#values-that-differ-on-the-server).                                              |
 | `lang`                                                                         | **Web only.** The language of the text, for screen readers and hyphenation.                                                                                                                                                                   |
 | `aria-level`                                                                   | **Web only.** The heading level of `role="heading"`, 1 to 6.                                                                                                                                                                                  |
 | `onClick` and the other DOM handlers                                           | **Web only.** Pass to the element. On a pressable `Text`, they run before the press handlers, and both run.                                                                                                                                   |
-| `onStartShouldSetResponder`, `onResponderGrant`, and the other responder props | As on [`View`](https://rootnative.github.io/web/view#responder-props). On a pressable `Text`, the press holds the pointer, and they do nothing. On native, the press also calls your `onResponderGrant`, `onResponderMove`, `onResponderRelease`, and `onResponderTerminate`. |
+| `onStartShouldSetResponder`, `onResponderGrant`, and the other responder props | As on [`View`](https://rootnative.org/web/view#responder-props). On a pressable `Text`, the press holds the pointer, and they do nothing. On native, the press also calls your `onResponderGrant`, `onResponderMove`, `onResponderRelease`, and `onResponderTerminate`. |
 
 As on native, only `onPress` or `onLongPress` makes a `Text` pressable. A `Text` with only `onPressIn` or `onPressOut` doesn't respond. A pressable `Text` that isn't `disabled` shows the `pointer` cursor, and a `cursor` in `style` wins.
 
@@ -1628,7 +1628,7 @@ With `numberOfLines`, you get only the lines that show, as on iOS. A nested `Tex
 
 ## Ref
 
-The ref is the DOM element. It has the measure methods of [`View`](https://rootnative.github.io/web/view#ref). The type is `TextInstance`.
+The ref is the DOM element. It has the measure methods of [`View`](https://rootnative.org/web/view#ref). The type is `TextInstance`.
 
 ---
 
@@ -1668,13 +1668,13 @@ The `src` and `srcSet` props work too, as on native.
 
 ## Local images
 
-In a React Native app with no Expo, on [`@rootnative/web-metro`](https://rootnative.github.io/web/react-native-cli), `require('./logo.png')` gives a number, as on native. Metro registers the image, and `Image` loads it from the URL that Metro gives:
+In a React Native app with no Expo, on [`@rootnative/web-metro`](https://rootnative.org/web/react-native-cli), `require('./logo.png')` gives a number, as on native. Metro registers the image, and `Image` loads it from the URL that Metro gives:
 
 - A `srcset` lists the `@2x` and `@3x` files of the image, so the browser loads the file for the pixel density of the screen.
 - The box takes the size of the image when the style has none, as on native.
 - On the dev server, the URL asks for the `.web.png` file of the image when the image has one.
 
-In an Expo app, `require` gives the URL and the size of the image, and `Image` reads them: see [Expo](https://rootnative.github.io/web/expo). Vite gives no number for `require`. An id that Metro didn't register loads nothing, and the image warns once. With Vite, import the image and pass the URL:
+In an Expo app, `require` gives the URL and the size of the image, and `Image` reads them: see [Expo](https://rootnative.org/web/expo). Vite gives no number for `require`. An id that Metro didn't register loads nothing, and the image warns once. With Vite, import the image and pass the URL:
 
 ```tsx
 import { Image } from 'react-native'
@@ -1700,8 +1700,8 @@ export function Logo() {
 | `crossOrigin`, `referrerPolicy`                                                         | Pass to the `<img>`.                                                                                                                                                                                                                                                                                        |
 | `width`, `height`                                                                       | Size the box when the style doesn't.                                                                                                                                                                                                                                                                        |
 | `loading`, `fetchPriority`, `decoding`                                                  | **Web only.** The loading hints of the `<img>`.                                                                                                                                                                                                                                                             |
-| `onLayout`, accessibility props, `nativeID`, `testID`                                   | As on [`View`](https://rootnative.github.io/web/view).                                                                                                                                                                                                                                                                                      |
-| `onStartShouldSetResponder`, `onResponderGrant`, and the other responder props          | As on [`View`](https://rootnative.github.io/web/view#responder-props).                                                                                                                                                                                                                                                                      |
+| `onLayout`, accessibility props, `nativeID`, `testID`                                   | As on [`View`](https://rootnative.org/web/view).                                                                                                                                                                                                                                                                                      |
+| `onStartShouldSetResponder`, `onResponderGrant`, and the other responder props          | As on [`View`](https://rootnative.org/web/view#responder-props).                                                                                                                                                                                                                                                                      |
 | `resizeMethod`, `fadeDuration`, `progressiveRenderingEnabled`, `loadingIndicatorSource` | Native only. Accepted and ignored.                                                                                                                                                                                                                                                                          |
 
 With `resizeMode="repeat"` or a `tintColor`, the box paints the image as a CSS background or mask. The `<img>` stays in the box, hidden, so that the load events still fire. With a `tintColor`, `center` doesn't shrink a large image.
@@ -1727,7 +1727,7 @@ Give each image the hint that fits it:
 
 A browser starts to load a lazy image before it scrolls into view, often more than a screen away. So `loading="lazy"` delays only an image far down the page. It drops the preload link in each case.
 
-In an Expo app, the `react-native` types don't declare these props. See [Web-only props in TypeScript](https://rootnative.github.io/web/expo#web-only-props-in-typescript).
+In an Expo app, the `react-native` types don't declare these props. See [Web-only props in TypeScript](https://rootnative.org/web/expo#web-only-props-in-typescript).
 
 ## Statics
 
@@ -1744,13 +1744,13 @@ In an Expo app, the `react-native` types don't declare these props. See [Web-onl
 
 ## Ref
 
-The ref is the box element. It has the measure methods of [`View`](https://rootnative.github.io/web/view#ref). The type is `ImageInstance`.
+The ref is the box element. It has the measure methods of [`View`](https://rootnative.org/web/view#ref). The type is `ImageInstance`.
 
 ---
 
 # `ImageBackground`
 
-A view with an image that fills it, under its children. It works as in React Native: a [`View`](https://rootnative.github.io/web/view) with an [`Image`](https://rootnative.github.io/web/image) as its first child, absolutely positioned.
+A view with an image that fills it, under its children. It works as in React Native: a [`View`](https://rootnative.org/web/view) with an [`Image`](https://rootnative.org/web/image) as its first child, absolutely positioned.
 
 ```tsx
 import { ImageBackground, Text } from 'react-native'
@@ -1858,19 +1858,19 @@ As on native, only a `Pressable` whose `style` or `children` is a function rende
 | `testOnly_pressed`                                                 | Forces the pressed state.                                                                                                                                         |
 | `focusable`                                                        | `false` takes the element out of the tab order.                                                                                                                   |
 | `onClick`, `onKeyDown`, and the other DOM handlers                 | **Web only.** Your handler runs first, then the press handling.                                                                                                   |
-| View props                                                         | As on [`View`](https://rootnative.github.io/web/view).                                                                                                                                            |
+| View props                                                         | As on [`View`](https://rootnative.org/web/view).                                                                                                                                            |
 | The responder props                                                | Do nothing: the press sets them, as on native.                                                                                                                    |
 | `android_ripple`, `android_disableSound`, `blockNativeResponder`   | Native only. Accepted and ignored.                                                                                                                                |
 
 ## Ref
 
-The ref is the DOM element. It has the measure methods of [`View`](https://rootnative.github.io/web/view#ref). The type is `PressableInstance`.
+The ref is the DOM element. It has the measure methods of [`View`](https://rootnative.org/web/view#ref). The type is `PressableInstance`.
 
 ---
 
 # `TouchableHighlight`
 
-A press target that shows an underlay while you press it. The underlay is a background color, and the child gets a lower opacity on top of it, so the child looks darker. The press handling is the same as on [`Pressable`](https://rootnative.github.io/web/pressable#how-a-press-works).
+A press target that shows an underlay while you press it. The underlay is a background color, and the child gets a lower opacity on top of it, so the child looks darker. The press handling is the same as on [`Pressable`](https://rootnative.org/web/pressable#how-a-press-works).
 
 ```tsx
 import { StyleSheet, Text, TouchableHighlight, View } from 'react-native'
@@ -1908,15 +1908,15 @@ The child must be one element that takes a `style`, for example a `View`. Give t
 | `activeOpacity`                                                         | The opacity of the child while pressed. The default is `0.85`.                                   |
 | `onShowUnderlay`, `onHideUnderlay`                                      | Called when the underlay shows and when it goes away.                                            |
 | `testOnly_pressed`                                                      | Shows the underlay all the time.                                                                 |
-| `onPress`, `onPressIn`, `onPressOut`, `onLongPress`                     | As on [`Pressable`](https://rootnative.github.io/web/pressable). There's no minimum press duration, as on native.                |
+| `onPress`, `onPressIn`, `onPressOut`, `onLongPress`                     | As on [`Pressable`](https://rootnative.org/web/pressable). There's no minimum press duration, as on native.                |
 | `delayPressIn`, `delayPressOut`, `delayLongPress`                       | The press delays, in milliseconds.                                                               |
 | `onFocus`, `onBlur`                                                     | Focus events of the element. On native, `TouchableHighlight` doesn't call them.                  |
 | `disabled`                                                              | Sets `aria-disabled`, takes the element out of the tab order, and stops every press.             |
 | `focusable`                                                             | As on native, the element is in the tab order only with `onPress`. `false` takes it out.         |
-| `hitSlop`, `pressRetentionOffset`                                       | As on [`Pressable`](https://rootnative.github.io/web/pressable).                                                                 |
+| `hitSlop`, `pressRetentionOffset`                                       | As on [`Pressable`](https://rootnative.org/web/pressable).                                                                 |
 | `rejectResponderTermination`                                            | `true` sets `touch-action: none`, so a scroll that starts on the element can't cancel the press. |
 | `onClick` and the other DOM handlers                                    | **Web only.** Your handler runs first, then the press handling.                                  |
-| View props                                                              | As on [`View`](https://rootnative.github.io/web/view).                                                                           |
+| View props                                                              | As on [`View`](https://rootnative.org/web/view).                                                                           |
 | The responder props                                                     | Do nothing: the press sets them, as on native.                                                   |
 | `touchSoundDisabled`, `hasTVPreferredFocus`, `nextFocusDown` and others | Native only. Accepted and ignored.                                                               |
 
@@ -1928,7 +1928,7 @@ The ref is the DOM element.
 
 # `TouchableNativeFeedback`
 
-On Android, this touchable draws the system ripple. On iOS, React Native shows no feedback, and the press works as on [`TouchableWithoutFeedback`](https://rootnative.github.io/web/touchablewithoutfeedback). The web does the same as iOS.
+On Android, this touchable draws the system ripple. On iOS, React Native shows no feedback, and the press works as on [`TouchableWithoutFeedback`](https://rootnative.org/web/touchablewithoutfeedback). The web does the same as iOS.
 
 ```tsx
 import { Text, TouchableNativeFeedback, View } from 'react-native'
@@ -1946,14 +1946,14 @@ export function Item({ onOpen }) {
 }
 ```
 
-The child gets the press handlers and the accessibility props, as with [`TouchableWithoutFeedback`](https://rootnative.github.io/web/touchablewithoutfeedback#what-the-child-gets).
+The child gets the press handlers and the accessibility props, as with [`TouchableWithoutFeedback`](https://rootnative.org/web/touchablewithoutfeedback#what-the-child-gets).
 
 ## Props
 
 | Prop                                              | On the web                                                     |
 | ------------------------------------------------- | -------------------------------------------------------------- |
 | `background`, `useForeground`                     | Android only. Accepted and ignored, as on iOS.                 |
-| The props of `TouchableWithoutFeedback`           | As on [`TouchableWithoutFeedback`](https://rootnative.github.io/web/touchablewithoutfeedback). |
+| The props of `TouchableWithoutFeedback`           | As on [`TouchableWithoutFeedback`](https://rootnative.org/web/touchablewithoutfeedback). |
 | `hasTVPreferredFocus`, `nextFocusDown` and others | TV only. Accepted and ignored.                                 |
 
 ## Static methods
@@ -1962,7 +1962,7 @@ The child gets the press handlers and the accessibility props, as with [`Touchab
 | ----------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | `SelectableBackground(rippleRadius?)`           | Returns the same object as on native, for `background`.                                    |
 | `SelectableBackgroundBorderless(rippleRadius?)` | Returns the same object as on native, for `background`.                                    |
-| `Ripple(color, borderless, rippleRadius?)`      | Returns the same object as on native, with the color from [`processColor`](https://rootnative.github.io/web/processcolor). |
+| `Ripple(color, borderless, rippleRadius?)`      | Returns the same object as on native, with the color from [`processColor`](https://rootnative.org/web/processcolor). |
 | `canUseNativeForeground()`                      | `false`, as on iOS.                                                                        |
 
 > **TIP: The React Compiler lint and `Ripple`**
@@ -1973,7 +1973,7 @@ The child gets the press handlers and the accessibility props, as with [`Touchab
 
 # `TouchableOpacity`
 
-A press target that dims while you press it. It uses the timing and the curve of React Native, with the same press handling as [`Pressable`](https://rootnative.github.io/web/pressable#how-a-press-works).
+A press target that dims while you press it. It uses the timing and the curve of React Native, with the same press handling as [`Pressable`](https://rootnative.org/web/pressable#how-a-press-works).
 
 ```tsx
 import { StyleSheet, Text, TouchableOpacity } from 'react-native'
@@ -2008,27 +2008,27 @@ The fade uses the Web Animations API, so a press doesn't render the component ag
 | Prop                                                                    | On the web                                                                                       |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | `activeOpacity`                                                         | The opacity while pressed. The default is `0.2`.                                                 |
-| `onPress`, `onPressIn`, `onPressOut`, `onLongPress`                     | As on [`Pressable`](https://rootnative.github.io/web/pressable). There's no minimum press duration, as on native.                |
+| `onPress`, `onPressIn`, `onPressOut`, `onLongPress`                     | As on [`Pressable`](https://rootnative.org/web/pressable). There's no minimum press duration, as on native.                |
 | `delayPressIn`, `delayPressOut`, `delayLongPress`                       | The press delays, in milliseconds.                                                               |
 | `onFocus`, `onBlur`                                                     | Focus events of the element. On native, `TouchableOpacity` doesn't call them.                    |
 | `disabled`                                                              | Sets `aria-disabled`, takes the element out of the tab order, and stops every press.             |
 | `focusable`                                                             | As on native, the element is in the tab order only with `onPress`. `false` takes it out.         |
-| `hitSlop`, `pressRetentionOffset`                                       | As on [`Pressable`](https://rootnative.github.io/web/pressable).                                                                 |
+| `hitSlop`, `pressRetentionOffset`                                       | As on [`Pressable`](https://rootnative.org/web/pressable).                                                                 |
 | `rejectResponderTermination`                                            | `true` sets `touch-action: none`, so a scroll that starts on the element can't cancel the press. |
 | `onClick` and the other DOM handlers                                    | **Web only.** Your handler runs first, then the press handling.                                  |
-| View props                                                              | As on [`View`](https://rootnative.github.io/web/view).                                                                           |
+| View props                                                              | As on [`View`](https://rootnative.org/web/view).                                                                           |
 | The responder props                                                     | Do nothing: the press sets them, as on native.                                                   |
 | `touchSoundDisabled`, `hasTVPreferredFocus`, `nextFocusDown` and others | Native only. Accepted and ignored.                                                               |
 
 ## Ref
 
-The ref is the DOM element. It has the measure methods of [`View`](https://rootnative.github.io/web/view#ref).
+The ref is the DOM element. It has the measure methods of [`View`](https://rootnative.org/web/view#ref).
 
 ---
 
 # `TouchableWithoutFeedback`
 
-Adds press handling to its only child. It renders no element of its own and shows no feedback. The press handling is the same as on [`Pressable`](https://rootnative.github.io/web/pressable#how-a-press-works).
+Adds press handling to its only child. It renders no element of its own and shows no feedback. The press handling is the same as on [`Pressable`](https://rootnative.org/web/pressable#how-a-press-works).
 
 ```tsx
 import { Text, TouchableWithoutFeedback, View } from 'react-native'
@@ -2057,10 +2057,10 @@ The child must be one element that passes its props to the DOM, for example a `V
 
 | Prop                                                | On the web                                                                                    |
 | --------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| `onPress`, `onPressIn`, `onPressOut`, `onLongPress` | As on [`Pressable`](https://rootnative.github.io/web/pressable). There's no minimum press duration, as on native.             |
+| `onPress`, `onPressIn`, `onPressOut`, `onLongPress` | As on [`Pressable`](https://rootnative.org/web/pressable). There's no minimum press duration, as on native.             |
 | `delayPressIn`, `delayPressOut`, `delayLongPress`   | The press delays, in milliseconds.                                                            |
 | `disabled`                                          | Sets `aria-disabled` on the child, takes it out of the tab order, and stops every press.      |
-| `pressRetentionOffset`                              | As on [`Pressable`](https://rootnative.github.io/web/pressable).                                                              |
+| `pressRetentionOffset`                              | As on [`Pressable`](https://rootnative.org/web/pressable).                                                              |
 | `hitSlop`                                           | The child gets it. A `View` doesn't grow its hit area yet, so it only extends the press area. |
 | `rejectResponderTermination`                        | The web ignores it: there's no element of its own to set `touch-action` on.                   |
 | `touchSoundDisabled`                                | Native only. Accepted and ignored.                                                            |
@@ -2079,7 +2079,7 @@ export function SaveButton({ onSave }) {
 }
 ```
 
-`Button` takes no `style` and no children, as in React Native. For a different look, use [`Pressable`](https://rootnative.github.io/web/pressable) or [`TouchableOpacity`](https://rootnative.github.io/web/touchableopacity) with `role="button"`.
+`Button` takes no `style` and no children, as in React Native. For a different look, use [`Pressable`](https://rootnative.org/web/pressable) or [`TouchableOpacity`](https://rootnative.org/web/touchableopacity) with `role="button"`.
 
 ## How it looks
 
@@ -2094,7 +2094,7 @@ Two things differ from Android:
 - The title keeps its case. Android makes it uppercase.
 - The button has no shadow, because the web ignores `elevation`.
 
-The button dims while you press it, as [`TouchableOpacity`](https://rootnative.github.io/web/touchableopacity#how-it-dims) does.
+The button dims while you press it, as [`TouchableOpacity`](https://rootnative.org/web/touchableopacity#how-it-dims) does.
 
 Inside a `View`, the button takes the full width, as on native. To make it as wide as its title, put it in a `View` with `alignItems: 'flex-start'`.
 
@@ -2103,11 +2103,11 @@ Inside a `View`, the button takes the full width, as on native. To make it as wi
 | Prop                                                                    | On the web                                                                                                   |
 | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `title`                                                                 | The text of the button. It must be a string, or `Button` throws, as in React Native.                         |
-| `onPress`                                                               | As on [`Pressable`](https://rootnative.github.io/web/pressable). Enter and Space press a focused button.                                     |
+| `onPress`                                                               | As on [`Pressable`](https://rootnative.org/web/pressable). Enter and Space press a focused button.                                     |
 | `color`                                                                 | The background color, as on Android. On iOS, it's the color of the title.                                    |
 | `disabled`                                                              | Sets `aria-disabled`, takes the button out of the tab order, stops the press, and changes the colors.        |
 | `accessibilityState`, `aria-disabled`                                   | A `disabled` value in one of them also disables the button. The `disabled` prop wins.                        |
-| `accessibilityLabel`, `aria-label`, `accessibilityHint`                 | As on [`View`](https://rootnative.github.io/web/view).                                                                                       |
+| `accessibilityLabel`, `aria-label`, `accessibilityHint`                 | As on [`View`](https://rootnative.org/web/view).                                                                                       |
 | `aria-busy`, `aria-checked`, `aria-expanded`, `aria-selected`           | Go to the button.                                                                                            |
 | `accessibilityLanguage`                                                 | Sets the `lang` attribute.                                                                                   |
 | `importantForAccessibility`                                             | `no` and `no-hide-descendants` set `aria-hidden`, which hides the button and its title from a screen reader. |
@@ -2117,7 +2117,7 @@ Inside a `View`, the button takes the full width, as on native. To make it as wi
 
 ## Ref
 
-The ref is the `<button>` element. It has the measure methods of [`View`](https://rootnative.github.io/web/view#ref).
+The ref is the `<button>` element. It has the measure methods of [`View`](https://rootnative.org/web/view#ref).
 
 ---
 
@@ -2149,7 +2149,7 @@ A `ScrollView` scrolls its own box, not the document. On a phone, the address ba
 | `onScrollBeginDrag`, `onScrollEndDrag`         | A scroll while a pointer is down is a drag: a finger, or a mouse on the scrollbar. The drag ends when the pointer comes up.                                                                                           |
 | `onMomentumScrollBegin`, `onMomentumScrollEnd` | A scroll after the release is momentum. So is a scroll with no pointer down: the wheel, the keyboard, or `scrollTo`.                                                                                                  |
 | `onContentSizeChange`                          | Gets the width and height of the content, after mount and after each change.                                                                                                                                          |
-| `onKeyboardDidShow`, `onKeyboardDidHide`       | Follow the [`Keyboard`](https://rootnative.github.io/web/keyboard) events: they fire when the on-screen keyboard of a phone or a tablet shows, changes its height, or hides. `onKeyboardWillShow` and `onKeyboardWillHide` never fire, as on Android. |
+| `onKeyboardDidShow`, `onKeyboardDidHide`       | Follow the [`Keyboard`](https://rootnative.org/web/keyboard) events: they fire when the on-screen keyboard of a phone or a tablet shows, changes its height, or hides. `onKeyboardWillShow` and `onKeyboardWillHide` never fire, as on Android. |
 
 The scroll ends at the browser's `scrollend` event. A browser without `scrollend` ends it 150 ms after the last scroll event. A scroll with the mouse wheel ends when no wheel event comes for 150 ms. So a quick spin of the wheel is one scroll.
 
@@ -2175,15 +2175,15 @@ The scroll ends at the browser's `scrollend` event. A browser without `scrollend
 | `keyboardShouldPersistTaps`                                      | For a touch or a pen tap while a text field has the focus, as on native: `'never'` (the default) lets the tap take the focus from the field, so the keyboard hides. `'handled'` keeps the focus when a pressable or a responder takes the tap. `'always'` keeps it. One difference: with `'never'`, the tap also reaches what it lands on, where native uses the first tap only to hide the keyboard.                                                                                                                                 |
 | `keyboardDismissMode`                                            | `on-drag` blurs the focused field when a drag starts. `interactive` has no web effect.                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | `maintainVisibleContentPosition`                                 | When the content changes, the scroll offset moves as far as the first visible child at or after `minIndexForVisible` moved, so that child stays in place, as on native. With `autoscrollToTopThreshold`, an offset that was within the threshold of the start scrolls to the start. A sticky child is never the anchor. With this prop, the browser's own scroll anchoring is off. Without it, the browser's own scroll anchoring applies, where the browser has it.                                                                  |
-| `refreshControl`                                                 | Wraps the scroller and owns the pull. It gets the style props that place the box, and the scroller fills it. See [`RefreshControl`](https://rootnative.github.io/web/refreshcontrol).                                                                                                                                                                                                                                                                                                                                                                                 |
-| View props                                                       | As on [`View`](https://rootnative.github.io/web/view).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| The responder props                                              | `onMoveShouldSetResponder`, `onResponderGrant`, `onResponderMove`, `onResponderRelease`, and the others work as on [`View`](https://rootnative.github.io/web/view#responder-props). `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `onResponderTerminationRequest`, and `onResponderReject` do nothing: the `ScrollView` sets them itself, as on native.                                                                                                                                                                                            |
+| `refreshControl`                                                 | Wraps the scroller and owns the pull. It gets the style props that place the box, and the scroller fills it. See [`RefreshControl`](https://rootnative.org/web/refreshcontrol).                                                                                                                                                                                                                                                                                                                                                                                 |
+| View props                                                       | As on [`View`](https://rootnative.org/web/view).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| The responder props                                              | `onMoveShouldSetResponder`, `onResponderGrant`, `onResponderMove`, `onResponderRelease`, and the others work as on [`View`](https://rootnative.org/web/view#responder-props). `onStartShouldSetResponder`, `onStartShouldSetResponderCapture`, `onResponderTerminationRequest`, and `onResponderReject` do nothing: the `ScrollView` sets them itself, as on native.                                                                                                                                                                                            |
 
 These native-only props are accepted and ignored: `bounces`, `alwaysBounceHorizontal`, `alwaysBounceVertical`, `contentInset`, `contentInsetAdjustmentBehavior`, `decelerationRate`, `directionalLockEnabled`, `indicatorStyle`, `nestedScrollEnabled`, `overScrollMode`, `scrollsToTop`, the zoom props, and the other iOS and Android props.
 
 ## Ref
 
-The ref is the scroll element with the React Native methods added, and the measure methods of [`View`](https://rootnative.github.io/web/view#ref):
+The ref is the scroll element with the React Native methods added, and the measure methods of [`View`](https://rootnative.org/web/view#ref):
 
 | Method                                                                | On the web                                                                                                          |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -2203,7 +2203,7 @@ The old positional form `scrollTo(y, x)` doesn't work, because the DOM `scrollTo
 
 # `FlatList`
 
-A list of an array, with the React Native `FlatList` API. It sits on top of [`VirtualizedList`](https://rootnative.github.io/web/virtualizedlist), so it renders a window of items around the viewport, and a spacer takes the place of the other items. The [window rules](https://rootnative.github.io/web/virtualizedlist#the-window) are on the `VirtualizedList` page.
+A list of an array, with the React Native `FlatList` API. It sits on top of [`VirtualizedList`](https://rootnative.org/web/virtualizedlist), so it renders a window of items around the viewport, and a spacer takes the place of the other items. The [window rules](https://rootnative.org/web/virtualizedlist#the-window) are on the `VirtualizedList` page.
 
 ```tsx
 import { FlatList, Text } from 'react-native'
@@ -2232,7 +2232,7 @@ Each item sits in a cell `View`, with its separator after it, as on native. The 
 | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `data`, `renderItem`, `ListItemComponent`, `keyExtractor`                                                       | As on native. With no `renderItem` and no `ListItemComponent`, the cells are empty, as on native.                                                                                                                                                              |
 | `getItemLayout`                                                                                                 | Gives the `length` and `offset` of each item, or of each row with `numColumns`. The list then measures nothing, each spacer has the exact size, and `scrollToIndex` reaches any item.                                                                          |
-| `initialNumToRender`, `maxToRenderPerBatch`, `windowSize`, `updateCellsBatchingPeriod`, `disableVirtualization` | As on [`VirtualizedList`](https://rootnative.github.io/web/virtualizedlist).                                                                                                                                                                                                                   |
+| `initialNumToRender`, `maxToRenderPerBatch`, `windowSize`, `updateCellsBatchingPeriod`, `disableVirtualization` | As on [`VirtualizedList`](https://rootnative.org/web/virtualizedlist).                                                                                                                                                                                                                   |
 | `ItemSeparatorComponent`                                                                                        | Gets `highlighted` and `leadingItem`. `separators.highlight()`, `unhighlight()`, and `updateProps()` in `renderItem` work.                                                                                                                                     |
 | `ListHeaderComponent`, `ListFooterComponent`, `ListEmptyComponent`                                              | A component or an element. `ListHeaderComponentStyle` and `ListFooterComponentStyle` style their wrappers.                                                                                                                                                     |
 | `numColumns`, `columnWrapperStyle`                                                                              | Groups the items into rows. A row's key joins the keys of its items. As on native, `columnWrapperStyle` with one column throws, and a change of `numColumns` throws.                                                                                           |
@@ -2246,11 +2246,11 @@ Each item sits in a cell `View`, with its separator after it, as on native. The 
 | `onScrollToIndexFailed`                                                                                         | Fires when `scrollToIndex` asks for an item after the last measured one, and there's no `getItemLayout`. Without it, the call throws.                                                                                                                          |
 | `CellRendererComponent`                                                                                         | Renders inside the cell `View`, with `cellKey`, `index`, `item`, `style`, and the item and separator as children.                                                                                                                                              |
 | `renderScrollComponent`                                                                                         | Renders the scroller. It gets the scroll props and `onRefresh`, `refreshing`, and `progressViewOffset`, without the ref. The list adds no `RefreshControl` then, as on native.                                                                                 |
-| `maintainVisibleContentPosition`                                                                                | As on [`VirtualizedList`](https://rootnative.github.io/web/virtualizedlist), for a chat list that loads older messages at the start.                                                                                                                                                           |
-| `stickyHeaderIndices`                                                                                           | As on [`ScrollView`](https://rootnative.github.io/web/scrollview). With a `ListHeaderComponent`, the header is index 0.                                                                                                                                                                        |
-| `onRefresh`, `refreshing`, `progressViewOffset`                                                                 | Wrap the scroller in a [`RefreshControl`](https://rootnative.github.io/web/refreshcontrol), as on native. With `onRefresh`, `refreshing` must be a boolean, or the list throws. A `refreshControl` prop wins. In an `inverted` list, the pull starts at the bottom and goes up.                |
+| `maintainVisibleContentPosition`                                                                                | As on [`VirtualizedList`](https://rootnative.org/web/virtualizedlist), for a chat list that loads older messages at the start.                                                                                                                                                           |
+| `stickyHeaderIndices`                                                                                           | As on [`ScrollView`](https://rootnative.org/web/scrollview). With a `ListHeaderComponent`, the header is index 0.                                                                                                                                                                        |
+| `onRefresh`, `refreshing`, `progressViewOffset`                                                                 | Wrap the scroller in a [`RefreshControl`](https://rootnative.org/web/refreshcontrol), as on native. With `onRefresh`, `refreshing` must be a boolean, or the list throws. A `refreshControl` prop wins. In an `inverted` list, the pull starts at the bottom and goes up.                |
 | `extraData`                                                                                                     | A new value reports the viewable items again, as a new `data` does.                                                                                                                                                                                            |
-| ScrollView props                                                                                                | As on [`ScrollView`](https://rootnative.github.io/web/scrollview).                                                                                                                                                                                                                             |
+| ScrollView props                                                                                                | As on [`ScrollView`](https://rootnative.org/web/scrollview).                                                                                                                                                                                                                             |
 
 These props are accepted and ignored: `strictMode`, `legacyImplementation`, and `debug`.
 
@@ -2338,12 +2338,12 @@ Without `getItemLayout`, the list measures the rendered cells, and it estimates 
 | `onScrollToIndexFailed`                                                                | Fires when `scrollToIndex` asks for a cell after the last measured cell, and there's no `getItemLayout`. It gets `index`, `highestMeasuredFrameIndex`, and `averageItemLength`.                        |
 | `CellRendererComponent`                                                                | Renders inside the cell `View`, with `cellKey`, `index`, `item`, `style`, and the item and separator as children.                                                                                      |
 | `renderScrollComponent`                                                                | Renders the scroller. It gets the scroll props and `onRefresh`, `refreshing`, and `progressViewOffset`, without the ref. The list adds no `RefreshControl` then, as on native.                         |
-| `maintainVisibleContentPosition`                                                       | As on [`ScrollView`](https://rootnative.github.io/web/scrollview). When items come at the start, the window moves by their count, so it keeps the same items, as on native. `minIndexForVisible` counts the items, not the header.     |
-| `stickyHeaderIndices`                                                                  | As on [`ScrollView`](https://rootnative.github.io/web/scrollview). With a `ListHeaderComponent`, the header is index 0.                                                                                                                |
-| `onRefresh`, `refreshing`, `progressViewOffset`                                        | Wrap the scroller in a [`RefreshControl`](https://rootnative.github.io/web/refreshcontrol), as on native. With `onRefresh`, `refreshing` must be a boolean, or the list throws. A `refreshControl` prop wins.                          |
+| `maintainVisibleContentPosition`                                                       | As on [`ScrollView`](https://rootnative.org/web/scrollview). When items come at the start, the window moves by their count, so it keeps the same items, as on native. `minIndexForVisible` counts the items, not the header.     |
+| `stickyHeaderIndices`                                                                  | As on [`ScrollView`](https://rootnative.org/web/scrollview). With a `ListHeaderComponent`, the header is index 0.                                                                                                                |
+| `onRefresh`, `refreshing`, `progressViewOffset`                                        | Wrap the scroller in a [`RefreshControl`](https://rootnative.org/web/refreshcontrol), as on native. With `onRefresh`, `refreshing` must be a boolean, or the list throws. A `refreshControl` prop wins.                          |
 | `extraData`                                                                            | A new value reports the viewable items again, as a new `data` does.                                                                                                                                    |
 | `debug`                                                                                | Accepted and ignored. No overlay.                                                                                                                                                                      |
-| ScrollView props                                                                       | As on [`ScrollView`](https://rootnative.github.io/web/scrollview).                                                                                                                                                                     |
+| ScrollView props                                                                       | As on [`ScrollView`](https://rootnative.org/web/scrollview).                                                                                                                                                                     |
 
 ## Nested lists
 
@@ -2353,9 +2353,9 @@ A list inside a cell of a list with the same direction has no scroller of its ow
 - The outer list renders its cells only up to the first cell whose inner list has more items, so the inner lists fill one after the other.
 - The scroll methods of an inner list, such as `scrollToIndex`, log a warning and do nothing, as on native. Scroll the outer list.
 
-A list of the other direction, such as a horizontal list in a vertical list, keeps its own scroller. A list inside a [`Modal`](https://rootnative.github.io/web/modal) isn't nested in a list outside the `Modal`.
+A list of the other direction, such as a horizontal list in a vertical list, keeps its own scroller. A list inside a [`Modal`](https://rootnative.org/web/modal) isn't nested in a list outside the `Modal`.
 
-A list inside a plain [`ScrollView`](https://rootnative.github.io/web/scrollview) of the same direction logs a warning, as on native: its window can't follow the scroll. Make the outer scroller a list.
+A list inside a plain [`ScrollView`](https://rootnative.org/web/scrollview) of the same direction logs a warning, as on native: its window can't follow the scroll. Make the outer scroller a list.
 
 ## Ref
 
@@ -2369,7 +2369,7 @@ The ref is an object with the React Native methods:
 | `scrollToEnd({ animated })`                                    | Scrolls to the end of the last cell and the footer. Without `getItemLayout`, the end is an estimate. |
 | `recordInteraction()`                                          | Starts viewability for `waitForInteraction`.                                                         |
 | `hasMore()`                                                    | `true` while the window doesn't reach the last item.                                                 |
-| `getScrollRef()`, `getScrollResponder()`                       | The [`ScrollView`](https://rootnative.github.io/web/scrollview) ref.                                                                 |
+| `getScrollRef()`, `getScrollResponder()`                       | The [`ScrollView`](https://rootnative.org/web/scrollview) ref.                                                                 |
 | `getScrollableNode()`                                          | The scroll element.                                                                                  |
 | `setNativeProps({ style })`                                    | Writes the style on the scroll element.                                                              |
 | `flashScrollIndicators()`                                      | Does nothing, as on `ScrollView`.                                                                    |
@@ -2378,7 +2378,7 @@ The ref is an object with the React Native methods:
 
 # `SectionList`
 
-A list of sections, with the React Native `SectionList` API. Each section has a header, its items, and a footer. It sits on top of [`VirtualizedList`](https://rootnative.github.io/web/virtualizedlist), so it renders a window of cells around the viewport, with the same [window rules](https://rootnative.github.io/web/virtualizedlist#the-window).
+A list of sections, with the React Native `SectionList` API. Each section has a header, its items, and a footer. It sits on top of [`VirtualizedList`](https://rootnative.org/web/virtualizedlist), so it renders a window of cells around the viewport, with the same [window rules](https://rootnative.org/web/virtualizedlist#the-window).
 
 ```tsx
 import { SectionList, Text } from 'react-native'
@@ -2414,27 +2414,27 @@ The list is one flat list of cells: each section adds a cell for its header, a c
 | `stickySectionHeadersEnabled`                | The section headers stick to the top until the next one pushes them out. React Native's default is `true` only on iOS, so it's `false` on the web. Set it to `true` for the iOS look.                                                                    |
 | `getItemLayout`                              | Gives the `length` and `offset` of each cell of the flat list, the headers and footers too.                                                                                                                                                              |
 | `onViewableItemsChanged`                     | Each token has the `index` in the section and the `section`. A header or a footer has the `index` `null`. `viewabilityConfigCallbackPairs` gets the tokens of the flat list, as on native.                                                               |
-| Other props                                  | As on [`VirtualizedList`](https://rootnative.github.io/web/virtualizedlist), apart from `data`, `getItem`, and `getItemCount`.                                                                                                                                                           |
+| Other props                                  | As on [`VirtualizedList`](https://rootnative.org/web/virtualizedlist), apart from `data`, `getItem`, and `getItemCount`.                                                                                                                                                           |
 
 ## Ref
 
 | Method                                                                              | On the web                                                                                                                                                                                                                                                      |
 | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `scrollToLocation({ sectionIndex, itemIndex, viewPosition, viewOffset, animated })` | As on native: `itemIndex` 0 is the section header, and 1 is the first item. With sticky headers, an item goes below the header. Without `getItemLayout`, a cell that isn't measured calls `onScrollToIndexFailed`, as on [`VirtualizedList`](https://rootnative.github.io/web/virtualizedlist). |
+| `scrollToLocation({ sectionIndex, itemIndex, viewPosition, viewOffset, animated })` | As on native: `itemIndex` 0 is the section header, and 1 is the first item. With sticky headers, an item goes below the header. Without `getItemLayout`, a cell that isn't measured calls `onScrollToIndexFailed`, as on [`VirtualizedList`](https://rootnative.org/web/virtualizedlist). |
 | `recordInteraction()`                                                               | Starts viewability for `waitForInteraction`.                                                                                                                                                                                                                    |
 | `getScrollableNode()`, `getScrollResponder()`                                       | The scroll element.                                                                                                                                                                                                                                             |
 | `setNativeProps({ style })`                                                         | Writes the style on the scroll element.                                                                                                                                                                                                                         |
-| `flashScrollIndicators()`                                                           | Does nothing, as on [`ScrollView`](https://rootnative.github.io/web/scrollview).                                                                                                                                                                                                                |
+| `flashScrollIndicators()`                                                           | Does nothing, as on [`ScrollView`](https://rootnative.org/web/scrollview).                                                                                                                                                                                                                |
 
 ## `VirtualizedSectionList`
 
-The list under `SectionList`. It takes `getItem(data, index)` and `getItemCount(data)` and calls them with the `data` of each section, so the data of a section can be any collection. Its `stickySectionHeadersEnabled` is off unless you set it. Its ref has `scrollToLocation()`, and `getListRef()`, which gives the [`VirtualizedList`](https://rootnative.github.io/web/virtualizedlist) ref.
+The list under `SectionList`. It takes `getItem(data, index)` and `getItemCount(data)` and calls them with the `data` of each section, so the data of a section can be any collection. Its `stickySectionHeadersEnabled` is off unless you set it. Its ref has `scrollToLocation()`, and `getListRef()`, which gives the [`VirtualizedList`](https://rootnative.org/web/virtualizedlist) ref.
 
 ---
 
 # `RefreshControl`
 
-Pull to refresh. Pass it to a `ScrollView` as `refreshControl`, or give a [`FlatList`](https://rootnative.github.io/web/flatlist) `onRefresh` and `refreshing`. When the user pulls down at the top of the list and lets go, `onRefresh` runs. Set `refreshing` while the data loads.
+Pull to refresh. Pass it to a `ScrollView` as `refreshControl`, or give a [`FlatList`](https://rootnative.org/web/flatlist) `onRefresh` and `refreshing`. When the user pulls down at the top of the list and lets go, `onRefresh` runs. Set `refreshing` while the data loads.
 
 ```tsx
 import { useState } from 'react'
@@ -2479,7 +2479,7 @@ It works as on Android: the control wraps the scroll box, and an indicator on a 
 | `tintColor`               | The arc when `colors` is empty. The default is black, as on Android.                    |
 | `title`                   | The accessible name of the indicator. The web shows no text.                            |
 | `titleColor`              | No effect.                                                                              |
-| View props                | Go to the wrapper, as on [`View`](https://rootnative.github.io/web/view).                                               |
+| View props                | Go to the wrapper, as on [`View`](https://rootnative.org/web/view).                                               |
 
 The arc turns also when the system asks for reduced motion, because it's the only sign that the list is busy.
 
@@ -2529,7 +2529,7 @@ With `multiline`, the field grows with its text. `numberOfLines` is the minimum 
 
 ## A tap outside the field
 
-A tap outside a focused field keeps the focus in the field, so the keyboard stays, as on native. The tap still reaches what it lands on, so a `Pressable` fires. Inside a [`ScrollView`](https://rootnative.github.io/web/scrollview), its `keyboardShouldPersistTaps` decides. A tap on another text field moves the focus there.
+A tap outside a focused field keeps the focus in the field, so the keyboard stays, as on native. The tap still reaches what it lands on, so a `Pressable` fires. Inside a [`ScrollView`](https://rootnative.org/web/scrollview), its `keyboardShouldPersistTaps` decides. A tap on another text field moves the focus there.
 
 This applies to a touch or a pen tap. A mouse click moves the focus as on any web page.
 
@@ -2566,15 +2566,15 @@ Don't add `maximum-scale=1` to the viewport meta tag. It stops this zoom, but Ch
 | `textAlign`                                                                                 | As on native.                                                                                                                                                                                         |
 | `onFocus`, `onBlur`, `onEndEditing`, `onKeyPress`, `onSubmitEditing`, `onContentSizeChange` | `nativeEvent` is the DOM event, with `text`, `eventCount`, `key`, `selection`, or `contentSize` added. `nativeEvent.target` is the element. `onEndEditing` fires on blur.                             |
 | `onPress`, `onPressIn`, `onPressOut`                                                        | A press with a pointer, as on native. `onPress` then focuses the field, unless `editable` is `false`. A key in the field never presses.                                                               |
-| `allowFontScaling`, `maxFontSizeMultiplier`                                                 | As on `Text`. See [Font scaling](https://rootnative.github.io/web/text#font-scaling).                                                                                                                                                 |
-| `onLayout`, accessibility props, `nativeID`, `testID`                                       | As on [`View`](https://rootnative.github.io/web/view).                                                                                                                                                                                |
+| `allowFontScaling`, `maxFontSizeMultiplier`                                                 | As on `Text`. See [Font scaling](https://rootnative.org/web/text#font-scaling).                                                                                                                                                 |
+| `onLayout`, accessibility props, `nativeID`, `testID`                                       | As on [`View`](https://rootnative.org/web/view).                                                                                                                                                                                |
 | The responder props                                                                         | Do nothing: the press of the field sets them, as on native.                                                                                                                                           |
 
 These native-only props are accepted and ignored: `clearButtonMode`, `keyboardAppearance`, `textAlignVertical`, `underlineColorAndroid`, `passwordRules`, `dataDetectorTypes`, and the other iOS and Android props.
 
 ## Ref
 
-The ref is the `<input>` or `<textarea>` element, with `clear()`, `isFocused()`, `getNativeRef()`, and `setNativeProps({ text, style })` added. It also has the measure methods of [`View`](https://rootnative.github.io/web/view#ref).
+The ref is the `<input>` or `<textarea>` element, with `clear()`, `isFocused()`, `getNativeRef()`, and `setNativeProps({ text, style })` added. It also has the measure methods of [`View`](https://rootnative.org/web/view#ref).
 
 `TextInput.State` has `currentlyFocusedInput()`, `focusTextInput(element)`, and `blurTextInput(element)`.
 
@@ -2645,7 +2645,7 @@ The switch is in the tab order. Space changes it. With keyboard focus, the switc
 | `role`, `accessibilityRole`                                         | The role of the input. The default is `switch`.                                                      |
 | `onFocus`, `onBlur`, `onClick` and the other DOM handlers           | **Web only.** They go to the input.                                                                  |
 | `style`, `onLayout`, `pointerEvents`                                | Go to the root element.                                                                              |
-| View props                                                          | As on [`View`](https://rootnative.github.io/web/view). They go to the input.                                                         |
+| View props                                                          | As on [`View`](https://rootnative.org/web/view). They go to the input.                                                         |
 | `ios_backgroundColor`, `onTintColor`, `tintColor`, `thumbTintColor` | iOS only. Accepted and ignored, as on Android.                                                       |
 
 ## Ref
@@ -2695,7 +2695,7 @@ As on native, `ActivityIndicator` renders a container with the indicator inside.
 | `size`             | `small` is 20 px and `large` is 36 px. A number is the size in pixels, which native allows only on Android. |
 | `style`            | The style of the container.                                                                                 |
 | `onLayout`         | The layout of the container.                                                                                |
-| View props         | As on [`View`](https://rootnative.github.io/web/view). They go to the indicator.                                                            |
+| View props         | As on [`View`](https://rootnative.org/web/view). They go to the indicator.                                                            |
 
 ## Ref
 
@@ -2738,7 +2738,7 @@ export function Terms() {
 - `showModal()` makes the rest of the page inert. A click, the Tab key, and a screen reader stay inside the modal.
 - The focus moves into the modal: to the first element that can take it, or to the dialog itself. Chrome on Android picks the dialog when a touch opened the modal. When the modal hides, the focus goes back to the element that had it before, for example the button that opened the modal.
 - The page under the modal doesn't scroll.
-- When the keyboard opens, the modal stays in place. Safari on iOS moves the page up to show the focused field, and the modal moves it back. Use a [`KeyboardAvoidingView`](https://rootnative.github.io/web/keyboardavoidingview) in the modal to keep the field above the keyboard.
+- When the keyboard opens, the modal stays in place. Safari on iOS moves the page up to show the focused field, and the modal moves it back. Use a [`KeyboardAvoidingView`](https://rootnative.org/web/keyboardavoidingview) in the modal to keep the field above the keyboard.
 - A press inside the modal doesn't reach a `Pressable` around the `Modal`, as on native.
 - A modal inside a modal goes on top of it. Escape closes the top one first.
 
@@ -2788,7 +2788,7 @@ Firefox before 98 and Safari before 15.4 have no `showModal()`. There the modal 
 
 # `KeyboardAvoidingView`
 
-A view that moves out of the way of the on-screen keyboard, so a text field at the bottom stays in sight. It reads the keyboard from [`Keyboard`](https://rootnative.github.io/web/keyboard), and it uses the same math as React Native 0.88.
+A view that moves out of the way of the on-screen keyboard, so a text field at the bottom stays in sight. It reads the keyboard from [`Keyboard`](https://rootnative.org/web/keyboard), and it uses the same math as React Native 0.88.
 
 ```tsx
 import { KeyboardAvoidingView, ScrollView, TextInput } from 'react-native'
@@ -2818,7 +2818,7 @@ As on native, the view finds the covered height from its own `onLayout` frame, a
 
 - At the top of the window, the math is exact.
 - Under a header, pass the header height in `keyboardVerticalOffset`. It's the same value as on native.
-- In a page that scrolls, the `y` of the view isn't its place in the window. Use it in a layout that fills the window, for example in a [`Modal`](https://rootnative.github.io/web/modal) or a root view with `flex: 1`.
+- In a page that scrolls, the `y` of the view isn't its place in the window. Use it in a layout that fills the window, for example in a [`Modal`](https://rootnative.org/web/modal) or a root view with `flex: 1`.
 
 ## Props
 
@@ -2828,7 +2828,7 @@ As on native, the view finds the covered height from its own `onLayout` frame, a
 | `keyboardVerticalOffset` | The distance from the top of the window to the top of the view. Defaults to 0.        |
 | `enabled`                | `false` stops the view from moving. It moves again when it's enabled. Default `true`. |
 | `contentContainerStyle`  | The style of the inner view, with `'position'`.                                       |
-| View props               | Go to the outer view, as on [`View`](https://rootnative.github.io/web/view). `ref` gets its element.                  |
+| View props               | Go to the outer view, as on [`View`](https://rootnative.org/web/view). `ref` gets its element.                  |
 
 There's no animation: the view changes on the frame when the keyboard changes.
 
@@ -2838,7 +2838,7 @@ There's no animation: the view changes on the frame when the keyboard changes.
 
 On iOS, a view that shows above the keyboard of a text field. React Native has it on iOS only. On the web, as on Android, it renders nothing, and in development the first render warns once: `<InputAccessoryView> is only supported on iOS.`
 
-The import works, so code for iOS that renders it still runs on the web. For a bar above the keyboard on the web, put a view at the bottom of a [`KeyboardAvoidingView`](https://rootnative.github.io/web/keyboardavoidingview).
+The import works, so code for iOS that renders it still runs on the web. For a bar above the keyboard on the web, put a view at the bottom of a [`KeyboardAvoidingView`](https://rootnative.org/web/keyboardavoidingview).
 
 ---
 
@@ -2848,7 +2848,7 @@ The import works, so code for iOS that renders it still runs on the web. For a b
 >
 > React Native deprecates `SafeAreaView`, and so does this package. Use `react-native-safe-area-context`, which works on the web too. In development, the first render warns once, as React Native does.
 
-A [`View`](https://rootnative.github.io/web/view) with padding that keeps its content out of the notch and the home bar, as on iOS.
+A [`View`](https://rootnative.org/web/view) with padding that keeps its content out of the notch and the home bar, as on iOS.
 
 ```tsx
 import { SafeAreaView, Text } from 'react-native'
@@ -2901,7 +2901,7 @@ export function DarkScreen() {
 
 As on native, the last mounted `StatusBar` wins. When it unmounts, the one before it applies again. When none is left, the tag goes back to its first value.
 
-`StatusBar` writes the tag in the browser, after mount, so the server HTML doesn't have it. To have the color in the server HTML, set `themeColor` on [`Head`](https://rootnative.github.io/web/seo) instead. Use one or the other, because both write the same tag.
+`StatusBar` writes the tag in the browser, after mount, so the server HTML doesn't have it. To have the color in the server HTML, set `themeColor` on [`Head`](https://rootnative.org/web/seo) instead. Use one or the other, because both write the same tag.
 
 ## Statics
 
@@ -2916,7 +2916,7 @@ As on native, the last mounted `StatusBar` wins. When it unmounts, the one befor
 
 # `StyleSheet`
 
-Creates and combines styles, as on native. See [Styles](https://rootnative.github.io/web/styles) for how a style becomes CSS.
+Creates and combines styles, as on native. See [Styles](https://rootnative.org/web/styles) for how a style becomes CSS.
 
 ```tsx
 import { StyleSheet } from 'react-native'
@@ -2961,7 +2961,7 @@ const shadow = Platform.select({
 | `Platform.isTesting`           | `true` when `NODE_ENV` is `test`.                                                                      |
 | `Platform.isDisableAnimations` | `true` when the user asks for reduced motion (`prefers-reduced-motion`).                               |
 
-The [Vite plugin](https://rootnative.github.io/web/vite-plugin#platformos) puts `'web'` in place of each `Platform.OS` read when it builds your app, so the minifier drops the code of the other platforms. `Platform.select` keeps its code.
+The [Vite plugin](https://rootnative.org/web/vite-plugin#platformos) puts `'web'` in place of each `Platform.OS` read when it builds your app, so the minifier drops the code of the other platforms. `Platform.select` keeps its code.
 
 ---
 
@@ -3002,7 +3002,7 @@ The browser reports a change on `resize`. A zoom that changes `devicePixelRatio`
 
 ## On the server
 
-On the server, both return `{ width: 0, height: 0, scale: 1, fontScale: 1 }`. `useWindowDimensions()` also returns these zeros during hydration, then the real size. `Dimensions.get()` returns the real size in the browser at once, so don't read it in render. See [Server rendering](https://rootnative.github.io/web/server-rendering#values-that-differ-on-the-server).
+On the server, both return `{ width: 0, height: 0, scale: 1, fontScale: 1 }`. `useWindowDimensions()` also returns these zeros during hydration, then the real size. `Dimensions.get()` returns the real size in the browser at once, so don't read it in render. See [Server rendering](https://rootnative.org/web/server-rendering#values-that-differ-on-the-server).
 
 ---
 
@@ -3032,7 +3032,7 @@ Prefer `useColorScheme()` in a component. It renders again when the scheme chang
 
 ## On the server
 
-The server has no preference, so both return `'light'` there. `useColorScheme()` also returns `'light'` during hydration, then the real scheme. `Appearance.getColorScheme()` returns the real scheme in the browser at once, so don't read it in render. See [Server rendering](https://rootnative.github.io/web/server-rendering#values-that-differ-on-the-server).
+The server has no preference, so both return `'light'` there. `useColorScheme()` also returns `'light'` during hydration, then the real scheme. `Appearance.getColorScheme()` returns the real scheme in the browser at once, so don't read it in render. See [Server rendering](https://rootnative.org/web/server-rendering#values-that-differ-on-the-server).
 
 So a dark-mode user of a server-rendered page sees the light render until the app hydrates. To avoid a light flash, give the page a dark background with a `prefers-color-scheme` media query in its CSS.
 
@@ -3051,7 +3051,7 @@ AppRegistry.registerComponent('main', () => App)
 AppRegistry.runApplication('main', { rootTag: document.getElementById('root') })
 ```
 
-With Expo, Expo calls `AppRegistry` for you. With Vite, you can also render with `createRoot`, as [Mount your app](https://rootnative.github.io/web/installation#mount-your-app) shows.
+With Expo, Expo calls `AppRegistry` for you. With Vite, you can also render with `createRoot`, as [Mount your app](https://rootnative.org/web/installation#mount-your-app) shows.
 
 | Member                                                       | On the web                                                                                                                                                                                                                                                                           |
 | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -3065,7 +3065,7 @@ With Expo, Expo calls `AppRegistry` for you. With Vite, you can also render with
 | `setWrapperComponentProvider(provider)`                      | `provider(appParameters, appKey)` returns a component that wraps the root component of each app, for example a context provider.                                                                                                                                                     |
 | `setComponentProviderInstrumentationHook(hook)`              | `hook(componentProvider)` returns the root component, in place of `componentProvider()`.                                                                                                                                                                                             |
 
-The root component renders straight into `rootTag`, with no view around it. react-native-web puts two views with `flex: 1` around it. Give `rootTag` a flex layout, as [Mount your app](https://rootnative.github.io/web/installation#mount-your-app) shows, so that `flex: 1` on your root view fills the page.
+The root component renders straight into `rootTag`, with no view around it. react-native-web puts two views with `flex: 1` around it. Give `rootTag` a flex layout, as [Mount your app](https://rootnative.org/web/installation#mount-your-app) shows, so that `flex: 1` on your root view fills the page.
 
 React Native's headless tasks, sections, and surfaces have no meaning in a browser. So `registerHeadlessTask`, `registerCancellableHeadlessTask`, `startHeadlessTask`, `cancelHeadlessTask`, `registerSection`, `getSectionKeys`, `getSections`, `getRunnable`, `getRegistry`, `setRootViewStyleProvider`, and `setSurfaceProps` aren't there.
 
@@ -3073,7 +3073,7 @@ React Native's headless tasks, sections, and surfaces have no meaning in a brows
 
 `getApplication(appKey, { initialProps })` returns two things:
 
-- `element`: the root component with `initialProps`, wrapped as `runApplication` wraps it. Render it with `renderToString` or a stream of React DOM. Its CSS renders with it, as [Server rendering](https://rootnative.github.io/web/server-rendering) shows.
+- `element`: the root component with `initialProps`, wrapped as `runApplication` wraps it. Render it with `renderToString` or a stream of React DOM. Its CSS renders with it, as [Server rendering](https://rootnative.org/web/server-rendering) shows.
 - `getStyleElement(props)`: a `<style id="react-native-stylesheet">` with the reset of the document, as react-native-web's style sheet starts: `body` gets no margin. Put it in `<head>`. Its props go to the element, for example a `nonce`.
 
 In the browser, call `runApplication` with `hydrate: true` and the same `initialProps`.
@@ -3198,7 +3198,7 @@ export function openDocs() {
 }
 ```
 
-For a link that the user clicks, prefer `href` on a `Text` or a `View`. It renders a real `<a>`, so the user can open it in a new tab, and search engines follow it. See [Semantic HTML](https://rootnative.github.io/web/semantic-html).
+For a link that the user clicks, prefer `href` on a `Text` or a `View`. It renders a real `<a>`, so the user can open it in a new tab, and search engines follow it. See [Semantic HTML](https://rootnative.org/web/semantic-html).
 
 ## Where `openURL` opens a URL
 
@@ -3225,7 +3225,7 @@ Browsers block a new tab that a page opens with no click or key press. Call `ope
 
 ## The `url` event
 
-On native, `url` fires when a link opens the app while it runs. On the web, the URL of the page changes through your router: a link, back, or forward. So the browser never fires `url`, and your router handles the change, as with [`BackHandler`](https://rootnative.github.io/web/backhandler).
+On native, `url` fires when a link opens the app while it runs. On the web, the URL of the page changes through your router: a link, back, or forward. So the browser never fires `url`, and your router handles the change, as with [`BackHandler`](https://rootnative.org/web/backhandler).
 
 On the web, a deep link opens the page, so `getInitialURL()` returns it.
 
@@ -3272,7 +3272,7 @@ The alert is a `<dialog role="alertdialog">` that opens with `showModal()`. Scre
 
 ## Look
 
-The look of Android's alert: a white card with a shadow over a dim layer, a 20 px title, a 16 px message, and text buttons in teal. In the dark scheme, the card is dark gray. The scheme follows [`Appearance`](https://rootnative.github.io/web/appearance). `userInterfaceStyle: 'light'` or `'dark'` sets it for one alert.
+The look of Android's alert: a white card with a shadow over a dim layer, a 20 px title, a 16 px message, and text buttons in teal. In the dark scheme, the card is dark gray. The scheme follows [`Appearance`](https://rootnative.org/web/appearance). `userInterfaceStyle: 'light'` or `'dark'` sets it for one alert.
 
 A new alert goes on top of the alert before it. Each one closes on its own.
 
@@ -3477,7 +3477,7 @@ The styles become logical CSS properties, such as `inset-inline-start` for `left
 
 One difference from native: the swap follows the direction of each element, not of the app. In a left-to-right app, a view with `direction: 'rtl'` has its `left` at the right edge. On native that view keeps `left` at the left edge.
 
-For a style that reads the same in every setup, use the start and end props: `marginStart`, `paddingEnd`, `start`, and the others. See [Right-to-left](https://rootnative.github.io/web/styles#right-to-left).
+For a style that reads the same in every setup, use the start and end props: `marginStart`, `paddingEnd`, `start`, and the others. See [Right-to-left](https://rootnative.org/web/styles#right-to-left).
 
 ---
 
@@ -3502,7 +3502,7 @@ The pixel density of the screen and the font scale of the user.
 | Member                                       | On the web                                                                                                                                            |
 | -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `PixelRatio.get()`                           | `devicePixelRatio`. A browser zoom changes it.                                                                                                        |
-| `PixelRatio.getFontScale()`                  | The root font size divided by 16, the user's font-size setting in the browser. Text follows it with the opt-in of [Font scaling](https://rootnative.github.io/web/text#font-scaling). |
+| `PixelRatio.getFontScale()`                  | The root font size divided by 16, the user's font-size setting in the browser. Text follows it with the opt-in of [Font scaling](https://rootnative.org/web/text#font-scaling). |
 | `PixelRatio.getPixelSizeForLayoutSize(size)` | `size` times the ratio, rounded to a whole device pixel.                                                                                              |
 | `PixelRatio.roundToNearestPixel(size)`       | `size` rounded to the nearest device pixel.                                                                                                           |
 | `PixelRatio.startDetecting()`                | Does nothing. The browser reports the ratio by itself.                                                                                                |
@@ -3633,7 +3633,7 @@ export function FadeIn({ children }: { children: ReactNode }) {
 | `Animated.add`, `subtract`, `multiply`, `divide`                                   | Take two values, or a value and a number. A division by zero gives 0, as on native.                                                                                                                   |
 | `Animated.modulo(value, modulus)`                                                  | The rest from 0 up to `modulus`, also for a negative value.                                                                                                                                           |
 | `Animated.diffClamp(value, min, max)`                                              | Adds each change of `value` and keeps the sum from `min` to `max`, so the output moves as soon as `value` turns back. For a header that hides when you scroll down and comes back when you scroll up. |
-| `Animated.timing(value, config)`                                                   | `toValue`, `duration` (500 ms by default), `easing` (`Easing.inOut(Easing.ease)` by default), and `delay`. See [`Easing`](https://rootnative.github.io/web/easing).                                                                   |
+| `Animated.timing(value, config)`                                                   | `toValue`, `duration` (500 ms by default), `easing` (`Easing.inOut(Easing.ease)` by default), and `delay`. See [`Easing`](https://rootnative.org/web/easing).                                                                   |
 | `Animated.spring(value, config)`                                                   | `stiffness`, `damping`, and `mass`, or `tension` and `friction`, or `bounciness` and `speed`. Also `velocity`, `overshootClamping`, and the rest thresholds.                                          |
 | `Animated.decay(value, config)`                                                    | Starts at `velocity` (units per millisecond) and slows by `deceleration` (0.998 by default) each millisecond.                                                                                         |
 | `Animated.sequence(animations)`                                                    | Starts each animation when the one before it ends. One that stops early ends the sequence.                                                                                                            |
@@ -3698,7 +3698,7 @@ React Native's rules for the native driver apply:
 
 # `Easing`
 
-The easing curves of React Native. A curve takes the time of an animation, from `0` to `1`, and returns its progress. Pass one as the `easing` of [`Animated.timing`](https://rootnative.github.io/web/animated), or to a library that takes an easing function.
+The easing curves of React Native. A curve takes the time of an animation, from `0` to `1`, and returns its progress. Pass one as the `easing` of [`Animated.timing`](https://rootnative.org/web/animated), or to a library that takes an easing function.
 
 Each function works as in React Native, with the same math, so a curve gives the same values on the web as on a phone.
 
@@ -3797,7 +3797,7 @@ In a server render, `configureNext` does nothing and never calls `onAnimationDid
 
 # `usePressability`
 
-The press handling behind [`Pressable`](https://rootnative.github.io/web/pressable), as a hook. Use it to build your own pressable component.
+The press handling behind [`Pressable`](https://rootnative.org/web/pressable), as a hook. Use it to build your own pressable component.
 
 ```tsx
 import { useMemo } from 'react'
@@ -3826,7 +3826,7 @@ A `null` config returns `null` and sets up nothing. The hook sets up when a conf
 
 | Field                                                                 | On the web                                                                                                                                                                                           |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `onPress`, `onPressIn`, `onPressOut`, `onLongPress`, `onPressMove`    | As on [`Pressable`](https://rootnative.github.io/web/pressable#how-a-press-works). `onPress` gets the pointer up event, or the click event for a keyboard or assistive technology press. `preventDefault()` on it cancels the click. |
+| `onPress`, `onPressIn`, `onPressOut`, `onLongPress`, `onPressMove`    | As on [`Pressable`](https://rootnative.org/web/pressable#how-a-press-works). `onPress` gets the pointer up event, or the click event for a keyboard or assistive technology press. `preventDefault()` on it cancels the click. |
 | `onHoverIn`, `onHoverOut`, `delayHoverIn`, `delayHoverOut`            | A mouse or a pen. Touch doesn't hover.                                                                                                                                                               |
 | `onFocus`, `onBlur`                                                   | Focus events of the element.                                                                                                                                                                         |
 | `delayPressIn`, `delayPressOut`, `delayLongPress`, `minPressDuration` | As on native. `delayLongPress` defaults to 500 ms, and `minPressDuration` to 130 ms.                                                                                                                 |
@@ -3855,7 +3855,7 @@ unstable_createElement('path', { d: 'M0 0L10 10', style: { opacity: 0.5 } })
 
 | Prop                                                               | Result                                            |
 | ------------------------------------------------------------------ | ------------------------------------------------- |
-| `style`                                                            | Compiles to class names, as on [`View`](https://rootnative.github.io/web/view).   |
+| `style`                                                            | Compiles to class names, as on [`View`](https://rootnative.org/web/view).   |
 | `className`                                                        | Stays, in front of the class names of `style`.    |
 | `accessibilityLabel`, `testID`, `nativeID`, `focusable`, and so on | Become ARIA and DOM attributes, as on `View`.     |
 | `onPress` and the responder handlers                               | Dropped. Pass a DOM handler such as `onClick`.    |
@@ -3872,7 +3872,7 @@ On native, `findNodeHandle` returns the number of a view. On the web, it returns
 | ------------------------------------------------------------------- | ---------------------- |
 | A `ref` object                                                      | Its element, or `null` |
 | A DOM element                                                       | The same element       |
-| A [`ScrollView`](https://rootnative.github.io/web/scrollview), `FlatList`, or `VirtualizedList` ref | The scroll element     |
+| A [`ScrollView`](https://rootnative.org/web/scrollview), `FlatList`, or `VirtualizedList` ref | The scroll element     |
 | A number                                                            | The same number        |
 | A class component instance                                          | `null`                 |
 | `null`, `undefined`, or any other value                             | `null`                 |
@@ -3898,7 +3898,7 @@ Six React Native APIs that libraries import on the web too. For example, `expo-c
 | `DeviceEventEmitter` | The shared emitter of events by name, with `addListener`, `emit`, `removeAllListeners`, and `listenerCount`. Only JavaScript emits events.                                                                                                                                                                                                                                                                                                                                           |
 | `NativeEventEmitter` | Puts its listeners on `DeviceEventEmitter`. The native module that you give the constructor has no use. `removeAllListeners` needs an event name.                                                                                                                                                                                                                                                                                                                                    |
 | `NativeModules`      | Has no native module, so `NativeModules.SomeModule` is `undefined`. It has only `UIManager`.                                                                                                                                                                                                                                                                                                                                                                                         |
-| `UIManager`          | `measure`, `measureInWindow`, `measureLayout`, `updateView`, `focus`, `blur`, `configureNextLayoutAnimation`, and `setLayoutAnimationEnabledExperimental`. A node is the DOM element that `findNodeHandle` gives. A measure calls back at once, and `updateView` writes only `style`, as [`setNativeProps`](https://rootnative.github.io/web/view#ref) does. `configureNextLayoutAnimation` calls [`LayoutAnimation.configureNext`](https://rootnative.github.io/web/layoutanimation). The other methods of React Native's `UIManager` aren't there. |
+| `UIManager`          | `measure`, `measureInWindow`, `measureLayout`, `updateView`, `focus`, `blur`, `configureNextLayoutAnimation`, and `setLayoutAnimationEnabledExperimental`. A node is the DOM element that `findNodeHandle` gives. A measure calls back at once, and `updateView` writes only `style`, as [`setNativeProps`](https://rootnative.org/web/view#ref) does. `configureNextLayoutAnimation` calls [`LayoutAnimation.configureNext`](https://rootnative.org/web/layoutanimation). The other methods of React Native's `UIManager` aren't there. |
 | `LogBox`             | `ignoreLogs`, `ignoreAllLogs`, `install`, and `uninstall` do nothing. Warnings and errors go to the browser console.                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## Types
@@ -3912,11 +3912,11 @@ Two types that the type files of a library import from `react-native`:
 
 ## `@rootnative/web/assets-registry`
 
-An entry with `registerAsset` and `getAssetByID`, the two functions of `@react-native/assets-registry/registry`. In a React Native app with no Expo, on [`@rootnative/web-metro`](https://rootnative.github.io/web/react-native-cli), Metro registers each image that the app requires here, and [`Image`](https://rootnative.github.io/web/image#local-images) loads an asset id from its entry. The [Vite plugin](https://rootnative.github.io/web/vite-plugin) points that module name at this entry, because `react-native-svg` imports it on the web. Vite gives an image import a URL, not a number, so with Vite the registry stays empty.
+An entry with `registerAsset` and `getAssetByID`, the two functions of `@react-native/assets-registry/registry`. In a React Native app with no Expo, on [`@rootnative/web-metro`](https://rootnative.org/web/react-native-cli), Metro registers each image that the app requires here, and [`Image`](https://rootnative.org/web/image#local-images) loads an asset id from its entry. The [Vite plugin](https://rootnative.org/web/vite-plugin) points that module name at this entry, because `react-native-svg` imports it on the web. Vite gives an image import a URL, not a number, so with Vite the registry stays empty.
 
 ## `@rootnative/web/style`
 
-An entry with the style helpers that Reanimated 4 imports from two `react-native-web` internal files. The [Vite plugin](https://rootnative.github.io/web/vite-plugin) points both file names at this entry. Reanimated then animates `View`, `Text`, `Image`, and `ScrollView` from this package.
+An entry with the style helpers that Reanimated 4 imports from two `react-native-web` internal files. The [Vite plugin](https://rootnative.org/web/vite-plugin) points both file names at this entry. Reanimated then animates `View`, `Text`, `Image`, and `ScrollView` from this package.
 
 | Export                            | Result                                                                                                                                             |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -3941,6 +3941,6 @@ Two props that only react-native-web has. Libraries written for react-native-web
 | `hrefAttrs` | With `href` on a `View` or a `Text`, its `target`, `rel`, and `download` go to the `<a>`. A `target` with no leading `_` gets one: `blank` becomes `_blank`. A `target`, `rel`, or `download` prop wins over it. Without `href`, it does nothing.                 |
 | `dataSet`   | Each key becomes a `data-*` attribute. A capital letter becomes `-` and the lower case letter: `fooBar` gives `data-foo-bar`. A `null` or `undefined` value adds nothing. A `data-*` prop with the same name wins over it. It works wherever `data-*` props work. |
 
-In your own code, use the `target`, `rel`, and `download` props of [`Text`](https://rootnative.github.io/web/text), and `data-*` props.
+In your own code, use the `target`, `rel`, and `download` props of [`Text`](https://rootnative.org/web/text), and `data-*` props.
 
 react-native-web also maps flat accessibility props, such as `accessibilityDisabled`, to ARIA attributes. React Native doesn't have them, so this package drops them. In development, a warning names the `aria-*` prop to use, for example `aria-disabled`.

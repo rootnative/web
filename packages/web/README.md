@@ -5,9 +5,9 @@
 
 A standalone web runtime for React Native apps. You write `react-native`. It runs in the browser as a real web app, with semantic HTML, atomic CSS, server rendering, and SEO tags.
 
-[Status](https://rootnative.github.io/web/status) lists what ships today, and the [changelog](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) lists the changes in each release.
+[Status](https://rootnative.org/web/status) lists what ships today, and the [changelog](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) lists the changes in each release.
 
-**Docs: https://rootnative.github.io/web/**
+**Docs: https://rootnative.org/web/**
 
 ## Install
 
@@ -30,7 +30,7 @@ const { withRootNative } = require('@rootnative/web-expo/metro.cjs')
 module.exports = withRootNative(getDefaultConfig(__dirname))
 ```
 
-Your app code doesn't change. [Expo](https://rootnative.github.io/web/expo) shows a setup with no Metro config, and what works.
+Your app code doesn't change. [Expo](https://rootnative.org/web/expo) shows a setup with no Metro config, and what works.
 
 ### React Native CLI (Metro)
 
@@ -40,7 +40,7 @@ For a React Native app with no Expo, on React Native 0.88:
 npm install @rootnative/web-metro react-dom
 ```
 
-Wrap your Metro config with `withRootNative`, and add an `index.web.js` that calls `AppRegistry.runApplication`. Then run `npx react-native start`, and open `http://localhost:8081/index.html`. `npx rootnative-web build` writes the production build. [React Native CLI](https://rootnative.github.io/web/react-native-cli) shows each step.
+Wrap your Metro config with `withRootNative`, and add an `index.web.js` that calls `AppRegistry.runApplication`. Then run `npx react-native start`, and open `http://localhost:8081/index.html`. `npx rootnative-web build` writes the production build. [React Native CLI](https://rootnative.org/web/react-native-cli) shows each step.
 
 ### Vite
 
@@ -68,7 +68,7 @@ declare module 'react-native' {
 }
 ```
 
-[Installation](https://rootnative.github.io/web/installation) shows how to mount the app, so that `flex: 1` fills the window.
+[Installation](https://rootnative.org/web/installation) shows how to mount the app, so that `flex: 1` fills the window.
 
 ## Example
 
@@ -96,15 +96,15 @@ In the browser, this is a `<main>` with an `<h1>` and an `<a href="/about">`, st
 
 ## Benchmarks
 
-Three apps moved from react-native-web 0.21 to `@rootnative/web`. In each app, the script time at load is 8–20 % lower, and the JavaScript is 2–4 % smaller after gzip. With static output, the server HTML is 31–57 % smaller after gzip. Some interactions cost more style work. [Benchmarks](https://rootnative.github.io/web/benchmarks) gives every number, also the worse ones.
+Three apps moved from react-native-web 0.21 to `@rootnative/web`. In each app, the script time at load is 8–20 % lower, and the JavaScript is 2–4 % smaller after gzip. With static output, the server HTML is 31–57 % smaller after gzip. Some interactions cost more style work. [Benchmarks](https://rootnative.org/web/benchmarks) gives every number, also the worse ones.
 
 ## Try it on your app
 
-Try the package on your app, and tell us how it runs. [Try it on your app](https://rootnative.github.io/web/try-it) lists what to check, and the [issue forms](https://github.com/rootnative/web/issues/new/choose) take your report.
+Try the package on your app, and tell us how it runs. [Try it on your app](https://rootnative.org/web/try-it) lists what to check, and the [issue forms](https://github.com/rootnative/web/issues/new/choose) take your report.
 
 ## For AI agents
 
-This package ships `llms.txt`. `node_modules/@rootnative/web/llms.txt` describes the API of the version you installed. The docs site has [llms-full.txt](https://rootnative.github.io/web/llms-full.txt) with every page.
+This package ships `llms.txt`. `node_modules/@rootnative/web/llms.txt` describes the API of the version you installed. The docs site has [llms-full.txt](https://rootnative.org/web/llms-full.txt) with every page.
 
 ## License
 

@@ -10,8 +10,8 @@
 Every component and API has tests that run in real browsers: Chromium,
 Firefox, and WebKit, the engine of Safari.
 
-Docs: https://rootnative.github.io/web/
-Full: https://rootnative.github.io/web/llms-full.txt
+Docs: https://rootnative.org/web/
+Full: https://rootnative.org/web/llms-full.txt
 Source: https://github.com/rootnative/web
 
 Peers: react ^19.0.0, react-dom ^19.0.0. ESM only. Three setups: an Expo app
@@ -213,7 +213,7 @@ window, press and keyboard (Tab, Enter, Space), scroll and lists, text input,
 modals and the browser's Back button, Reanimated and PanResponder, the console,
 and static output. Report: one migration report for each app, one bug report
 for each problem.
-Page: https://rootnative.github.io/web/try-it
+Page: https://rootnative.org/web/try-it
 Forms: https://github.com/rootnative/web/issues/new/choose
 
 ## Benchmarks
@@ -226,7 +226,7 @@ place of 220. A menu and a dialog open 24 to 26 % faster. Worse: style
 recalculation in some interactions (+54 % for button presses, +90 % for a
 menu), and the images of the server HTML load before the first paint (use
 loading="lazy" for an image below the fold). Details:
-https://rootnative.github.io/web/benchmarks
+https://rootnative.org/web/benchmarks
 
 ## Entry points
 

@@ -1,6 +1,6 @@
 # @rootnative/web-metro
 
-Runs a React Native app with no Expo on [`@rootnative/web`](https://rootnative.github.io/web/), with Metro. For an Expo app, use [`@rootnative/web-expo`](https://rootnative.github.io/web/expo).
+Runs a React Native app with no Expo on [`@rootnative/web`](https://rootnative.org/web/), with Metro. For an Expo app, use [`@rootnative/web-expo`](https://rootnative.org/web/expo).
 
 ## Install
 

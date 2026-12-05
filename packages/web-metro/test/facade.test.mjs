@@ -138,7 +138,7 @@ describe('a missing export', () => {
     expect(() => CheckBox.propTypes).toThrow('CheckBox is not in @rootnative/web yet')
     expect(() => CheckBox()).toThrow('CheckBox is not in @rootnative/web yet')
     expect(() => CheckBox()).toThrow(
-      'https://rootnative.github.io/web/from-react-native-web#changes-you-make',
+      'https://rootnative.org/web/from-react-native-web#changes-you-make',
     )
   })
 })
