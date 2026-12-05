@@ -344,20 +344,23 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
   const scroller = useRef<HostInstance | null>(null)
   const content = useRef<HostInstance | null>(null)
 
-  // The latest handlers, for the listeners an effect owns.
-  const handlers = useRef<ScrollHandlers>({})
+  // The latest handlers, for the listeners an effect owns. The first value comes from the first
+  // render: the browser can fire the scroll event of a scroll in a layout effect, such as the
+  // initial scroll index of a list, before React runs the passive effects.
+  const latestHandlers: ScrollHandlers = {
+    onKeyboardDidHide,
+    onKeyboardDidShow,
+    onKeyboardWillHide,
+    onKeyboardWillShow,
+    onScroll,
+    onScrollBeginDrag,
+    onScrollEndDrag,
+    onMomentumScrollBegin,
+    onMomentumScrollEnd,
+  }
+  const handlers = useRef(latestHandlers)
   useEffect(() => {
-    handlers.current = {
-      onKeyboardDidHide,
-      onKeyboardDidShow,
-      onKeyboardWillHide,
-      onKeyboardWillShow,
-      onScroll,
-      onScrollBeginDrag,
-      onScrollEndDrag,
-      onMomentumScrollBegin,
-      onMomentumScrollEnd,
-    }
+    handlers.current = latestHandlers
   })
 
   // As on native, the four props follow the events of `Keyboard`. Only a ScrollView with one of

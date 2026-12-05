@@ -1,5 +1,13 @@
 import type { CDPSession } from '@vitest/browser-playwright'
-import { createRef, useContext, useImperativeHandle, useState, type Ref } from 'react'
+import {
+  createRef,
+  useContext,
+  useImperativeHandle,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type Ref,
+} from 'react'
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { cdp, server } from 'vitest/browser'
 
@@ -302,6 +310,29 @@ describe('ScrollView', () => {
       expect(event.nativeEvent.zoomScale).toBe(1)
       expect(event.nativeEvent.contentInset).toEqual({ top: 0, left: 0, bottom: 0, right: 0 })
       expect(event.nativeEvent).toBeInstanceOf(Event)
+    })
+
+    // A list scrolls to its initial scroll index in a layout effect. The browser can fire that
+    // scroll event before the passive effects run, so the event below comes in the same phase.
+    test('reports a scroll event that comes before the effects of the first render', () => {
+      const onScroll = vi.fn()
+      const ScrollInLayoutEffect = () => {
+        const ref = useRef<ScrollViewInstance>(null)
+        useLayoutEffect(() => {
+          const element = ref.current?.getScrollableNode() as HTMLElement
+          element.scrollTop = 60
+          element.dispatchEvent(new Event('scroll'))
+        }, [])
+        return (
+          <ScrollView ref={ref} style={{ height: 100 }} onScroll={onScroll}>
+            {tall()}
+          </ScrollView>
+        )
+      }
+      render(<ScrollInLayoutEffect />)
+      expect(onScroll).toHaveBeenCalledTimes(1)
+      const event = onScroll.mock.calls[0]?.[0] as ScrollEvent
+      expect(event.nativeEvent.contentOffset).toEqual({ x: 0, y: 60 })
     })
 
     test('ignores a scroll of a nested scroller', async () => {
