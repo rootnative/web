@@ -13,6 +13,8 @@ npm install @rootnative/web-expo
 npm uninstall react-native-web
 ```
 
+To keep react-native-web as a way back, see "Keep a way back" below.
+
 Wrap your Metro config with `withRootNative`. On the web, it sends each import of `react-native` and of react-native-web to this package:
 
 ```js
@@ -36,6 +38,28 @@ Or, with no Metro config, install this package under the name `react-native-web`
 ```
 
 This package depends on the same version of `@rootnative/web`, and works only with that version. Don't add a different version of `@rootnative/web` to your app.
+
+## Keep a way back
+
+To move from react-native-web with less risk, keep it installed, and let the environment variable `WEB_RUNTIME` pick the runtime. Wrap the Metro config only for `rootnative`:
+
+```js
+// web-runtime.js
+module.exports = process.env.WEB_RUNTIME ?? 'react-native-web'
+```
+
+```js
+// metro.config.js
+const { getDefaultConfig } = require('expo/metro-config')
+const { withRootNative } = require('@rootnative/web-expo/metro.cjs')
+
+const runtime = require('./web-runtime')
+const config = getDefaultConfig(__dirname)
+
+module.exports = runtime === 'rootnative' ? withRootNative(config) : config
+```
+
+With no variable, the app runs on react-native-web. Run `WEB_RUNTIME=rootnative npx expo start` to try this package. The switch needs `withRootNative`: the alias takes the name of react-native-web, so it can't keep react-native-web. [Switch between the runtimes](https://rootnative.org/web/from-react-native-web#switch-between-the-runtimes) shows the same switch for Jest, and the move in stages.
 
 ## What works
 

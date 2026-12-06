@@ -296,6 +296,26 @@ const METRO_LINES: readonly Line[] = [
   [['module.exports = withRootNative(getDefaultConfig(__dirname))']],
 ]
 
+const SWITCH_LINES: readonly Line[] = [
+  [
+    ['const', 'keyword'],
+    [' { getDefaultConfig } = require('],
+    ["'expo/metro-config'", 'string'],
+    [')'],
+  ],
+  [['const', 'keyword'], [' { withRootNative } =']],
+  [['  require('], ["'@rootnative/web-expo/metro.cjs'", 'string'], [')']],
+  [],
+  [['const', 'keyword'], [' config = getDefaultConfig(__dirname)']],
+  [],
+  [['module.exports =']],
+  [['  process.env.WEB_RUNTIME === '], ["'rootnative'", 'string']],
+  [['    ? withRootNative(config)']],
+  [['    : config']],
+]
+
+const SWITCH_GUIDE = '/from-react-native-web#switch-between-the-runtimes'
+
 function Hero() {
   const markLight = useBaseUrl('/img/logo.svg')
   const markDark = useBaseUrl('/img/logo-dark.svg')
@@ -312,6 +332,11 @@ function Hero() {
             width={56}
             height={56}
           />
+          <Link className={styles.heroPill} to={SWITCH_GUIDE}>
+            <span className={styles.heroPillTag}>From react-native-web</span>
+            <span>Move with a way back</span>
+            <span aria-hidden="true">→</span>
+          </Link>
           <h1 className={styles.heroTitle}>React Native, as a real web app.</h1>
           <p className={styles.heroTagline}>
             A standalone web runtime for React Native apps. You write <code>react-native</code>. The
@@ -521,6 +546,40 @@ function Setup() {
   )
 }
 
+function Migrate() {
+  return (
+    <section className={`${styles.section} ${styles.sectionMuted}`}>
+      <div className={styles.setupInner}>
+        <div className={styles.setupText}>
+          <span className={styles.sectionEyebrow}>From react-native-web</span>
+          <h2 className={styles.sectionTitle}>Move with a way back.</h2>
+          <p className={styles.sectionLead}>
+            Keep react-native-web next to the package, and let the environment variable{' '}
+            <code>WEB_RUNTIME</code> pick the runtime of each build. Your app code doesn't change.
+            Your users get react-native-web until you pick <code>rootnative</code>, and the way back
+            is a new build, not a revert.
+          </p>
+          <ul className={styles.facts} aria-label="Setups with a switch">
+            <li>Expo</li>
+            <li>React Native CLI</li>
+            <li>Vite</li>
+            <li>Jest</li>
+          </ul>
+          <Link className={styles.ctaPrimary} to={SWITCH_GUIDE}>
+            Read the migration guide
+          </Link>
+        </div>
+        <CodePanel
+          filename="metro.config.js"
+          label="Keeps react-native-web"
+          lines={SWITCH_LINES}
+          ariaLabel="An Expo Metro config that uses withRootNative only when WEB_RUNTIME is rootnative"
+        />
+      </div>
+    </section>
+  )
+}
+
 function BottomCta() {
   return (
     <section className={styles.bottomCta}>
@@ -552,6 +611,7 @@ export default function Home(): ReactNode {
         <Features />
         <Layers />
         <Setup />
+        <Migrate />
         <BottomCta />
       </main>
     </Layout>

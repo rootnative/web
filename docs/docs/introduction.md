@@ -31,6 +31,7 @@ Import `@rootnative/web/dom` only in code that runs on the web. The rest of your
 ## Next steps
 
 - [Installation](/installation): set up an Expo app, a React Native CLI app, or a Vite app.
+- [From react-native-web](/from-react-native-web): move an app. A [switch between the runtimes](/from-react-native-web#switch-between-the-runtimes) keeps react-native-web as a way back.
 - [Expo](/expo): the details of the Expo setup, also with Expo Router.
 - [React Native CLI](/react-native-cli): the dev server, the build, and what works with no Expo.
 - [Status](/status): what ships today, what's planned, and how it's tested.

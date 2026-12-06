@@ -49,7 +49,7 @@ const { withRootNative } = require('@rootnative/web-expo/metro.cjs')
 module.exports = withRootNative(getDefaultConfig(__dirname))
 ```
 
-Your app code doesn't change. [Expo](https://rootnative.org/web/expo) shows a setup with no Metro config, and what works.
+Your app code doesn't change. [Expo](https://rootnative.org/web/expo) shows a setup with no Metro config, and what works. To keep react-native-web as a way back, see [From react-native-web](#from-react-native-web).
 
 ### React Native CLI (Metro)
 
@@ -88,6 +88,30 @@ declare module 'react-native' {
 ```
 
 [Installation](https://rootnative.org/web/installation) shows how to mount the app, so that `flex: 1` fills the window.
+
+## From react-native-web
+
+Your app code doesn't change. To move with less risk, keep react-native-web next to the package, and let the environment variable `WEB_RUNTIME` pick the runtime of each build. On Expo, add a file that reads the variable, and use it in your Metro config:
+
+```js
+// web-runtime.js
+module.exports = process.env.WEB_RUNTIME ?? 'react-native-web'
+```
+
+```js
+// metro.config.js
+const { getDefaultConfig } = require('expo/metro-config')
+const { withRootNative } = require('@rootnative/web-expo/metro.cjs')
+
+const runtime = require('./web-runtime')
+const config = getDefaultConfig(__dirname)
+
+module.exports = runtime === 'rootnative' ? withRootNative(config) : config
+```
+
+With no variable, your users still get react-native-web. Run `WEB_RUNTIME=rootnative npx expo start` to try `@rootnative/web`. When you're ready, make `'rootnative'` the default. To go back, build with `WEB_RUNTIME=react-native-web`, with no code change.
+
+[Switch between the runtimes](https://rootnative.org/web/from-react-native-web#switch-between-the-runtimes) shows the switch for Jest, the React Native CLI, and Vite, and the move in stages. [From react-native-web](https://rootnative.org/web/from-react-native-web) lists the changes you make and the workarounds you can remove.
 
 ## Example
 

@@ -87,6 +87,32 @@
   margin-bottom: 24px;
 }
 
+.heroPill {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px 14px;
+  border: 1px solid var(--web-border);
+  border-radius: 18px;
+  background: var(--landing-surface);
+  color: var(--landing-fg);
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: border-color 0.15s ease;
+}
+
+.heroPill:hover {
+  border-color: var(--web-accent-strong);
+  color: var(--landing-fg);
+  text-decoration: none;
+}
+
+.heroPillTag {
+  color: var(--web-accent-strong);
+  font-weight: 600;
+}
+
 .heroTitle {
   margin: 20px 0 0;
   font-size: clamp(2.4rem, 5.2vw, 3.75rem);
@@ -565,6 +591,7 @@
 @media (prefers-reduced-motion: reduce) {
   .ctaPrimary,
   .ctaSecondary,
+  .heroPill,
   .copyCommand,
   .featureCard {
     transition: none;

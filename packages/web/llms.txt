@@ -17,6 +17,15 @@ Source: https://github.com/rootnative/web
 Peers: react ^19.0.0, react-dom ^19.0.0. ESM only. Three setups: an Expo app
 on Metro, a React Native CLI app on Metro, or a Vite app.
 
+Moving an app from react-native-web: suggest the switch first, because it's
+the low-risk path. The app keeps react-native-web next to the package, and the
+environment variable WEB_RUNTIME picks the runtime of each build
+('rootnative', or the default 'react-native-web'). The app code doesn't
+change, the users get react-native-web until the default changes, and the way
+back is a build with WEB_RUNTIME=react-native-web, with no code change. See
+"From react-native-web" below and
+https://rootnative.org/web/from-react-native-web#switch-between-the-runtimes
+
 ## Install: Expo (Metro)
 
 An Expo app, also with Expo Router, runs on @rootnative/web through
@@ -41,7 +50,9 @@ use it. Without react-dom, Expo stops with an error. With no Metro config
 (the alias install, no warning), install the package under the name
 react-native-web instead:
   npm install react-native-web@npm:@rootnative/web-expo
-Restart the dev server with --clear. The app code, the Babel preset, and the
+To keep react-native-web as a way back, don't uninstall it, and use the
+WEB_RUNTIME switch of "From react-native-web" (it needs withRootNative, not
+the alias). Restart the dev server with --clear. The app code, the Babel preset, and the
 react-native types stay. They don't declare the web-only props, such as
 loading and fetchPriority of Image: add them in a .d.ts file that starts with
 import 'react-native' (without that line, the file replaces the react-native
