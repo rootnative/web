@@ -180,7 +180,7 @@ The button and menu results come from the press animation of the buttons. Each c
 
 ## Measure your own app
 
-1. Export your app two times from one commit: one with react-native-web, one with `@rootnative/web`.
+1. Export your app two times from one commit: one with react-native-web, one with `@rootnative/web`. With a [switch between the runtimes](/from-react-native-web#switch-between-the-runtimes), the variable `WEB_RUNTIME` picks the runtime of each export.
 2. Serve both exports from a local server.
 3. Load them in turns in the same browser, with the cache off and a CPU throttle.
 4. Force a garbage collection before each measure, for example with the DevTools command `HeapProfiler.collectGarbage`.

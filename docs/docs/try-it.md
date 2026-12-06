@@ -14,7 +14,7 @@ We want to know how `@rootnative/web` runs in real apps. Move your app on a bran
 - On Expo, our tests run on Expo SDK 58. If your app uses another SDK, put it in your report.
 - On the React Native CLI, your app needs React Native 0.88.
 - On Vite, your app needs Vite 8.
-- Do the move on a new branch. To go back, switch to your old branch and install your dependencies again.
+- Keep a way back. Do the move on a new branch, or keep react-native-web and add a [switch between the runtimes](/from-react-native-web#switch-between-the-runtimes). To go back from a branch, switch to your old branch and install your dependencies again.
 
 ## Move your app
 

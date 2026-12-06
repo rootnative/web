@@ -17,6 +17,8 @@ npm install @rootnative/web-expo
 npm uninstall react-native-web
 ```
 
+To try the package and keep react-native-web, see [Switch between the runtimes](/from-react-native-web#switch-between-the-runtimes).
+
 :::note With pnpm
 
 `pnpm remove react-native-web` keeps react-native-web and its dependencies in `pnpm-lock.yaml` and `node_modules`, because `expo` lists it as an optional peer. The bundle doesn't use it. To remove it, add this override and run `pnpm install`:

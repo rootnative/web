@@ -1,14 +1,14 @@
 ---
 id: from-react-native-web
 title: From react-native-web
-description: Move an app from react-native-web to @rootnative/web, step by step. The install for each setup, the changes you make, the workarounds you can remove, the behavior that changes, and the errors and warnings you can see.
+description: Move an app from react-native-web to @rootnative/web, step by step. The install for each setup, a switch between the two runtimes, the changes you make, the workarounds you can remove, the behavior that changes, and the errors and warnings you can see.
 ---
 
 # From react-native-web
 
 Your app code stays the same when you move from react-native-web. But react-native-web leaves out some behavior of React Native, so an app often has web-only code for these gaps. Do these steps in order:
 
-1. [Install the package for your setup](#install-the-package-for-your-setup), and remove react-native-web.
+1. [Install the package for your setup](#install-the-package-for-your-setup), and remove react-native-web. To keep a way back, keep react-native-web and add a [switch between the runtimes](#switch-between-the-runtimes).
 2. [Move your tests](#move-your-tests), if Jest runs them on the web.
 3. [Make the changes](#changes-you-make) for the parts of react-native-web that React Native doesn't have.
 4. [Remove the workarounds](#workarounds-you-can-remove) that aren't necessary now.
@@ -27,6 +27,99 @@ This page compares with react-native-web 0.21.
 | Vite                                             | Install `@rootnative/web`, and add its plugin. Remove react-native-web and the alias from `react-native` to it in `vite.config.ts`. An entry file that calls `AppRegistry.runApplication` keeps the call. The app renders with no view around it, so give the root element the flex layout of [Mount your app](/installation#mount-your-app). See [Vite](/installation#vite) and [`AppRegistry`](/appregistry). |
 
 You don't change an import of `react-native` in your code. Each setup sends that name to `@rootnative/web` on the web.
+
+## Switch between the runtimes
+
+You can keep react-native-web in your app and add `@rootnative/web` next to it. Then the environment variable `WEB_RUNTIME` picks the runtime of each build. You can try `@rootnative/web` on your main branch, and go back with no code change.
+
+### Expo
+
+Install `@rootnative/web-expo`, and keep react-native-web:
+
+```bash npm2yarn
+npm install @rootnative/web-expo
+```
+
+Add a file that reads the variable. When the variable isn't set, the app runs on react-native-web, so the app doesn't change:
+
+```js title="web-runtime.js"
+module.exports = process.env.WEB_RUNTIME ?? 'react-native-web'
+```
+
+In `metro.config.js`, wrap the config with `withRootNative` only for `@rootnative/web`:
+
+```js title="metro.config.js"
+const { getDefaultConfig } = require('expo/metro-config')
+const { withRootNative } = require('@rootnative/web-expo/metro.cjs')
+
+const runtime = require('./web-runtime')
+const config = getDefaultConfig(__dirname)
+
+module.exports = runtime === 'rootnative' ? withRootNative(config) : config
+```
+
+If Jest runs your web tests, map the names of [Tests](/expo#tests) only for `@rootnative/web`. Keep its `transformIgnorePatterns` for both runtimes:
+
+```js title="jest.config.js"
+const runtime = require('./web-runtime')
+
+module.exports = {
+  preset: 'jest-expo/web',
+  moduleNameMapper:
+    runtime === 'rootnative'
+      ? {
+          '^react-native$': '@rootnative/web-expo',
+          '^react-native-web$': '@rootnative/web-expo',
+          '^react-native-web/(.*)$': '@rootnative/web-expo/$1',
+        }
+      : {},
+  // ...
+}
+```
+
+Set `WEB_RUNTIME` in the shell, or in the settings of your build. You don't need to clear the cache of Metro when you change the runtime:
+
+| Task                                      | Command                                                 |
+| ----------------------------------------- | ------------------------------------------------------- |
+| Start the dev server on `@rootnative/web` | `WEB_RUNTIME=rootnative npx expo start`                 |
+| Run the web tests on `@rootnative/web`    | `WEB_RUNTIME=rootnative npx jest`                       |
+| Export the app on `@rootnative/web`       | `WEB_RUNTIME=rootnative npx expo export --platform web` |
+
+The switch needs `withRootNative`. The [npm alias](/expo#without-a-metro-config) takes the name of react-native-web, so with the alias you can't keep react-native-web.
+
+### React Native CLI
+
+Keep the web bundler that you use with react-native-web, and add `@rootnative/web-metro` as [React Native CLI](/react-native-cli) shows. Your bundler builds the app on react-native-web, and Metro builds it on `@rootnative/web`. You deploy the build that you want, so you need no variable.
+
+### Vite
+
+Use the plugin when `WEB_RUNTIME` is `rootnative`, and your react-native-web config when it isn't:
+
+```ts title="vite.config.ts"
+import { rootnative } from '@rootnative/web/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+const runtime = process.env.WEB_RUNTIME ?? 'react-native-web'
+
+export default defineConfig(
+  runtime === 'rootnative'
+    ? { plugins: [react(), rootnative()] }
+    : { plugins: [react()], resolve: { alias: { 'react-native': 'react-native-web' } } },
+)
+```
+
+Put the rest of your react-native-web config in the second object. The [types](/installation#add-the-types) and the [root element](/installation#mount-your-app) of Installation work with react-native-web too, so add them for both runtimes.
+
+### Move in stages
+
+1. Make the [changes](#changes-you-make). They work on react-native-web 0.21 too, with one exception: it ignores `aria-disabled` on `Pressable`, `TouchableOpacity`, and `TouchableHighlight`. On these, use the `disabled` prop.
+2. Merge the switch. With no variable set, your users still get react-native-web.
+3. Check the app on `@rootnative/web`: the dev server, the tests, and a preview build. Also check the [behavior that changes](#behavior-that-changes). [What to check](/try-it#what-to-check) lists the areas.
+4. Change the default to `'rootnative'`. To go back, build with `WEB_RUNTIME=react-native-web`.
+5. When you don't need the way back, remove react-native-web and the switch. Then [remove the workarounds](#workarounds-you-can-remove).
+
+Keep your workarounds while both runtimes are in the app, because react-native-web needs them. On `@rootnative/web`, a workaround runs together with the behavior that it stands in for, so check each one there. For example, an `onKeyDown` that presses on Space calls `onPress` two times, unless it calls `preventDefault()`.
 
 ## Move your tests
 

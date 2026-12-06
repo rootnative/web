@@ -181,6 +181,20 @@ alias from react-native to react-native-web; AppRegistry.runApplication
 works, with no view around the app, so give the root element a flex
 layout); map Jest; make the changes;
 remove the workarounds; check the changed behavior.
+A way back: keep react-native-web next to the package, and let the
+environment variable WEB_RUNTIME pick the runtime. Expo: web-runtime.js
+exports process.env.WEB_RUNTIME ?? 'react-native-web'; metro.config.js
+applies withRootNative, and jest.config.js the Jest map, only when it is
+'rootnative'. A change needs no cache clear. The npm alias can't keep
+react-native-web. React Native CLI: keep the old web bundler next to
+@rootnative/web-metro, and deploy either build. Vite: rootnative() for
+'rootnative', the old config with its alias for the rest. Stages: make the
+changes (they work on react-native-web 0.21 too, but its Pressable,
+TouchableOpacity, and TouchableHighlight ignore aria-disabled: use disabled),
+merge the switch, check the app on 'rootnative', make 'rootnative' the
+default (go back with WEB_RUNTIME=react-native-web), then remove
+react-native-web, the switch, and the workarounds. While both stay, check each workaround on @rootnative/web: a
+Space onKeyDown with no preventDefault() presses two times there.
 Change: flat accessibility props (accessibilityDisabled) to
 aria-* props; CheckBox, Picker, ProgressBar (not React Native APIs) to a
 library; @expo/html-elements to View and Text with a role; Jest (see Expo).
@@ -207,7 +221,8 @@ the aria-* prop that the warning names.
 
 ## Try it on your app
 
-Move the app on a new branch, check it in the browser, and send a report.
+Move the app on a new branch or behind the WEB_RUNTIME switch, check it in
+the browser, and send a report.
 Expo: the tests run on Expo SDK 58. Check: layout in a narrow and a wide
 window, press and keyboard (Tab, Enter, Space), scroll and lists, text input,
 modals and the browser's Back button, Reanimated and PanResponder, the console,
