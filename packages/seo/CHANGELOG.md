@@ -19,4 +19,5 @@ All notable changes to `@rootnative/seo` are in this file. The format follows [K
 - **`shellTags` keeps an href that isn't a path of the site.** With `basePath`, a `//cdn.example.com` href and a `data:` href got the base path in front. Now each href with a scheme, or with `//` at the start, stays as it is.
 - **`sitemapXml` writes no `<priority>` for `NaN`.** Before, it wrote `<priority>NaN</priority>`.
 
-[unreleased]: https://github.com/rootnative/web/compare/web@0.0.14...HEAD
+[unreleased]: https://github.com/rootnative/web/compare/web@0.1.0...HEAD
+[0.1.0]: https://github.com/rootnative/web/releases/tag/web@0.1.0

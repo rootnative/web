@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/web-metro",
-  "version": "0.0.14",
+  "version": "0.1.0",
   "description": "Runs a React Native app with no Expo on @rootnative/web, with Metro",
   "license": "MIT",
   "homepage": "https://rootnative.org/web/",
