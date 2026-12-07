@@ -33,8 +33,12 @@ export type ShellTagsOptions = {
 
 const DEFAULT_VIEWPORT = 'width=device-width, initial-scale=1, shrink-to-fit=no'
 
+// An href with a scheme (`https:`, `data:`) or a protocol-relative one (`//cdn.example.com`)
+// isn't a path of the site, so it gets no base path.
+const NOT_RELATIVE = /^(?:[a-z][a-z\d+.-]*:|\/\/)/i
+
 function withBase(basePath: string | undefined, href: string): string {
-  if (!basePath || /^https?:\/\//.test(href)) return href
+  if (!basePath || NOT_RELATIVE.test(href)) return href
   const base = basePath.endsWith('/') ? basePath.slice(0, -1) : basePath
   return `${base}${href.startsWith('/') ? href : `/${href}`}`
 }

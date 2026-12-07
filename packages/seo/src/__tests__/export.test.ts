@@ -292,6 +292,25 @@ function capture() {
 }
 
 describe('rootnative-seo', () => {
+  it('fails on a flag of another command, and names the commands that take it', async () => {
+    const cases: [string[], string][] = [
+      [[outDir, '--settle', '100'], '--settle applies to browse only'],
+      [['audit', outDir, '--no-lang'], '--no-lang applies to rootnative-seo <outDir> only'],
+      [['browse', outDir, '--ignore', 'h1'], '--ignore applies to audit only'],
+      [
+        ['render', outDir, '--site-url', 'https://x.y'],
+        '--site-url applies to rootnative-seo <outDir> and audit only',
+      ],
+    ]
+    await Promise.all(
+      cases.map(async ([argv, message]) => {
+        const run = capture()
+        expect(await main(argv, run.output)).toBe(1)
+        expect(run.errors.join('\n')).toContain(message)
+      }),
+    )
+  })
+
   it('writes both files, says why each page stays out, and notes a subpath site', async () => {
     await writeExport()
     const { lines, output } = capture()

@@ -87,6 +87,24 @@ const RENDER_SKIPS: Record<RenderSkip['reason'], string> = {
   'not-404': 'the not-found request matched another route',
 }
 
+type Command = 'write' | 'render' | 'audit' | 'browse'
+
+// The flags of each command. Any other flag fails, so a flag on the wrong command isn't a silent
+// no-op.
+const FLAGS: Record<Command, readonly string[]> = {
+  write: ['site-url', 'sitemap', 'no-robots', 'no-lang'],
+  render: ['params', 'origin'],
+  audit: ['site-url', 'ignore'],
+  browse: ['chrome', 'base-path', 'settle'],
+}
+
+const COMMAND_NAMES: Record<Command, string> = {
+  write: 'rootnative-seo <outDir>',
+  render: 'render',
+  audit: 'audit',
+  browse: 'browse',
+}
+
 type Output = { log: (line: string) => void; error: (line: string) => void }
 
 /** Runs the command with `argv` (no `node` and no script path) and returns the exit code. */
@@ -103,7 +121,7 @@ export async function main(argv: string[], output: Output = console): Promise<nu
     output.log(USAGE)
     return 0
   }
-  const command =
+  const command: Command =
     positionals[0] === 'audit' || positionals[0] === 'browse' || positionals[0] === 'render'
       ? positionals[0]
       : 'write'
@@ -112,18 +130,20 @@ export async function main(argv: string[], output: Output = console): Promise<nu
     output.error(USAGE)
     return 1
   }
-  if (command !== 'render' && (values.params || values.origin)) {
-    output.error(`--params and --origin apply to render only.\n\n${USAGE}`)
+  const misplaced = Object.keys(values).find(
+    (flag) => flag !== 'help' && !FLAGS[command].includes(flag),
+  )
+  if (misplaced !== undefined) {
+    const owners = (Object.keys(FLAGS) as Command[])
+      .filter((other) => FLAGS[other].includes(misplaced))
+      .map((other) => COMMAND_NAMES[other])
+    output.error(`--${misplaced} applies to ${owners.join(' and ')} only.\n\n${USAGE}`)
     return 1
   }
 
   if (command === 'render') return runRender(outDir, values, output)
   if (command === 'audit') return runAudit(outDir, values, output)
   if (command === 'browse') return runBrowse(outDir, values, output)
-  if (values.ignore?.length) {
-    output.error(`--ignore applies to audit only.\n\n${USAGE}`)
-    return 1
-  }
 
   try {
     let robots: WriteSeoFilesOptions['robots'] = !values['no-robots']

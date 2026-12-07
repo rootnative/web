@@ -7,7 +7,7 @@ export type SitemapUrl = {
   /** ISO 8601 date or date-time. */
   lastmod?: string | undefined
   changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never' | undefined
-  /** Between 0 and 1. */
+  /** Between 0 and 1. A value outside is clamped, and `NaN` writes no priority. */
   priority?: number | undefined
   /**
    * Every language version of the page, this page included, as
@@ -46,7 +46,7 @@ export function sitemapXml(options: SitemapOptions): string {
     if (url.changefreq) {
       lines.push(`    <changefreq>${url.changefreq}</changefreq>`)
     }
-    if (url.priority !== undefined) {
+    if (url.priority !== undefined && !Number.isNaN(url.priority)) {
       const clamped = Math.min(1, Math.max(0, url.priority))
       lines.push(`    <priority>${clamped.toFixed(1)}</priority>`)
     }

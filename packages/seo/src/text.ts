@@ -35,7 +35,7 @@ export function isoDuration(minutes: number): string | null {
 
 /**
  * Serialises a JSON-LD object for a `<script>` body. `<` is written as
- * `<`, so a `</script>` inside a title cannot end the tag.
+ * `\u003c`, so a `</script>` inside a title cannot end the tag.
  */
 export function serializeJsonLd(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c')

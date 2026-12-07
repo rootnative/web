@@ -288,7 +288,7 @@ describe('rootnative-seo render', () => {
   it('fails with --params or --origin on another command', async () => {
     const run = capture()
     expect(await main([outDir, '--origin', 'http://x'], run.output)).toBe(1)
-    expect(run.errors.join('\n')).toContain('apply to render only')
+    expect(run.errors.join('\n')).toContain('--origin applies to render only')
   })
 
   it('lists render in the usage', async () => {

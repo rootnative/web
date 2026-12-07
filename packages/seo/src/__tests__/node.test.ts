@@ -76,6 +76,14 @@ describe('sitemapXml', () => {
     })
     expect(xml).toContain('<priority>1.0</priority>')
   })
+
+  it('writes no priority for NaN', () => {
+    const xml = sitemapXml({
+      siteUrl: 'https://x.y',
+      urls: [{ loc: '/', priority: Number.NaN }],
+    })
+    expect(xml).not.toContain('<priority>')
+  })
 })
 
 describe('writeSitemap', () => {

@@ -35,6 +35,18 @@ describe('shellTags', () => {
     expect(out).toContain('<link rel="preconnect" href="https://cdn.example.com"/>')
   })
 
+  it('keeps a protocol-relative href and a data URL as they are', () => {
+    const out = html({
+      basePath: '/ui/demo/',
+      favicon: 'data:image/svg+xml,%3Csvg%3E%3C/svg%3E',
+      preconnect: [{ href: '//cdn.example.com' }],
+    })
+    expect(out).toContain('href="data:image/svg+xml,%3Csvg%3E%3C/svg%3E"')
+    expect(out).toContain('href="//cdn.example.com"')
+    expect(out).not.toContain('/ui/demo/data:')
+    expect(out).not.toContain('/ui/demo//')
+  })
+
   it('writes one theme-color tag for each scheme with the object form', () => {
     const out = html({ themeColor: { light: '#f8f9ff', dark: '#0e141c' } })
     expect(out).toBe(
