@@ -8,6 +8,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 - **Breaking: text follows the user's font-size setting by default, as on native.** A numeric `fontSize` and `lineHeight` of `Text` and `TextInput`, and their default size, scale with the root font size of the browser: `fontSize: 16` is `1rem`. The text of an `Alert` scales too, and its box keeps its size, as on native. So a user with a larger font-size setting gets larger text, and a `font-size` on `<html>` changes all text: with `html { font-size: 62.5% }`, `fontSize: 16` renders at 10 px. Before, scaling needed `:root { --rn-font-unit: 0.0625rem }`, and you can remove that rule. To keep the sizes in px, set `:root { --rn-font-unit: 1px }`. To keep the size of one `Text` or `TextInput`, set `allowFontScaling={false}`. See [Font scaling](https://rootnative.org/web/text#font-scaling).
 
+### Fixed
+
+- **In a `TextInput`, the Enter key that ends an IME composition doesn't submit.** With an input method, for example for Japanese, Chinese, or Korean, the user presses Enter to confirm the text. Before, that Enter also called `onSubmitEditing`, and on a single line it blurred the field. Now only the next Enter submits. See [Enter](https://rootnative.org/web/textinput#enter).
+
 ## [0.0.14] - 2026-12-05
 
 ### Changed

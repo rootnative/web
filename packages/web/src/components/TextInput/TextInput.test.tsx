@@ -312,6 +312,27 @@ describe('TextInput', () => {
       expect(onSubmitEditing).toHaveBeenCalledTimes(1)
     })
 
+    test.each([
+      ['isComposing', { isComposing: true }],
+      ['keyCode 229, as in Safari', { keyCode: 229 }],
+    ])('the Enter that ends an IME composition (%s) does nothing more', (_, init) => {
+      const onSubmitEditing = vi.fn()
+      const { container } = render(
+        <View>
+          <TextInput onSubmitEditing={onSubmitEditing} />
+          <TextInput multiline submitBehavior="submit" onSubmitEditing={onSubmitEditing} />
+        </View>,
+      )
+      const fields = Array.from(container.querySelectorAll<Field>('input, textarea'))
+      expect(fields).toHaveLength(2)
+      for (const element of fields) {
+        act(() => element.focus())
+        expect(key(element, 'Enter', init)).toBe(true)
+        expect(document.activeElement).toBe(element)
+      }
+      expect(onSubmitEditing).not.toHaveBeenCalled()
+    })
+
     test('contextMenuHidden blocks the context menu', () => {
       const { container } = render(<TextInput contextMenuHidden />)
       const prevented = !field(container).dispatchEvent(

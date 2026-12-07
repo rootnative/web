@@ -308,6 +308,9 @@ function TextInputComponent(props: TextInputProps): ReactElement {
     // The DOM KeyboardEvent already has `key`, and the property is read-only.
     current.onKeyPress?.(event as unknown as TextInputKeyPressEvent)
     if (event.defaultPrevented || event.key !== 'Enter' || event.shiftKey) return
+    // The Enter that ends an IME composition. Safari fires it after `compositionend`, so there only
+    // `keyCode` 229 shows it.
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return
 
     const isMultiline = current.multiline === true
     const behavior = submitBehaviorOf(current.submitBehavior, current.blurOnSubmit, isMultiline)
