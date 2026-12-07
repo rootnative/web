@@ -221,7 +221,8 @@ Changes with no code change: isScreenReaderEnabled() resolves false
 (react-native-web: true); RefreshControl pulls with touch (keep a button for
 a mouse); a tap outside a focused TextInput keeps the keyboard, as on native;
 accessibilityRole="search" renders role="searchbox" (react-native-web: the
-search landmark; use role="search" for the landmark).
+search landmark; use role="search" for the landmark); text follows the user's
+font-size setting (react-native-web: px; `--rn-font-unit: 1px` keeps px).
 Messages: "react-native-web is not installed" (Expo's CLI): ignore it, and
 don't install react-native-web. "Unable to resolve react-native-web/dist/..."
 (Metro): a library imports a react-native-web internal file. "Cannot find
@@ -433,12 +434,12 @@ Text
 - A Text inside a Text takes the font, color, alignment, and decoration of
   its parent. As on native, a View between the two ends that.
 - numberOfLines 1 ends the line with an ellipsis. A larger number clamps.
-- Font scaling is opt-in: with `:root { --rn-font-unit: 0.0625rem }`, a numeric
-  fontSize and lineHeight of Text and TextInput scale with the root font size
-  (fontSize 16 is 1rem), and so does the default size, 14. allowFontScaling
-  false keeps px. maxFontSizeMultiplier of 1 or more caps the scale. A nested
-  Text inherits both. Without the opt-in, sizes are px. With the opt-in, a
-  font-size on <html> (such as 62.5%) changes all text.
+- Font scaling, as on native: a numeric fontSize and lineHeight of Text and
+  TextInput scale with the root font size (fontSize 16 is 1rem), and so do the
+  default size, 14, and the text of Alert. allowFontScaling false keeps px.
+  maxFontSizeMultiplier of 1 or more caps the scale. A nested Text inherits
+  both. A font-size on <html> (such as 62.5%) changes all text.
+  `:root { --rn-font-unit: 1px }` keeps each size in px.
 - ellipsizeMode: tail and clip. head and middle show the ellipsis at the end.
 - selectable is true by default on the web (false on native).
 - onPress, onPressIn, onPressOut, onLongPress, and pressRetentionOffset work
@@ -875,7 +876,8 @@ StatusBar
   from Appearance or userInterfaceStyle). All buttons show, in order; with
   three, the first sits at the start. No buttons or [] give OK. A press closes
   the alert, then calls onPress(). style 'destructive' is red text. Focus:
-  isPreferred, else the cancel button, else the first.
+  isPreferred, else the cancel button, else the first. The text follows the
+  user's font-size setting; the padding doesn't.
 - Alert: Escape (and Chrome's Android back gesture) presses the style
   'cancel' button. Without one, Escape and a click outside close the alert
   only with cancelable: true, then onDismiss runs. A new alert goes on top.

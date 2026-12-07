@@ -47,6 +47,8 @@ The alert is a `<dialog role="alertdialog">` that opens with `showModal()`. Scre
 
 The look of Android's alert: a white card with a shadow over a dim layer, a 20 px title, a 16 px message, and text buttons in teal. In the dark scheme, the card is dark gray. The scheme follows [`Appearance`](/appearance). `userInterfaceStyle: 'light'` or `'dark'` sets it for one alert.
 
+The text follows the user's font-size setting, as on native. The padding and the margins don't. See [Font scaling](/text#font-scaling).
+
 A new alert goes on top of the alert before it. Each one closes on its own.
 
 ## Options
