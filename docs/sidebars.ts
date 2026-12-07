@@ -21,7 +21,7 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'SEO',
       collapsed: false,
-      items: ['seo/why', 'seo/checklist', 'seo/limits', 'seo'],
+      items: ['seo/why', 'seo/checklist', 'seo/api', 'seo/limits', 'seo'],
     },
     {
       type: 'category',

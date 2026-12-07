@@ -1,14 +1,13 @@
 # @rootnative/seo — SEO for a React Native web export
 
-> Version: 0.0.6
-> Peer deps (/react and /expo-router only): react >=19.3.0 <20.0.0, react-native >=0.88.0 <0.89.0
-> Optional peer dep (/expo-router only): expo-router >=57.0.0
+> Peer deps (/react, /expo-router, /dom, /expo-image): react >=19.3.0 <20.0.0, react-native >=0.88.0 <0.89.0
+> Optional peer deps: expo-router >=57.0.0 (/expo-router), expo-image >=57.0.0 (/expo-image)
 > The core and /schema entries have no dependency; /node runs in Node only.
 
-What a search engine and a link preview read from a React Native web app: the document head, the structured data, the heading outline, the image text, the HTML shell, the sitemap, and the robots file. Docs: https://rootnative.org/ui/seo/why
+What a search engine and a link preview read from a React Native web app: the document head, the structured data, the heading outline, the image text, the HTML shell, the sitemap, and the robots file. Docs: https://rootnative.org/web/seo/why
 
 ```bash
-pnpm add @rootnative/seo
+npm install @rootnative/seo
 ```
 
 ## The checklist, in order
@@ -17,7 +16,7 @@ pnpm add @rootnative/seo
 2. **Links as `Link`.** `Link` from expo-router renders `<a href>`. A `Pressable` with `router.push` renders a `<div>`, and a `Button` with `Linking.openURL` renders a `<button>`; a crawler follows neither. Put a component inside `<Link href asChild>`. On the web `Link` opens an external URL in the same tab; for a new tab pass `hrefAttrs={{ target: '_blank', rel: 'noopener' }}` to the component, because under `asChild` `Link` gives `target` to the child as a plain prop, which react-native-web drops.
 3. **The head on every page.** `defineSite` once, `SeoProvider` at the root, `PageHead` on each screen, and `<RouteHead defaults={fn} />` after the navigator for the screen that has none: `defaults` maps the pathname to a `PageMeta`, and a `PageHead` on the route wins the whole page. A page with no `url` gets no canonical link and no share card, which is correct for a `noindex` overlay. A page in more than one language passes the same `alternates` list (`{ lang, url }[]`, every version, itself included) to the `PageHead` of each version. `rootnative-seo dist` sets `lang` on `<html>` of each version from its `hreflang` link to itself (else `og:locale`), and `PageHead` sets it after hydration; a server export keeps the `lang` of the shell until hydration. **Expo SDK 58 and later:** the static export writes the head from the `generateMetadata` export of the route, not from `PageHead`, so each route also exports `generateMetadata(_request, params)` that returns `toMetadata(site, meta)` with the same `meta` (the request is `undefined` in a static render). Keep the `PageHead`: it writes the JSON-LD and the head after a client navigation. `RouteHead` writes nothing into an SDK 58 static page, and Expo Router reads `generateMetadata` from the route file only, not from a layout. A static export doesn't call the `generateMetadata` of `+not-found` (Expo skips internal routes): write that head into the file after the export with `headTagsHtml(toHeadTags(site, meta))`; a server export renders it. A custom `app/+html.tsx` must render `headNodes` and `bodyNodes` from `useServerDocumentContext()` (`expo-router/html`), or the page has no metadata, no CSS and no JS.
 4. **Robots and sitemap.** Run `rootnative-seo dist` in the deploy step, after the export. It lists every exported page that has a canonical link under the site and no `noindex`, writes `sitemap.xml` and `robots.txt`, prints each page it leaves out with the reason, and sets `lang` on `<html>` of each page in another language than the shell (`--no-lang` skips it). `robots.txt` is read at the origin root only.
-5. **Headings and `alt`.** `Typography` takes `level` (1..6) and renders `<h1>`..`<h6>`; a display or headline variant with no `level` is a plain element on the web. `Heading` from `/react` does the same for an app without `@rootnative/components`. One `<h1>` per page: the `AppBar` title is level 1 by default (`titleLevel` changes it), so put app headings at level 2 and below. Landmarks from `role`: one `<View role="main">` around the navigator in the root layout; `AppBar` is the `banner` and `NavigationBar`, `NavigationRail`, and the standard `NavigationDrawer` are `navigation` on their own; the standard `SideSheet` is `complementary`. Set `lang` on `<html>` in `app/+html.tsx`; a page in another language gets its own, see 3. For an image a crawler must see, `Picture` from `/expo-image`: a plain `<img>` with `alt`, `width` and `height` on the web, `expo-image` on native. On an `expo-image` that stays, set both `alt` and `accessibilityLabel` and the `og:image` fallback; `imageLabel` builds the text.
+5. **Headings and `alt`.** `Heading` from `/react` takes `level` (1..6) and renders `<h1>`..`<h6>` on the web. One `<h1>` per page: a header title of a navigator is an `<h1>` too, so put app headings at level 2 and below, or hide the header. Landmarks from `role`: one `<View role="main">` around the navigator in the root layout; give the app bar `role="banner"` and the navigation `role="navigation"`. Set `lang` on `<html>` in `app/+html.tsx`; a page in another language gets its own, see 3. For an image a crawler must see, `Picture` from `/expo-image`: a plain `<img>` with `alt`, `width` and `height` on the web, `expo-image` on native. On an `expo-image` that stays, set both `alt` and `accessibilityLabel` and the `og:image` fallback; `imageLabel` builds the text.
 6. **JSON-LD.** The builders in `@rootnative/seo/schema`; pass the result in `jsonLd`. An empty field is never written. `PageHead` writes the scripts into the page body, on every SDK.
 7. **Bundle and preconnect.** `shellTags` in `app/+html.tsx` with a `preconnect` per origin the first paint needs.
 8. **The small tags.** Theme colour, icons and the manifest, through `shellTags` and `writeManifest`. An app with a light, dark and system choice also calls `useBrowserThemeColor` with the background that renders.
@@ -27,8 +26,26 @@ Check the export before you deploy: `rootnative-seo audit dist` reads every page
 ## `@rootnative/seo` — core (no dependency)
 
 ```ts
-import { defineSite, toHeadTags, toMetadata, pageLang, clipDescription, isoDuration, serializeJsonLd, resolveUrl } from '@rootnative/seo'
-import type { PageMeta, PageMetadata, PageAlternate, SiteConfig, Site, HeadTag, JsonLd, OpenGraphType } from '@rootnative/seo'
+import {
+  defineSite,
+  toHeadTags,
+  toMetadata,
+  pageLang,
+  clipDescription,
+  isoDuration,
+  serializeJsonLd,
+  resolveUrl,
+} from '@rootnative/seo'
+import type {
+  PageMeta,
+  PageMetadata,
+  PageAlternate,
+  SiteConfig,
+  Site,
+  HeadTag,
+  JsonLd,
+  OpenGraphType,
+} from '@rootnative/seo'
 ```
 
 - `defineSite(config: SiteConfig): Site` — fills the defaults. Throws on an empty `name` or a relative `url`. Strips a trailing slash from `url`.
@@ -66,7 +83,7 @@ Each returns a `JsonLd` with `@context: 'https://schema.org'` and `@type` set. E
 
 - `<SeoProvider site={site}>` — gives every `PageHead` and `RouteHead` below it the site, and tracks which route a `PageHead` claims.
 - `useSite(site?)` — the site for the tree. A `site` argument wins. Throws with no provider and no argument.
-- `<Heading level={1..6} as={Component}>` — renders the given text component (default RN `Text`) with `accessibilityRole="header"` and `aria-level`. On the web react-native-web writes `<h1>`..`<h6>`. Generic: `<Heading<TypographyProps> level={2} as={Typography} variant="titleMedium">`. The wrapped component's own `as`, `role`, `accessibilityRole` and `aria-level` props are omitted.
+- `<Heading level={1..6} as={Component}>` — renders the given text component (default RN `Text`) with `accessibilityRole="header"` and `aria-level`. On the web it renders `<h1>`..`<h6>`. Generic: `<Heading<P> level={2} as={MyText}>` takes the props `P` of `MyText`. The wrapped component's own `as`, `role`, `accessibilityRole` and `aria-level` props are omitted.
 - `imageLabel(kind, subject?)` — `imageLabel('Poster', 'Dune')` → `'Dune poster'`. Set the result as both `alt` and `accessibilityLabel` on `expo-image` (its web `alt` comes from `accessibilityLabel`).
 - `useBrowserThemeColor(color: string | undefined)` — sets the browser toolbar colour after hydration, so it follows the mode the user picks in the app and not only the system scheme. Call it once near the root, inside the theme provider, with the background of the theme that renders. It sets the `content` of each `theme-color` tag in the head (the `{ light, dark }` pair of `shellTags` included) and puts the old values back on unmount; with no tag it adds one. `undefined` changes nothing. Native and a server do nothing. Keep the static tags of `shellTags`: they give the first paint and a page with no JavaScript their colour.
 
@@ -79,11 +96,11 @@ Each returns a `JsonLd` with `@context: 'https://schema.org'` and `@type` set. E
 
 ## `@rootnative/seo/dom` — peers: react, react-native; no router
 
-- `<PageHead {...meta} site? active?>` — the same `PageMeta` props as the Expo Router `PageHead`, for an app with no Expo Router: React Navigation on react-native-web, a Vite build, an Electron renderer. Writes the `toHeadTags` records to `document.head` in an effect and takes them out on unmount, so the two adapters write the same head. A tag of the same name, property or `rel` that was there before, from the template or from a screen below, is taken out while this head is on and put back when it goes, and the `hreflang` links go as one set, so no language of the head below stays: a screen mounted over another wins, and the one below gets its head back. `active={false}` takes the head out for a screen that stays mounted behind another; a React Navigation screen passes `useIsFocused()`. Native renders `null`. An effect never runs on a server, so a static file gets its head from `headTagsHtml` at build time.
+- `<PageHead {...meta} site? active?>` — the same `PageMeta` props as the Expo Router `PageHead`, for an app with no Expo Router: React Navigation on the web, a Vite build, an Electron renderer. Writes the `toHeadTags` records to `document.head` in an effect and takes them out on unmount, so the two adapters write the same head. A tag of the same name, property or `rel` that was there before, from the template or from a screen below, is taken out while this head is on and put back when it goes, and the `hreflang` links go as one set, so no language of the head below stays: a screen mounted over another wins, and the one below gets its head back. `active={false}` takes the head out for a screen that stays mounted behind another; a React Navigation screen passes `useIsFocused()`. Native renders `null`. An effect never runs on a server, so a static file gets its head from `headTagsHtml` at build time.
 
 ## `@rootnative/seo/expo-image` — optional peer: expo-image `>=57.0.0`
 
-- `<Picture source alt width height srcSet? sizes? contentFit? loading? fetchPriority? site? style? testID?>` — an image a crawler sees. On the web a plain `<img>` with `src`, `alt`, `width`, `height`, `loading` (default `lazy`), `decoding="async"` and `object-fit` from `contentFit` (default `cover`); on native `expo-image` with `alt` and `accessibilityLabel`. `srcSet` lists more files of the image as `{ source, width }`, with the width in pixels: the web writes `srcset` and `sizes`, so the browser picks a file by the shown width and the pixel density before any script runs, and native gives the files to `expo-image` in place of `source`, which picks one by the view size and the screen scale. Pass `sizes` with `srcSet`, for example `'160px'`; without it the browser takes `100vw`. `fetchPriority="high"` on the hero image, the one the page is built around: the web writes `fetchpriority`, so the browser starts that download before layout, and native gives `expo-image` the value as `priority`. `source` is absolute, or a path under the site URL like `PageMeta.image`: the web gets the path under the host, native the absolute URL, and a relative one needs the site from `SeoProvider` or the `site` prop. `style` is a React Native image style that comes after the `width` and `height` box, so a size in `style` wins; set a side to `undefined` to let `flex` or `aspectRatio` size it. The web lays out the `<img>` as a react-native-web view, and flattens the style to CSS. `alt=""` marks a decorative image.
+- `<Picture source alt width height srcSet? sizes? contentFit? loading? fetchPriority? site? style? testID?>` — an image a crawler sees. On the web a plain `<img>` with `src`, `alt`, `width`, `height`, `loading` (default `lazy`), `decoding="async"` and `object-fit` from `contentFit` (default `cover`); on native `expo-image` with `alt` and `accessibilityLabel`. `srcSet` lists more files of the image as `{ source, width }`, with the width in pixels: the web writes `srcset` and `sizes`, so the browser picks a file by the shown width and the pixel density before any script runs, and native gives the files to `expo-image` in place of `source`, which picks one by the view size and the screen scale. Pass `sizes` with `srcSet`, for example `'160px'`; without it the browser takes `100vw`. `fetchPriority="high"` on the hero image, the one the page is built around: the web writes `fetchpriority`, so the browser starts that download before layout, and native gives `expo-image` the value as `priority`. `source` is absolute, or a path under the site URL like `PageMeta.image`: the web gets the path under the host, native the absolute URL, and a relative one needs the site from `SeoProvider` or the `site` prop. `style` is a React Native image style that comes after the `width` and `height` box, so a size in `style` wins; set a side to `undefined` to let `flex` or `aspectRatio` size it. The web lays out the `<img>` as a React Native view, and flattens the style to CSS. `alt=""` marks a decorative image.
 
 ## `@rootnative/seo/node` — Node only, no peer
 

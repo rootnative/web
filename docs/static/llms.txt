@@ -1099,3 +1099,8 @@ array), children (extra meta, link, and title elements).
 - Use one Head per page. React doesn't merge two.
 - Its tags go away when it unmounts.
 - The JSON-LD script stays in the body. A < in the data is escaped.
+
+For the head of each page from one meta object, the JSON-LD builders, the
+sitemap, robots.txt, and a check of the export, use the @rootnative/seo
+package. It has its own llms.txt: node_modules/@rootnative/seo/llms.txt.
+Docs: https://rootnative.org/web/seo/why

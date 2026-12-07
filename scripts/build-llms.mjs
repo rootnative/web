@@ -2,11 +2,15 @@
 // - docs/static/llms.txt is written by hand. This script copies it to packages/web/llms.txt, so an
 //   agent can read the API of the installed version in node_modules.
 // - docs/static/llms-full.txt holds every page of docs/docs, in sidebar order.
+// - docs/docs/seo/api.md and packages/seo/llms.txt come from the text of scripts/seo-llms.mjs. The
+//   API page goes first: llms-full.txt reads it from the disk.
 // With --check, it writes nothing and fails when a generated file doesn't match. CI runs that.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { seoApiPage, seoLlms } from './seo-llms.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pagesDir = join(root, 'docs', 'docs')
@@ -73,11 +77,13 @@ function buildFull() {
 }
 
 const outputs = [
+  { path: 'docs/docs/seo/api.md', build: seoApiPage },
   { path: 'docs/static/llms-full.txt', build: buildFull },
   {
     path: 'packages/web/llms.txt',
     build: () => readFileSync(join(root, 'docs', 'static', 'llms.txt'), 'utf8'),
   },
+  { path: 'packages/seo/llms.txt', build: seoLlms },
 ]
 
 if (process.argv.includes('--check')) {

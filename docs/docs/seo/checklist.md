@@ -129,8 +129,8 @@ import { Pressable, Text } from 'react-native'
 ```
 
 On the web, `Link` opens an external URL in the same tab. `hrefAttrs` opens it
-in a new tab. `<Link target="_blank">` doesn't work under `asChild`. See
-[`hrefAttrs`](/compat).
+in a new tab on both web runtimes. On react-native-web, `<Link target="_blank">`
+doesn't work under `asChild`. See [`hrefAttrs`](/compat).
 
 ## 3. The head on every page
 
