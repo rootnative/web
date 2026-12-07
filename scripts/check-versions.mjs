@@ -2,8 +2,8 @@
 // - packages/web/CHANGELOG.md has a `## [<version>] - <date>` section, and its link footer has a
 //   line for each release up to that version.
 // - The Status page names the version in its "The latest release is" line.
-// - packages/web-expo and packages/web-metro have the same version, because the three packages
-//   release together.
+// - packages/web-expo, packages/web-metro, and packages/seo have the same version, because the
+//   packages release together.
 // - Their CHANGELOGs have the same section and footer, from the first release of each package on.
 //   Before that release, a CHANGELOG has only Unreleased. check-release.mjs requires the section in
 //   a release.
@@ -101,11 +101,11 @@ const checkChangelog = (changelogPath, { firstReleasePending }) => {
 
 checkChangelog('packages/web/CHANGELOG.md', { firstReleasePending: false })
 
-for (const name of ['web-expo', 'web-metro']) {
+for (const name of ['web-expo', 'web-metro', 'seo']) {
   const otherVersion = JSON.parse(read(`packages/${name}/package.json`)).version
   if (otherVersion !== version) {
     problems.push(
-      `packages/${name}/package.json has ${otherVersion}, and packages/web/package.json has ${version}. The three packages release together at one version.`,
+      `packages/${name}/package.json has ${otherVersion}, and packages/web/package.json has ${version}. The packages release together at one version.`,
     )
   }
   checkChangelog(`packages/${name}/CHANGELOG.md`, { firstReleasePending: true })

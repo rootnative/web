@@ -1,4 +1,4 @@
-// Checks the npm tarballs of the three published packages against their manifests. Run it after
+// Checks the npm tarballs of the four published packages against their manifests. Run it after
 // `pnpm build`.
 // packages/web:
 // - each `exports` target is in the tarball, and each JavaScript entry has its .d.ts beside it,
@@ -12,12 +12,17 @@
 // - each `@rootnative/web/internal/*.js` file that the facade imports is in the tarball of
 //   packages/web. The build of the runtime emits no file for a module that only re-exports, so a
 //   path can be in src/ and not in dist/.
+// packages/seo:
+// - each target of `exports` (with each condition), `bin`, and `typesVersions` is in the tarball,
+// - package.json, LICENSE, README.md, CHANGELOG.md, and llms.txt are in it, and nothing from src/,
+// - the build calls `createContext` as many times as the source, so each React context is in one
+//   shared chunk. A second copy splits a provider from the components that read it.
 // All: no test file.
 // It lists the files with `npm pack --dry-run --ignore-scripts`: the same packer as
 // `npm stage publish`, but it builds nothing and writes no tarball.
 
 import { execFileSync } from 'node:child_process'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -53,6 +58,8 @@ const requireFiles = (name, files, required) => {
     }
   }
 }
+
+const contextCalls = (text) => (text.match(/\bcreateContext\s*[<(]/g) ?? []).length
 
 // packages/web
 {
@@ -140,6 +147,48 @@ for (const [name, ownFiles] of [
   }
   summaries.push(
     `${manifest.name}@${manifest.version}: ${files.size} files and each built file and each import of the runtime`,
+  )
+}
+
+// packages/seo
+{
+  const { manifest, files } = pack('seo')
+  const packageDir = join(packagesDir, 'seo')
+  const targets = (value) =>
+    typeof value === 'string' ? [value] : Object.values(value).flatMap(targets)
+  const paths = [
+    ...Object.values(manifest.exports).flatMap(targets),
+    ...Object.values(manifest.bin),
+    ...Object.values(manifest.typesVersions['*']).flat(),
+  ].map((path) => path.replace(/^\.\//, ''))
+  requireFiles('seo', files, [
+    ...new Set(paths),
+    'LICENSE',
+    'README.md',
+    'CHANGELOG.md',
+    'llms.txt',
+  ])
+  const sources = [...files].filter((path) => /^(src|scripts|test)\//.test(path))
+  if (sources.length > 0) {
+    problems.push(`The tarball of seo has files of the repo: ${sources.join(', ')}.`)
+  }
+
+  const inSource = readdirSync(join(packageDir, 'src'), { recursive: true })
+    .filter((file) => /\.tsx?$/.test(file) && !file.includes('__tests__'))
+    .reduce(
+      (sum, file) => sum + contextCalls(readFileSync(join(packageDir, 'src', file), 'utf8')),
+      0,
+    )
+  const inBuild = [...files]
+    .filter((path) => path.endsWith('.mjs'))
+    .reduce((sum, path) => sum + contextCalls(readFileSync(join(packageDir, path), 'utf8')), 0)
+  if (inBuild !== inSource) {
+    problems.push(
+      `The build of seo calls createContext ${inBuild} times, and the source ${inSource} times. Keep each context in one shared chunk: see tsdown.config.mts.`,
+    )
+  }
+  summaries.push(
+    `${manifest.name}@${manifest.version}: ${files.size} files, every export, and each context once`,
   )
 }
 

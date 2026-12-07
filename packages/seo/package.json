@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/seo",
-  "version": "0.0.6",
+  "version": "0.0.14",
   "description": "Search-engine metadata for a React Native web export — head tags, JSON-LD builders, headings, HTML shell, sitemap, and robots.",
   "private": false,
   "sideEffects": false,
@@ -83,7 +83,9 @@
   },
   "files": [
     "dist",
-    "llms.txt"
+    "llms.txt",
+    "LICENSE",
+    "CHANGELOG.md"
   ],
   "license": "MIT",
   "repository": {
@@ -92,6 +94,9 @@
     "directory": "packages/seo"
   },
   "homepage": "https://rootnative.org/web/",
+  "bugs": {
+    "url": "https://github.com/rootnative/web/issues"
+  },
   "keywords": [
     "react-native",
     "react-native-web",
