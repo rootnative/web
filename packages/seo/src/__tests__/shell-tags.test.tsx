@@ -27,18 +27,12 @@ describe('shellTags', () => {
     })
     expect(out).toContain('<meta name="theme-color" content="#4C0519"/>')
     expect(out).toContain('<link rel="icon" href="/ui/demo/favicon.ico"/>')
-    expect(out).toContain(
-      '<link rel="apple-touch-icon" href="/ui/demo/apple-touch-icon.png"/>',
-    )
-    expect(out).toContain(
-      '<link rel="manifest" href="/ui/demo/manifest.webmanifest"/>',
-    )
+    expect(out).toContain('<link rel="apple-touch-icon" href="/ui/demo/apple-touch-icon.png"/>')
+    expect(out).toContain('<link rel="manifest" href="/ui/demo/manifest.webmanifest"/>')
     expect(out).toContain(
       '<link rel="preconnect" href="https://api.example.com" crossorigin="anonymous"/>',
     )
-    expect(out).toContain(
-      '<link rel="preconnect" href="https://cdn.example.com"/>',
-    )
+    expect(out).toContain('<link rel="preconnect" href="https://cdn.example.com"/>')
   })
 
   it('writes one theme-color tag for each scheme with the object form', () => {

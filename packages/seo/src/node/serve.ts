@@ -55,9 +55,7 @@ function trimSlashes(path: string): string {
 
 /** The base path of the site from the canonical link of `index.html`, or ``. */
 export async function basePathOf(outDir: string): Promise<string> {
-  const html = await readFile(join(outDir, 'index.html'), 'utf8').catch(
-    () => undefined,
-  )
+  const html = await readFile(join(outDir, 'index.html'), 'utf8').catch(() => undefined)
   const canonical = html === undefined ? undefined : readHead(html).canonical
   if (!canonical || !/^https?:\/\//.test(canonical)) return ''
   const path = trimSlashes(new URL(canonical).pathname)
@@ -72,9 +70,7 @@ export async function servedBasePath(
   pagesDir: string,
   basePath: string | undefined,
 ): Promise<string> {
-  const path = basePath
-    ? `/${trimSlashes(basePath)}`
-    : await basePathOf(pagesDir)
+  const path = basePath ? `/${trimSlashes(basePath)}` : await basePathOf(pagesDir)
   return path === '/' ? '' : path
 }
 
@@ -89,10 +85,7 @@ async function isFile(path: string): Promise<boolean> {
  * `<path>/index.html`. `undefined` when none exists or the path leaves
  * `outDir`.
  */
-async function fileFor(
-  outDir: string,
-  path: string,
-): Promise<string | undefined> {
+async function fileFor(outDir: string, path: string): Promise<string | undefined> {
   const root = resolve(outDir)
   const relative = trimSlashes(path)
   const candidates = relative
@@ -114,9 +107,7 @@ async function fileFor(
  * gets its own file only, as on a static host; the Expo server answers
  * every match with the route template. Close it when done.
  */
-export async function serveExport(
-  options: ServeExportOptions,
-): Promise<ExportServer> {
+export async function serveExport(options: ServeExportOptions): Promise<ExportServer> {
   const { outDir } = options
   const { pagesDir, filesDir } = await exportLayout(outDir)
   const base = await servedBasePath(pagesDir, options.basePath)
@@ -139,11 +130,8 @@ export async function serveExport(
       response.writeHead(400).end()
       return
     }
-    const underBase =
-      base === '' || path === base || path.startsWith(`${base}/`)
-    const file = underBase
-      ? await resolveRequest(path.slice(base.length))
-      : undefined
+    const underBase = base === '' || path === base || path.startsWith(`${base}/`)
+    const file = underBase ? await resolveRequest(path.slice(base.length)) : undefined
     if (file) {
       response.writeHead(200, {
         'Content-Type': TYPES[extname(file)] ?? 'application/octet-stream',
@@ -173,8 +161,7 @@ export async function serveExport(
   return {
     origin,
     basePath: base,
-    urlOf: (route) =>
-      `${origin}${base}${route.startsWith('/') ? route : `/${route}`}`,
+    urlOf: (route) => `${origin}${base}${route.startsWith('/') ? route : `/${route}`}`,
     close: () =>
       new Promise<void>((done, fail) => {
         server.close((error) => (error ? fail(error) : done()))

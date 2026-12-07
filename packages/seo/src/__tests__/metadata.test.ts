@@ -96,9 +96,7 @@ function fromHeadTags(tags: HeadTag[]): string[] {
 
 function fromMetadata(meta: PageMeta): string[] {
   return serializeMetadataToTags(toMetadata(site, meta)).map((tag) =>
-    tag.tagName === 'title'
-      ? `title ${tag.content}`
-      : line(tag.tagName, tag.attributes),
+    tag.tagName === 'title' ? `title ${tag.content}` : line(tag.tagName, tag.attributes),
   )
 }
 
@@ -115,11 +113,8 @@ describe('toMetadata', () => {
 
   it('keeps the order of the hreflang links', () => {
     const meta = PAGES['every field']!
-    const hreflangs = (lines: string[]) =>
-      lines.filter((entry) => entry.includes('hreflang='))
-    expect(hreflangs(fromMetadata(meta))).toEqual(
-      hreflangs(fromHeadTags(toHeadTags(site, meta))),
-    )
+    const hreflangs = (lines: string[]) => lines.filter((entry) => entry.includes('hreflang='))
+    expect(hreflangs(fromMetadata(meta))).toEqual(hreflangs(fromHeadTags(toHeadTags(site, meta))))
   })
 
   it('returns the Metadata shape of a page with every field', () => {

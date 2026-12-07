@@ -18,11 +18,5 @@ export default defineConfig({
   splitting: true,
   outDir: 'dist',
   clean: true,
-  external: [
-    'react',
-    'react-native',
-    'expo-router',
-    'expo-router/head',
-    'expo-image',
-  ],
+  external: ['react', 'react-native', 'expo-router', 'expo-router/head', 'expo-image'],
 })

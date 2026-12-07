@@ -13,8 +13,7 @@ function meta(tags: HeadTag[], key: string): string | undefined {
   const hit = tags.find(
     (tag) =>
       tag.tag === 'meta' &&
-      (('name' in tag && tag.name === key) ||
-        ('property' in tag && tag.property === key)),
+      (('name' in tag && tag.name === key) || ('property' in tag && tag.property === key)),
   )
   return hit && 'content' in hit ? hit.content : undefined
 }
@@ -23,8 +22,7 @@ function count(tags: HeadTag[], key: string): number {
   return tags.filter(
     (tag) =>
       tag.tag === 'meta' &&
-      (('name' in tag && tag.name === key) ||
-        ('property' in tag && tag.property === key)),
+      (('name' in tag && tag.name === key) || ('property' in tag && tag.property === key)),
   ).length
 }
 
@@ -53,15 +51,9 @@ describe('defineSite', () => {
 
 describe('resolveUrl', () => {
   it('joins a path under the site and passes an absolute url through', () => {
-    expect(resolveUrl(site, '/movies/1')).toBe(
-      'https://example.com/app/movies/1',
-    )
-    expect(resolveUrl(site, 'movies/1')).toBe(
-      'https://example.com/app/movies/1',
-    )
-    expect(resolveUrl(site, 'https://cdn.example.com/a.jpg')).toBe(
-      'https://cdn.example.com/a.jpg',
-    )
+    expect(resolveUrl(site, '/movies/1')).toBe('https://example.com/app/movies/1')
+    expect(resolveUrl(site, 'movies/1')).toBe('https://example.com/app/movies/1')
+    expect(resolveUrl(site, 'https://cdn.example.com/a.jpg')).toBe('https://cdn.example.com/a.jpg')
   })
 })
 
@@ -75,9 +67,7 @@ describe('toHeadTags', () => {
       imageSize: { width: 1200, height: 630 },
       imageAlt: 'Dune poster',
       type: 'video.movie',
-      jsonLd: [
-        movie({ name: 'Dune', url: 'https://example.com/app/movies/1' }),
-      ],
+      jsonLd: [movie({ name: 'Dune', url: 'https://example.com/app/movies/1' })],
     })
 
     expect(tags[0]).toEqual({ tag: 'title', text: 'Dune | Trek' })
@@ -92,25 +82,19 @@ describe('toHeadTags', () => {
     expect(meta(tags, 'og:title')).toBe('Dune')
     expect(meta(tags, 'og:url')).toBe('https://example.com/app/movies/1')
     expect(meta(tags, 'og:locale')).toBe('en_GB')
-    expect(meta(tags, 'og:image')).toBe(
-      'https://example.com/app/posters/dune.jpg',
-    )
+    expect(meta(tags, 'og:image')).toBe('https://example.com/app/posters/dune.jpg')
     expect(meta(tags, 'og:image:width')).toBe('1200')
     expect(meta(tags, 'og:image:height')).toBe('630')
     expect(meta(tags, 'og:image:alt')).toBe('Dune poster')
     expect(meta(tags, 'twitter:card')).toBe('summary_large_image')
     expect(meta(tags, 'twitter:site')).toBe('@trek')
     expect(meta(tags, 'twitter:title')).toBe('Dune')
-    expect(meta(tags, 'twitter:image')).toBe(
-      'https://example.com/app/posters/dune.jpg',
-    )
+    expect(meta(tags, 'twitter:image')).toBe('https://example.com/app/posters/dune.jpg')
     expect(meta(tags, 'robots')).toBeUndefined()
 
     const scripts = tags.filter((tag) => tag.tag === 'script')
     expect(scripts).toHaveLength(1)
-    expect(JSON.parse((scripts[0] as { text: string }).text)['@type']).toBe(
-      'Movie',
-    )
+    expect(JSON.parse((scripts[0] as { text: string }).text)['@type']).toBe('Movie')
   })
 
   it('writes each tag once', () => {
@@ -227,9 +211,7 @@ describe('toHeadTags', () => {
     const script = tags.find((tag) => tag.tag === 'script') as { text: string }
     expect(script.text).not.toContain('</script>')
     expect(script.text).toContain('\\u003c/script>')
-    expect(JSON.parse(script.text).name).toBe(
-      '</script><script>alert(1)</script>',
-    )
+    expect(JSON.parse(script.text).name).toBe('</script><script>alert(1)</script>')
   })
 
   it('uses the page locale over the site locale', () => {
@@ -252,9 +234,7 @@ describe('toHeadTags alternates', () => {
         { lang: 'fr', url: 'https://fr.example.com/movies/1' },
       ],
     })
-    const canonical = tags.findIndex(
-      (tag) => tag.tag === 'link' && tag.rel === 'canonical',
-    )
+    const canonical = tags.findIndex((tag) => tag.tag === 'link' && tag.rel === 'canonical')
     expect(tags.slice(canonical + 1, canonical + 5)).toEqual([
       {
         tag: 'link',
@@ -293,20 +273,14 @@ describe('toHeadTags alternates', () => {
         { lang: 'X-Default', url: '/choose-language' },
       ],
     })
-    expect(links(tags).map((tag) => 'hreflang' in tag && tag.hreflang)).toEqual(
-      ['en', 'X-Default'],
-    )
+    expect(links(tags).map((tag) => 'hreflang' in tag && tag.hreflang)).toEqual(['en', 'X-Default'])
   })
 
   it('writes no hreflang link for a page with no url, or with no entry', () => {
     const alternates = [{ lang: 'en', url: '/movies/1' }]
     expect(links(toHeadTags(site, { title: 'x', alternates }))).toEqual([])
-    expect(
-      links(toHeadTags(site, { title: 'x', url: '/x', alternates: [] })),
-    ).toEqual([])
-    const canonical = toHeadTags(site, { title: 'x', url: '/x' }).find(
-      (tag) => tag.tag === 'link',
-    )
+    expect(links(toHeadTags(site, { title: 'x', url: '/x', alternates: [] }))).toEqual([])
+    const canonical = toHeadTags(site, { title: 'x', url: '/x' }).find((tag) => tag.tag === 'link')
     expect(canonical).not.toHaveProperty('hreflang')
   })
 })
@@ -318,9 +292,7 @@ describe('pageLang', () => {
   ]
 
   it('takes the hreflang entry that points at the page itself', () => {
-    expect(
-      pageLang(site, { title: 'A', url: '/de/about', alternates: versions }),
-    ).toBe('de')
+    expect(pageLang(site, { title: 'A', url: '/de/about', alternates: versions })).toBe('de')
     expect(
       pageLang(site, {
         title: 'A',

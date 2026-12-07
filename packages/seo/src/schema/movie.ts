@@ -26,10 +26,7 @@ export function movie(input: MovieInput): JsonLd {
     description: input.description,
     datePublished: input.datePublished,
     genre: input.genre,
-    duration:
-      input.durationMinutes === undefined
-        ? undefined
-        : isoDuration(input.durationMinutes),
+    duration: input.durationMinutes === undefined ? undefined : isoDuration(input.durationMinutes),
     actor: input.actors?.map(personRef),
     director: personRef(input.director),
     aggregateRating: aggregateRating(input.rating),

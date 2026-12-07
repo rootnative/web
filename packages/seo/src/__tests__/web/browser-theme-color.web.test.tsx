@@ -10,9 +10,7 @@ function ToolbarColor({ color }: { color: string | undefined }) {
 }
 
 function themeColorTags(): Array<{ media: string | null; content: string }> {
-  return Array.from(
-    document.head.querySelectorAll('meta[name="theme-color"]'),
-  ).map((tag) => ({
+  return Array.from(document.head.querySelectorAll('meta[name="theme-color"]')).map((tag) => ({
     media: tag.getAttribute('media'),
     content: tag.getAttribute('content') ?? '',
   }))
@@ -24,9 +22,7 @@ const lightPair = [
 ]
 
 afterEach(() => {
-  document.head
-    .querySelectorAll('meta[name="theme-color"]')
-    .forEach((tag) => tag.remove())
+  document.head.querySelectorAll('meta[name="theme-color"]').forEach((tag) => tag.remove())
 })
 
 describe('useBrowserThemeColor', () => {
@@ -56,10 +52,7 @@ describe('useBrowserThemeColor', () => {
     it('follows a change of the colour', () => {
       const { rerender } = render(<ToolbarColor color={DARK} />)
       rerender(<ToolbarColor color="#123456" />)
-      expect(themeColorTags().map((tag) => tag.content)).toEqual([
-        '#123456',
-        '#123456',
-      ])
+      expect(themeColorTags().map((tag) => tag.content)).toEqual(['#123456', '#123456'])
     })
 
     it('changes nothing for undefined', () => {

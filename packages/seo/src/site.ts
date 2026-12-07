@@ -21,8 +21,7 @@ export function defineSite(config: SiteConfig): Site {
     url,
     locale: config.locale,
     titleTemplate:
-      config.titleTemplate ??
-      ((title) => (title === name ? title : `${title} | ${name}`)),
+      config.titleTemplate ?? ((title) => (title === name ? title : `${title} | ${name}`)),
     twitterSite: config.twitterSite,
     descriptionLimit: config.descriptionLimit ?? DEFAULT_DESCRIPTION_LIMIT,
   }

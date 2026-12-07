@@ -71,17 +71,11 @@ export function shellTags(options: ShellTagsOptions = {}): ReactElement[] {
   const { basePath } = options
   const tags: ReactElement[] = [
     <meta key="charset" charSet="utf-8" />,
-    <meta
-      key="viewport"
-      name="viewport"
-      content={options.viewport ?? DEFAULT_VIEWPORT}
-    />,
+    <meta key="viewport" name="viewport" content={options.viewport ?? DEFAULT_VIEWPORT} />,
     ...themeColorTags(options.themeColor),
   ]
   if (options.favicon) {
-    tags.push(
-      <link key="icon" rel="icon" href={withBase(basePath, options.favicon)} />,
-    )
+    tags.push(<link key="icon" rel="icon" href={withBase(basePath, options.favicon)} />)
   }
   if (options.appleTouchIcon) {
     tags.push(
@@ -93,13 +87,7 @@ export function shellTags(options: ShellTagsOptions = {}): ReactElement[] {
     )
   }
   if (options.manifest) {
-    tags.push(
-      <link
-        key="manifest"
-        rel="manifest"
-        href={withBase(basePath, options.manifest)}
-      />,
-    )
+    tags.push(<link key="manifest" rel="manifest" href={withBase(basePath, options.manifest)} />)
   }
   for (const origin of options.preconnect ?? []) {
     tags.push(

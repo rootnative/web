@@ -2,11 +2,7 @@ import { readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 import { auditExport, type AuditRule } from './audit'
 import { browseExport } from './browse'
-import {
-  writeSeoFiles,
-  type SkipReason,
-  type WriteSeoFilesOptions,
-} from './export'
+import { writeSeoFiles, type SkipReason, type WriteSeoFilesOptions } from './export'
 import { renderServerExport, type RenderSkip, type RouteParams } from './render'
 
 const USAGE = `Usage: rootnative-seo <outDir> [options]
@@ -94,10 +90,7 @@ const RENDER_SKIPS: Record<RenderSkip['reason'], string> = {
 type Output = { log: (line: string) => void; error: (line: string) => void }
 
 /** Runs the command with `argv` (no `node` and no script path) and returns the exit code. */
-export async function main(
-  argv: string[],
-  output: Output = console,
-): Promise<number> {
+export async function main(argv: string[], output: Output = console): Promise<number> {
   let parsed: ReturnType<typeof parse>
   try {
     parsed = parse(argv)
@@ -111,9 +104,7 @@ export async function main(
     return 0
   }
   const command =
-    positionals[0] === 'audit' ||
-    positionals[0] === 'browse' ||
-    positionals[0] === 'render'
+    positionals[0] === 'audit' || positionals[0] === 'browse' || positionals[0] === 'render'
       ? positionals[0]
       : 'write'
   const outDir = command === 'write' ? positionals[0] : positionals[1]
@@ -136,8 +127,7 @@ export async function main(
 
   try {
     let robots: WriteSeoFilesOptions['robots'] = !values['no-robots']
-    if (robots && values.sitemap?.length)
-      robots = { sitemapUrl: values.sitemap }
+    if (robots && values.sitemap?.length) robots = { sitemapUrl: values.sitemap }
     const result = await writeSeoFiles({
       outDir,
       siteUrl: values['site-url'],
@@ -179,16 +169,12 @@ export async function main(
 }
 
 /** The `--params` file: each route mapped to a list of params. */
-async function readParams(
-  file: string,
-): Promise<Record<string, RouteParams[]>> {
+async function readParams(file: string): Promise<Record<string, RouteParams[]>> {
   let parsed: unknown
   try {
     parsed = JSON.parse(await readFile(file, 'utf8'))
   } catch (error) {
-    throw new Error(
-      `--params: "${file}" is not a JSON file. ${(error as Error).message}`,
-    )
+    throw new Error(`--params: "${file}" is not a JSON file. ${(error as Error).message}`)
   }
   if (
     typeof parsed !== 'object' ||
@@ -214,9 +200,7 @@ async function runRender(
       origin: values.origin,
       params: values.params ? await readParams(values.params) : undefined,
     })
-    output.log(
-      `[rootnative-seo] render: ${pages(result.pages.length)} → ${result.pagesDir}`,
-    )
+    output.log(`[rootnative-seo] render: ${pages(result.pages.length)} → ${result.pagesDir}`)
     if (result.skipped.length) {
       output.log(
         `[rootnative-seo] ${result.skipped.length} ${result.skipped.length === 1 ? 'route gets' : 'routes get'} no page:`,
@@ -252,9 +236,7 @@ async function runAudit(
       ignore: ignore as AuditRule[],
     })
     if (result.problems.length === 0) {
-      output.log(
-        `[rootnative-seo] audit: ${pages(result.pages)} pass in ${outDir}`,
-      )
+      output.log(`[rootnative-seo] audit: ${pages(result.pages)} pass in ${outDir}`)
       return 0
     }
     output.error(

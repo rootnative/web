@@ -6,14 +6,7 @@ export type SitemapUrl = {
   loc: string
   /** ISO 8601 date or date-time. */
   lastmod?: string
-  changefreq?:
-    | 'always'
-    | 'hourly'
-    | 'daily'
-    | 'weekly'
-    | 'monthly'
-    | 'yearly'
-    | 'never'
+  changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
   /** Between 0 and 1. */
   priority?: number
   /**
@@ -48,11 +41,8 @@ function absolute(siteUrl: string, loc: string): string {
  */
 export function sitemapXml(options: SitemapOptions): string {
   const entries = options.urls.map((url) => {
-    const lines = [
-      `    <loc>${escapeXml(absolute(options.siteUrl, url.loc))}</loc>`,
-    ]
-    if (url.lastmod)
-      lines.push(`    <lastmod>${escapeXml(url.lastmod)}</lastmod>`)
+    const lines = [`    <loc>${escapeXml(absolute(options.siteUrl, url.loc))}</loc>`]
+    if (url.lastmod) lines.push(`    <lastmod>${escapeXml(url.lastmod)}</lastmod>`)
     if (url.changefreq) {
       lines.push(`    <changefreq>${url.changefreq}</changefreq>`)
     }
@@ -81,9 +71,5 @@ export function sitemapXml(options: SitemapOptions): string {
 
 /** Writes `sitemap.xml` into `outDir` and returns the file path. */
 export function writeSitemap(options: WriteSitemapOptions): Promise<string> {
-  return writeOutput(
-    options.outDir,
-    options.fileName ?? 'sitemap.xml',
-    sitemapXml(options),
-  )
+  return writeOutput(options.outDir, options.fileName ?? 'sitemap.xml', sitemapXml(options))
 }

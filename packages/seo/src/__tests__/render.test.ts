@@ -34,10 +34,7 @@ function page(head: string): string {
 const canonical = (href: string) => `<link rel="canonical" href="${href}"/>`
 const noindex = '<meta name="robots" content="noindex"/>'
 
-async function writeFiles(
-  root: string,
-  files: Record<string, string>,
-): Promise<void> {
+async function writeFiles(root: string, files: Record<string, string>): Promise<void> {
   for (const [file, content] of Object.entries(files)) {
     const path = join(root, file)
     await mkdir(dirname(path), { recursive: true })
@@ -109,12 +106,10 @@ describe('renderServerExport', () => {
       ['docs/guide/start.html', '/docs/guide/start', 200],
       ['+not-found.html', NOT_FOUND, 404],
     ])
-    expect(result.skipped).toEqual([
-      { page: '/tags/[tag]', reason: 'no-params' },
-    ])
-    expect(
-      await readFile(join(outDir, 'rendered', 'items', '42.html'), 'utf8'),
-    ).toContain(`${SITE}/items/42`)
+    expect(result.skipped).toEqual([{ page: '/tags/[tag]', reason: 'no-params' }])
+    expect(await readFile(join(outDir, 'rendered', 'items', '42.html'), 'utf8')).toContain(
+      `${SITE}/items/42`,
+    )
 
     // The other functions read the rendered pages, and write to client/.
     expect((await readExport(outDir)).map((p) => p.route)).toEqual([
@@ -147,9 +142,7 @@ describe('renderServerExport', () => {
     const origin = await startServer(ssr)
     await renderServerExport({ outDir, origin })
     await expect(stat(join(outDir, 'rendered', 'old.html'))).rejects.toThrow()
-    expect((await readExport(outDir)).map((p) => p.file)).toEqual([
-      'index.html',
-    ])
+    expect((await readExport(outDir)).map((p) => p.file)).toEqual(['index.html'])
   })
 
   it('skips a not-found page that another route answers', async () => {
@@ -179,9 +172,7 @@ describe('renderServerExport', () => {
       'renderServerExport: GET /about answered 500.',
     )
     await expect(stat(join(outDir, 'rendered'))).rejects.toThrow()
-    await expect(writeSeoFiles({ outDir })).rejects.toThrow(
-      'run `renderServerExport` first',
-    )
+    await expect(writeSeoFiles({ outDir })).rejects.toThrow('run `renderServerExport` first')
   })
 
   it('throws on a missing param and on a missing route manifest', async () => {
@@ -238,9 +229,9 @@ describe('renderServerExport', () => {
   it('throws when the project has no expo package', async () => {
     await writeServerExport({ htmlRoutes: [{ page: '/index' }] })
     project = await mkdtemp(join(tmpdir(), 'seo-render-project-'))
-    await expect(
-      renderServerExport({ outDir, projectRoot: project }),
-    ).rejects.toThrow('no `expo` package in')
+    await expect(renderServerExport({ outDir, projectRoot: project })).rejects.toThrow(
+      'no `expo` package in',
+    )
   })
 })
 
@@ -260,29 +251,22 @@ describe('rootnative-seo render', () => {
 
   it('renders with --origin and --params, and lists each route with no page', async () => {
     await writeServerExport({
-      htmlRoutes: [
-        { page: '/index' },
-        { page: '/items/[id]' },
-        { page: '/tags/[tag]' },
-      ],
+      htmlRoutes: [{ page: '/index' }, { page: '/items/[id]' }, { page: '/tags/[tag]' }],
       notFoundRoutes: [{ page: '/+not-found' }],
     })
     const params = join(outDir, 'params.json')
     await writeFile(params, '{"/items/[id]": [{"id": "42"}]}', 'utf8')
     const origin = await startServer(ssr)
     const run = capture()
-    expect(
-      await main(
-        ['render', outDir, '--origin', origin, '--params', params],
-        run.output,
-      ),
-    ).toBe(0)
+    expect(await main(['render', outDir, '--origin', origin, '--params', params], run.output)).toBe(
+      0,
+    )
     const text = run.lines.join('\n')
     expect(text).toContain(`3 pages → ${join(outDir, 'rendered')}`)
     expect(text).toContain('/tags/[tag]: a dynamic route with no entry')
-    expect(
-      await readFile(join(outDir, 'rendered', 'items', '42.html'), 'utf8'),
-    ).toContain(`${SITE}/items/42`)
+    expect(await readFile(join(outDir, 'rendered', 'items', '42.html'), 'utf8')).toContain(
+      `${SITE}/items/42`,
+    )
   })
 
   it('fails on a params file that is not a map of lists', async () => {
@@ -293,14 +277,7 @@ describe('rootnative-seo render', () => {
       const run = capture()
       expect(
         await main(
-          [
-            'render',
-            outDir,
-            '--origin',
-            'http://127.0.0.1:9',
-            '--params',
-            params,
-          ],
+          ['render', outDir, '--origin', 'http://127.0.0.1:9', '--params', params],
           run.output,
         ),
       ).toBe(1)

@@ -20,8 +20,7 @@ jest.mock('expo-router/head', () => {
     'vendor/react-helmet-async/lib',
   )
   const { Helmet, HelmetProvider } = require(helmetLib)
-  const Head = ({ children }) =>
-    React.createElement(Helmet, { defer: false }, children)
+  const Head = ({ children }) => React.createElement(Helmet, { defer: false }, children)
   Head.Provider = HelmetProvider
   return { __esModule: true, default: Head }
 })

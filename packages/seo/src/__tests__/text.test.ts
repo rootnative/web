@@ -22,9 +22,7 @@ describe('clipDescription', () => {
   })
 
   it('collapses line breaks and repeated spaces', () => {
-    expect(clipDescription('  one\n\ntwo   three\tfour ')).toBe(
-      'one two three four',
-    )
+    expect(clipDescription('  one\n\ntwo   three\tfour ')).toBe('one two three four')
   })
 
   it('honours a custom limit', () => {

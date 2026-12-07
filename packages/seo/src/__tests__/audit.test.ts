@@ -16,8 +16,7 @@ afterEach(async () => {
   await rm(outDir, { recursive: true, force: true })
 })
 
-const canonical = (href: string) =>
-  `<link data-rh="true" rel="canonical" href="${href}"/>`
+const canonical = (href: string) => `<link data-rh="true" rel="canonical" href="${href}"/>`
 
 /** A page as Expo Router exports it, with the given head and body. */
 function page(
@@ -147,10 +146,7 @@ describe('auditExport', () => {
   it('reports zero and many <h1>', async () => {
     await writePages({
       'index.html': page(canonical(`${SITE}/`)),
-      'none.html': page(
-        canonical(`${SITE}/none`),
-        '<main><p>No heading</p></main>',
-      ),
+      'none.html': page(canonical(`${SITE}/none`), '<main><p>No heading</p></main>'),
       'many.html': page(
         canonical(`${SITE}/many`),
         '<main><h1>One</h1><H1 class="x">Two</H1><h10>Not a heading</h10></main>',
@@ -233,16 +229,9 @@ describe('auditExport', () => {
     await writePages({
       'index.html': page(canonical(`${SITE}/`)),
       'none.html': page(canonical(`${SITE}/none`), '<h1>Title</h1>'),
-      'two.html': page(
-        canonical(`${SITE}/two`),
-        '<main><h1>Title</h1></main><MAIN id="x"></MAIN>',
-      ),
+      'two.html': page(canonical(`${SITE}/two`), '<main><h1>Title</h1></main><MAIN id="x"></MAIN>'),
       'nolang.html': page(canonical(`${SITE}/nolang`), undefined, '<html>'),
-      'blank.html': page(
-        canonical(`${SITE}/blank`),
-        undefined,
-        '<html lang=" " dir="ltr">',
-      ),
+      'blank.html': page(canonical(`${SITE}/blank`), undefined, '<html lang=" " dir="ltr">'),
     })
     const { problems } = await auditExport({ outDir, ignore: ['sitemap'] })
     expect(problems).toEqual([
@@ -336,11 +325,7 @@ describe('auditExport hreflang', () => {
   /** The head of one language version: its canonical link, then the set. */
   const version = (self: string, ...set: [string, string][]) =>
     canonical(`${SITE}${self}`) +
-    set
-      .map(([lang, path]) =>
-        link(lang, /^https?:/.test(path) ? path : `${SITE}${path}`),
-      )
-      .join('')
+    set.map(([lang, path]) => link(lang, /^https?:/.test(path) ? path : `${SITE}${path}`)).join('')
   const pair: [string, string][] = [
     ['en', '/a'],
     ['de', '/de/a'],
@@ -390,9 +375,7 @@ describe('auditExport hreflang', () => {
     expect(
       await hreflangProblems({
         'a.html': page(version('/a', ...pair)),
-        'de/a.html': page(
-          version('/de/a', ['de', '/de/a'], ['x-default', '/de/a']),
-        ),
+        'de/a.html': page(version('/de/a', ['de', '/de/a'], ['x-default', '/de/a'])),
       }),
     ).toEqual([
       `de/a.html: no hreflang "en" link to ${SITE}/a, and a.html lists it. Every language version lists the same links.`,
@@ -425,9 +408,7 @@ describe('auditExport hreflang', () => {
           ),
         ),
         'de/a.html': page(canonical(`${SITE}/de/a`)),
-        'fr/a.html': page(
-          `${canonical(`${SITE}/fr/a`)}<meta name="robots" content="noindex"/>`,
-        ),
+        'fr/a.html': page(`${canonical(`${SITE}/fr/a`)}<meta name="robots" content="noindex"/>`),
       }),
     ).toEqual([
       `a.html: the hreflang "fr" link points to ${SITE}/fr/a, which has noindex`,
@@ -439,9 +420,7 @@ describe('auditExport hreflang', () => {
   it('reads no hreflang link on a noindex page', async () => {
     expect(
       await hreflangProblems({
-        'a.html': page(
-          `${version('/a', ['de', '/de/a'])}<meta name="robots" content="noindex"/>`,
-        ),
+        'a.html': page(`${version('/a', ['de', '/de/a'])}<meta name="robots" content="noindex"/>`),
       }),
     ).toEqual([])
   })
@@ -479,9 +458,7 @@ describe('auditExport hreflang', () => {
           'has xhtml:link entries and no xmlns:xhtml="http://www.w3.org/1999/xhtml" on <urlset>',
       },
     ])
-    expect(
-      (await auditExport({ outDir, ignore: ['hreflang'] })).problems,
-    ).toEqual([])
+    expect((await auditExport({ outDir, ignore: ['hreflang'] })).problems).toEqual([])
   })
 })
 
@@ -525,16 +502,12 @@ describe('rootnative-seo audit', () => {
   it('rejects an unknown rule, --ignore outside audit, and a missing folder', async () => {
     await writeCleanExport()
     const unknown = capture()
-    expect(
-      await main(['audit', outDir, '--ignore', 'h2'], unknown.output),
-    ).toBe(1)
+    expect(await main(['audit', outDir, '--ignore', 'h2'], unknown.output)).toBe(1)
     expect(unknown.errors.join('\n')).toContain('Unknown rule "h2"')
 
     const outside = capture()
     expect(await main([outDir, '--ignore', 'h1'], outside.output)).toBe(1)
-    expect(outside.errors.join('\n')).toContain(
-      '--ignore applies to audit only',
-    )
+    expect(outside.errors.join('\n')).toContain('--ignore applies to audit only')
 
     const missing = capture()
     expect(await main(['audit', join(outDir, 'no')], missing.output)).toBe(1)
@@ -545,8 +518,7 @@ describe('rootnative-seo audit', () => {
 describe('auditExport lang', () => {
   const link = (lang: string, href: string) =>
     `<link data-rh="true" rel="alternate" hrefLang="${lang}" href="${href}"/>`
-  const locale = (value: string) =>
-    `<meta data-rh="true" property="og:locale" content="${value}"/>`
+  const locale = (value: string) => `<meta data-rh="true" property="og:locale" content="${value}"/>`
   const versions = link('en', `${SITE}/about`) + link('de', `${SITE}/de/about`)
 
   it('reports a lang that is not the language of the page, before the files are written', async () => {
@@ -554,15 +526,9 @@ describe('auditExport lang', () => {
       'index.html': page(canonical(`${SITE}/`) + locale('en_US')),
       'about.html': page(canonical(`${SITE}/about`) + versions),
       'de/about.html': page(canonical(`${SITE}/de/about`) + versions),
-      'at.html': page(
-        canonical(`${SITE}/at`) + locale('de_AT'),
-        undefined,
-        '<html lang="de">',
-      ),
+      'at.html': page(canonical(`${SITE}/at`) + locale('de_AT'), undefined, '<html lang="de">'),
     })
-    expect(
-      (await auditExport({ outDir, ignore: ['sitemap'] })).problems,
-    ).toEqual([
+    expect((await auditExport({ outDir, ignore: ['sitemap'] })).problems).toEqual([
       {
         file: 'de/about.html',
         rule: 'lang',
@@ -579,9 +545,7 @@ describe('auditExport lang', () => {
     await writePages({
       'server/_expo/routes.json': '{"htmlRoutes":[]}',
       'server/index.html': page(canonical(`${SITE}/`)),
-      'server/de/about.html': page(
-        canonical(`${SITE}/de/about`) + locale('de_DE'),
-      ),
+      'server/de/about.html': page(canonical(`${SITE}/de/about`) + locale('de_DE')),
       'client/_expo/static/js/web/entry.js': 'console.log(1)',
     })
     await writeSeoFiles({ outDir, robots: false })

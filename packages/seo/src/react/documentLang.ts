@@ -9,10 +9,7 @@ import { sameLanguage } from '../lang'
  * runs after the first paint and never on a server, so the exported file
  * gets its `lang` from `writeSeoFiles`.
  */
-export function useDocumentLang(
-  lang: string | undefined,
-  active: boolean,
-): void {
+export function useDocumentLang(lang: string | undefined, active: boolean): void {
   useEffect(() => {
     if (!active || !lang || typeof document === 'undefined') return undefined
     const root = document.documentElement

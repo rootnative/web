@@ -5,6 +5,3 @@ pnpm-lock.yaml
 .docusaurus/
 .expo/
 docs/build/
-
-# Kept as copied, with its own format rules, until the package moves to the tools of this repo.
-packages/seo/

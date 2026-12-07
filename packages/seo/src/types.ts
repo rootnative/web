@@ -8,12 +8,7 @@ export type JsonLd = {
   [key: string]: unknown
 }
 
-export type OpenGraphType =
-  | 'website'
-  | 'article'
-  | 'profile'
-  | 'video.movie'
-  | 'product'
+export type OpenGraphType = 'website' | 'article' | 'profile' | 'video.movie' | 'product'
 
 /** One language version of a page, for an `hreflang` link. */
 export type PageAlternate = {

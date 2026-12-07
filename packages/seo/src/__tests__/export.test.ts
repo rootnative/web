@@ -21,8 +21,7 @@ function page(head: string): string {
   return `<!DOCTYPE html><html lang="en"><head><meta charSet="utf-8"/>${head}</head><body><div id="root"></div></body></html>`
 }
 
-const canonical = (href: string) =>
-  `<link data-rh="true" rel="canonical" href="${href}"/>`
+const canonical = (href: string) => `<link data-rh="true" rel="canonical" href="${href}"/>`
 
 async function writePages(pages: Record<string, string>): Promise<void> {
   for (const [file, html] of Object.entries(pages)) {
@@ -53,12 +52,12 @@ async function writeExport(): Promise<void> {
 
 describe('readHead', () => {
   it('reads the canonical link in any attribute order and quote style', () => {
-    expect(
-      readHead(page(`<link href='/a?x=1&amp;y=2' rel="canonical"/>`)),
-    ).toEqual({ canonical: '/a?x=1&y=2', noindex: false, alternates: [] })
-    expect(
-      readHead(page('<link rel="alternate canonical" href="/b"/>')).canonical,
-    ).toBe('/b')
+    expect(readHead(page(`<link href='/a?x=1&amp;y=2' rel="canonical"/>`))).toEqual({
+      canonical: '/a?x=1&y=2',
+      noindex: false,
+      alternates: [],
+    })
+    expect(readHead(page('<link rel="alternate canonical" href="/b"/>')).canonical).toBe('/b')
   })
 
   it('reads noindex and none in a robots rule, in any case', () => {
@@ -67,12 +66,8 @@ describe('readHead', () => {
       noindex: true,
       alternates: [],
     })
-    expect(readHead(page('<meta content="none" name="robots"/>')).noindex).toBe(
-      true,
-    )
-    expect(
-      readHead(page('<meta name="robots" content="nofollow"/>')).noindex,
-    ).toBe(false)
+    expect(readHead(page('<meta content="none" name="robots"/>')).noindex).toBe(true)
+    expect(readHead(page('<meta name="robots" content="nofollow"/>')).noindex).toBe(false)
   })
 
   it('reads the hreflang links in order, in the spelling react-helmet-async writes', () => {
@@ -124,9 +119,7 @@ describe('readExport', () => {
   })
 
   it('throws when the folder does not exist', async () => {
-    await expect(readExport(join(outDir, 'missing'))).rejects.toThrow(
-      /not a folder/,
-    )
+    await expect(readExport(join(outDir, 'missing'))).rejects.toThrow(/not a folder/)
   })
 })
 
@@ -230,9 +223,7 @@ describe('writeSeoFiles', () => {
     expect(result.sitemap).toBe(join(outDir, 'client', 'sitemap.xml'))
     expect(result.robots).toBe(join(outDir, 'client', 'robots.txt'))
     await expect(readFile(join(outDir, 'sitemap.xml'))).rejects.toThrow()
-    await expect(
-      readFile(join(outDir, 'server', 'sitemap.xml')),
-    ).rejects.toThrow()
+    await expect(readFile(join(outDir, 'server', 'sitemap.xml'))).rejects.toThrow()
   })
 
   it('reads a folder with server/ and no routes file as a static export', async () => {
@@ -243,11 +234,7 @@ describe('writeSeoFiles', () => {
     })
     const result = await writeSeoFiles({ outDir, robots: false })
     expect(result.sitemap).toBe(join(outDir, 'sitemap.xml'))
-    expect(result.urls).toEqual([
-      `${SITE}/`,
-      `${SITE}/client`,
-      `${SITE}/server`,
-    ])
+    expect(result.urls).toEqual([`${SITE}/`, `${SITE}/client`, `${SITE}/server`])
   })
 
   it('writes no robots.txt with robots: false', async () => {
@@ -263,9 +250,7 @@ describe('writeSeoFiles', () => {
       'old.html': page(canonical(`${SITE}-old/page`)),
     })
     const result = await writeSeoFiles({ outDir })
-    expect(result.skipped).toEqual([
-      { file: 'old.html', reason: 'outside-site' },
-    ])
+    expect(result.skipped).toEqual([{ file: 'old.html', reason: 'outside-site' }])
   })
 
   it('throws with no HTML file', async () => {
@@ -279,9 +264,7 @@ describe('writeSeoFiles', () => {
 
   it('throws on a relative site URL', async () => {
     await writePages({ 'index.html': page(canonical(`${SITE}/`)) })
-    await expect(writeSeoFiles({ outDir, siteUrl: '/app' })).rejects.toThrow(
-      /must be absolute/,
-    )
+    await expect(writeSeoFiles({ outDir, siteUrl: '/app' })).rejects.toThrow(/must be absolute/)
   })
 
   it('throws when no page can go in the sitemap', async () => {
@@ -289,9 +272,9 @@ describe('writeSeoFiles', () => {
       'index.html': page(canonical(`${SITE}/`)),
       'about.html': page(canonical(`${SITE}/about`)),
     })
-    await expect(
-      writeSeoFiles({ outDir, siteUrl: 'https://elsewhere.example' }),
-    ).rejects.toThrow(/no page .* can go in the sitemap/)
+    await expect(writeSeoFiles({ outDir, siteUrl: 'https://elsewhere.example' })).rejects.toThrow(
+      /no page .* can go in the sitemap/,
+    )
   })
 })
 
@@ -372,14 +355,11 @@ describe('rootnative-seo', () => {
 describe('the page language', () => {
   const link = (lang: string, href: string) =>
     `<link data-rh="true" rel="alternate" hrefLang="${lang}" href="${href}"/>`
-  const locale = (value: string) =>
-    `<meta data-rh="true" property="og:locale" content="${value}"/>`
+  const locale = (value: string) => `<meta data-rh="true" property="og:locale" content="${value}"/>`
   const versions = link('en', `${SITE}/about`) + link('de', `${SITE}/de/about`)
 
   it('reads og:locale from the head, the first one only', () => {
-    expect(readHead(page(locale('de_DE') + locale('en_US'))).locale).toBe(
-      'de_DE',
-    )
+    expect(readHead(page(locale('de_DE') + locale('en_US'))).locale).toBe('de_DE')
     expect(readHead(page(''))).not.toHaveProperty('locale')
   })
 
@@ -387,9 +367,7 @@ describe('the page language', () => {
     await writePages({
       'index.html': page(canonical(`${SITE}/`) + locale('en_US')),
       'about.html': page(canonical(`${SITE}/about`) + versions),
-      'de/about.html': page(
-        canonical(`${SITE}/de/about`) + versions + locale('de_DE'),
-      ),
+      'de/about.html': page(canonical(`${SITE}/de/about`) + versions + locale('de_DE')),
       'fr.html': page(canonical(`${SITE}/fr`) + locale('fr_FR')).replace(
         '<html lang="en">',
         '<html dir="ltr">',
@@ -408,9 +386,7 @@ describe('the page language', () => {
       '<html dir="ltr" lang="fr-FR">',
     )
     for (const file of ['index.html', 'about.html', 'search.html']) {
-      expect(await readFile(join(outDir, file), 'utf8')).toContain(
-        '<html lang="en">',
-      )
+      expect(await readFile(join(outDir, file), 'utf8')).toContain('<html lang="en">')
     }
     expect((await writeSeoFiles({ outDir, robots: false })).langs).toEqual([])
   })
@@ -434,9 +410,7 @@ describe('the page language', () => {
       'client/_expo/static/js/web/entry.js': 'console.log(1)',
     })
     expect((await writeSeoFiles({ outDir, robots: false })).langs).toEqual([])
-    expect(
-      await readFile(join(outDir, 'server', 'de', 'about.html'), 'utf8'),
-    ).toBe(de)
+    expect(await readFile(join(outDir, 'server', 'de', 'about.html'), 'utf8')).toBe(de)
   })
 
   it('prints each page that got its lang, and --no-lang skips the step', async () => {
@@ -452,11 +426,7 @@ describe('the page language', () => {
     expect(lines.join('\n')).not.toContain('own lang')
 
     expect(await main([outDir], output)).toBe(0)
-    expect(lines.join('\n')).toContain(
-      '1 page gets its own lang on <html>:\n  de/about.html: de',
-    )
-    expect(await readFile(join(outDir, 'de', 'about.html'), 'utf8')).toContain(
-      '<html lang="de">',
-    )
+    expect(lines.join('\n')).toContain('1 page gets its own lang on <html>:\n  de/about.html: de')
+    expect(await readFile(join(outDir, 'de', 'about.html'), 'utf8')).toContain('<html lang="de">')
   })
 })

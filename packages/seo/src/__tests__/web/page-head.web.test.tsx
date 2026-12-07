@@ -53,29 +53,21 @@ describe('PageHead', () => {
           image="/posters/dune.jpg"
           imageSize={{ width: 1200, height: 630 }}
           type="video.movie"
-          jsonLd={[
-            movie({ name: 'Dune', url: 'https://example.com/app/movies/1' }),
-          ]}
+          jsonLd={[movie({ name: 'Dune', url: 'https://example.com/app/movies/1' })]}
         />
       </SeoProvider>,
     )
 
     expect(document.title).toBe('Dune | Trek')
-    expect(metaContent('meta[name="description"]')).toEqual([
-      'A duke moves to a desert planet.',
-    ])
+    expect(metaContent('meta[name="description"]')).toEqual(['A duke moves to a desert planet.'])
     expect(metaContent('meta[property="og:title"]')).toEqual(['Dune'])
     expect(metaContent('meta[property="og:type"]')).toEqual(['video.movie'])
     expect(metaContent('meta[property="og:image:width"]')).toEqual(['1200'])
-    expect(metaContent('meta[name="twitter:card"]')).toEqual([
-      'summary_large_image',
-    ])
+    expect(metaContent('meta[name="twitter:card"]')).toEqual(['summary_large_image'])
 
     const canonical = document.head.querySelectorAll('link[rel="canonical"]')
     expect(canonical).toHaveLength(1)
-    expect(canonical[0]?.getAttribute('href')).toBe(
-      'https://example.com/app/movies/1',
-    )
+    expect(canonical[0]?.getAttribute('href')).toBe('https://example.com/app/movies/1')
 
     // From Expo SDK 58 the static export writes no Helmet tag, so the
     // JSON-LD is in the page body, where every renderer writes it.
@@ -95,9 +87,7 @@ describe('PageHead', () => {
         site={site}
         title="Dune"
         url="/movies/1"
-        jsonLd={[
-          movie({ name: 'Dune', url: 'https://example.com/app/movies/1' }),
-        ]}
+        jsonLd={[movie({ name: 'Dune', url: 'https://example.com/app/movies/1' })]}
       />,
     )
     expect(document.querySelectorAll(JSON_LD)).toHaveLength(0)
@@ -109,9 +99,7 @@ describe('PageHead', () => {
     serverTag('<title>Dune | Trek</title>')
     serverTag('<meta name="description" content="Old text.">')
     serverTag('<link rel="canonical" href="https://example.com/app/old">')
-    serverTag(
-      '<link rel="alternate" hreflang="fr" href="https://example.com/app/fr/old">',
-    )
+    serverTag('<link rel="alternate" hreflang="fr" href="https://example.com/app/fr/old">')
     serverTag('<meta property="og:url" content="https://example.com/app/old">')
     serverTag('<meta name="theme-color" content="#000000">')
     serverTag('<link rel="icon" href="/favicon.ico">')
@@ -127,12 +115,10 @@ describe('PageHead', () => {
       />,
     )
 
-    expect(metaContent('meta[name="description"]')).toEqual([
-      'A duke moves to a desert planet.',
-    ])
+    expect(metaContent('meta[name="description"]')).toEqual(['A duke moves to a desert planet.'])
     expect(
-      Array.from(document.head.querySelectorAll('link[rel="canonical"]')).map(
-        (node) => node.getAttribute('href'),
+      Array.from(document.head.querySelectorAll('link[rel="canonical"]')).map((node) =>
+        node.getAttribute('href'),
       ),
     ).toEqual(['https://example.com/app/movies/1'])
     expect(
@@ -140,9 +126,7 @@ describe('PageHead', () => {
         node.getAttribute('hreflang'),
       ),
     ).toEqual(['en', 'x-default'])
-    expect(metaContent('meta[property="og:url"]')).toEqual([
-      'https://example.com/app/movies/1',
-    ])
+    expect(metaContent('meta[property="og:url"]')).toEqual(['https://example.com/app/movies/1'])
     expect(document.querySelectorAll('title')).toHaveLength(1)
     expect(document.title).toBe('Dune | Trek')
     // Not a page slot: the shell tags stay.
@@ -169,9 +153,7 @@ describe('PageHead', () => {
     serverTag('<meta name="twitter:title" content="Trek">')
     serverTag('<link rel="manifest" href="/manifest.json">')
     serverTag('<link rel="icon" href="/favicon.ico">')
-    serverTag(
-      '<link rel="alternate" type="application/rss+xml" href="/feed.xml">',
-    )
+    serverTag('<link rel="alternate" type="application/rss+xml" href="/feed.xml">')
 
     renderHead(<PageHead site={site} title="Trailer" noindex />)
 
@@ -179,20 +161,14 @@ describe('PageHead', () => {
     expect(metaContent('meta[name="robots"]')).toEqual(['noindex'])
     expect(document.head.querySelector('link[rel="canonical"]')).toBeNull()
     expect(metaContent('meta[name="description"]')).toEqual([])
-    expect(
-      document.head.querySelectorAll('meta[property^="og:"]'),
-    ).toHaveLength(0)
-    expect(
-      document.head.querySelectorAll('meta[name^="twitter:"]'),
-    ).toHaveLength(0)
+    expect(document.head.querySelectorAll('meta[property^="og:"]')).toHaveLength(0)
+    expect(document.head.querySelectorAll('meta[name^="twitter:"]')).toHaveLength(0)
     expect(document.head.querySelector('meta[charset]')).not.toBeNull()
     expect(document.head.querySelector('meta[name="viewport"]')).not.toBeNull()
     expect(document.head.querySelector('link[rel="manifest"]')).not.toBeNull()
     expect(document.head.querySelector('link[rel="icon"]')).not.toBeNull()
     expect(
-      document.head.querySelector(
-        'link[rel="alternate"][type="application/rss+xml"]',
-      ),
+      document.head.querySelector('link[rel="alternate"][type="application/rss+xml"]'),
     ).not.toBeNull()
   })
 
@@ -219,11 +195,9 @@ describe('PageHead', () => {
       </SeoProvider>,
     )
     expect(document.title).toBe('Page | Other')
-    expect(
-      document.head
-        .querySelector('link[rel="canonical"]')
-        ?.getAttribute('href'),
-    ).toBe('https://other.example/p')
+    expect(document.head.querySelector('link[rel="canonical"]')?.getAttribute('href')).toBe(
+      'https://other.example/p',
+    )
   })
 
   it('throws without a provider and without a prop', () => {

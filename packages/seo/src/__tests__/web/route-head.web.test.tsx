@@ -33,11 +33,7 @@ function canonical(): string | null {
 }
 
 function robots(): string | null {
-  return (
-    document.head
-      .querySelector('meta[name="robots"]')
-      ?.getAttribute('content') ?? null
-  )
+  return document.head.querySelector('meta[name="robots"]')?.getAttribute('content') ?? null
 }
 
 beforeEach(() => {
@@ -57,11 +53,9 @@ describe('RouteHead', () => {
     )
     expect(document.title).toBe('Default /movies | Trek')
     expect(canonical()).toBe('https://example.com/app/movies')
-    expect(
-      document.head
-        .querySelector('meta[name="description"]')
-        ?.getAttribute('content'),
-    ).toBe('From the route.')
+    expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe(
+      'From the route.',
+    )
   })
 
   it('writes nothing when the defaults return undefined', () => {
@@ -128,9 +122,7 @@ describe('RouteHead', () => {
     )
     expect(document.title).toBe('Not found | Trek')
     expect(canonical()).toBeNull()
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('after the navigator'),
-    )
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('after the navigator'))
     warn.mockRestore()
   })
 

@@ -20,10 +20,7 @@ export function inPageSlot(node: Element): boolean {
   }
   if (node.tagName === 'LINK') {
     const rel = node.getAttribute('rel')
-    return (
-      rel === 'canonical' ||
-      (rel === 'alternate' && node.hasAttribute('hreflang'))
-    )
+    return rel === 'canonical' || (rel === 'alternate' && node.hasAttribute('hreflang'))
   }
   return false
 }

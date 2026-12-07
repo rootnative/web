@@ -49,9 +49,7 @@ describeWithChrome('browseExport', () => {
       'index.html': page('<script>console.log("fine")</script>'),
       'throws.html': page('<script>throw new Error("kaboom")</script>'),
       'logs.html': page('<script>console.error("boom", { a: 1 })</script>'),
-      'late.html': page(
-        '<script>setTimeout(() => console.error("after load"), 100)</script>',
-      ),
+      'late.html': page('<script>setTimeout(() => console.error("after load"), 100)</script>'),
       'asset.html': page('<script src="/missing.js"></script>'),
       'nested/index.html': page(''),
     })
@@ -143,9 +141,7 @@ describe('browseExport base path', () => {
     await writeFiles({
       'index.html': exported('https://example.com/', '/docs'),
     })
-    await expect(
-      browseExport({ outDir, chrome: join(outDir, 'nope') }),
-    ).rejects.toThrow(
+    await expect(browseExport({ outDir, chrome: join(outDir, 'nope') })).rejects.toThrow(
       'load from "/docs", and the pages are served under "/", from the canonical link of index.html. Each script request would fail. Export with no `experiments.baseUrl`, or pass `basePath` "/docs"',
     )
   })
@@ -163,9 +159,9 @@ describe('browseExport base path', () => {
     await writeFiles({
       'index.html': exported('https://example.com/docs', '/docs'),
     })
-    await expect(
-      browseExport({ outDir, chrome: join(outDir, 'nope') }),
-    ).rejects.toThrow(/no Chrome found/)
+    await expect(browseExport({ outDir, chrome: join(outDir, 'nope') })).rejects.toThrow(
+      /no Chrome found/,
+    )
   })
 
   it('prints one line from the command, not one for each request', async () => {
@@ -175,9 +171,7 @@ describe('browseExport base path', () => {
     })
     const errors: string[] = []
     const output = { log: () => {}, error: (line: string) => errors.push(line) }
-    expect(
-      await main(['browse', outDir, '--chrome', join(outDir, 'nope')], output),
-    ).toBe(1)
+    expect(await main(['browse', outDir, '--chrome', join(outDir, 'nope')], output)).toBe(1)
     expect(errors).toHaveLength(1)
     expect(errors[0]).toContain('[rootnative-seo] browseExport: the scripts')
   })
@@ -186,9 +180,9 @@ describe('browseExport base path', () => {
 describe('browseExport without Chrome', () => {
   it('throws with a clear message when the binary is missing', async () => {
     await writeFiles({ 'index.html': page('') })
-    await expect(
-      browseExport({ outDir, chrome: join(outDir, 'nope') }),
-    ).rejects.toThrow(/no Chrome found/)
+    await expect(browseExport({ outDir, chrome: join(outDir, 'nope') })).rejects.toThrow(
+      /no Chrome found/,
+    )
   })
 
   it('rejects a bad --settle', async () => {

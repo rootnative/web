@@ -33,8 +33,7 @@ export function sameLanguage(a: string, b: string): boolean {
 export function languageOf(signals: LanguageSignals): string | undefined {
   const self = signals.url
     ? signals.alternates?.find(
-        ({ lang, url }) =>
-          url === signals.url && lang.trim().toLowerCase() !== 'x-default',
+        ({ lang, url }) => url === signals.url && lang.trim().toLowerCase() !== 'x-default',
       )
     : undefined
   if (self) return self.lang.trim()

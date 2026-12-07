@@ -5,11 +5,7 @@ export {
   type BrowseProblem,
   type BrowseResult,
 } from './browse'
-export {
-  serveExport,
-  type ExportServer,
-  type ServeExportOptions,
-} from './serve'
+export { serveExport, type ExportServer, type ServeExportOptions } from './serve'
 export {
   auditExport,
   type AuditExportOptions,
@@ -40,12 +36,7 @@ export {
   type ManifestOptions,
   type WriteManifestOptions,
 } from './manifest'
-export {
-  robotsTxt,
-  writeRobots,
-  type RobotsOptions,
-  type WriteRobotsOptions,
-} from './robots'
+export { robotsTxt, writeRobots, type RobotsOptions, type WriteRobotsOptions } from './robots'
 export {
   sitemapXml,
   writeSitemap,

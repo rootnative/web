@@ -23,17 +23,7 @@ export type HeadingProps<P extends TextProps = TextProps> = Omit<
  * renders a `<div>` on the web, which gives a crawler no outline. This renders
  * `<h1>` to `<h6>` through react-native-web and announces a header on native.
  */
-export function Heading<P extends TextProps = TextProps>({
-  level,
-  as,
-  ...rest
-}: HeadingProps<P>) {
+export function Heading<P extends TextProps = TextProps>({ level, as, ...rest }: HeadingProps<P>) {
   const Component = (as ?? Text) as ComponentType<TextProps>
-  return (
-    <Component
-      {...(rest as TextProps)}
-      accessibilityRole="header"
-      aria-level={level}
-    />
-  )
+  return <Component {...(rest as TextProps)} accessibilityRole="header" aria-level={level} />
 }

@@ -47,9 +47,7 @@ function iconType(src: string): string | undefined {
 }
 
 /** The manifest as a plain object, with every empty field left out. */
-export function manifestJson(
-  options: ManifestOptions,
-): Record<string, unknown> {
+export function manifestJson(options: ManifestOptions): Record<string, unknown> {
   const manifest: Record<string, unknown> = {
     name: options.name,
     short_name: options.shortName,
@@ -73,9 +71,7 @@ export function manifestJson(
       if (value.length === 0) delete manifest[key]
       else {
         manifest[key] = value.map((item: Record<string, unknown>) =>
-          Object.fromEntries(
-            Object.entries(item).filter(([, v]) => v !== undefined),
-          ),
+          Object.fromEntries(Object.entries(item).filter(([, v]) => v !== undefined)),
         )
       }
     }

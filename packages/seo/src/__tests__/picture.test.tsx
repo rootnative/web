@@ -83,13 +83,7 @@ describe('Picture on native', () => {
 
   it('passes an absolute source through with no site, and marks a decorative image', () => {
     render(
-      <Picture
-        source="https://cdn.example/a.png"
-        alt=""
-        width={10}
-        height={10}
-        testID="decor"
-      />,
+      <Picture source="https://cdn.example/a.png" alt="" width={10} height={10} testID="decor" />,
     )
     const image = screen.getByTestId('decor')
     expect(image.props.source).toEqual({ uri: 'https://cdn.example/a.png' })
@@ -98,23 +92,14 @@ describe('Picture on native', () => {
   })
 
   it('takes the site from the prop, and throws for a relative source with none', () => {
-    render(
-      <Picture
-        site={site}
-        source="a.png"
-        alt="A"
-        width={1}
-        height={1}
-        testID="a"
-      />,
-    )
+    render(<Picture site={site} source="a.png" alt="A" width={1} height={1} testID="a" />)
     expect(screen.getByTestId('a').props.source).toEqual({
       uri: 'https://example.com/app/a.png',
     })
     const error = jest.spyOn(console, 'error').mockImplementation(() => {})
-    expect(() =>
-      render(<Picture source="/a.png" alt="A" width={1} height={1} />),
-    ).toThrow(/relative `source` needs the site/)
+    expect(() => render(<Picture source="/a.png" alt="A" width={1} height={1} />)).toThrow(
+      /relative `source` needs the site/,
+    )
     error.mockRestore()
   })
 })

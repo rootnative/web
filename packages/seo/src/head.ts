@@ -1,13 +1,6 @@
 import { resolveUrl } from './site'
 import { clipDescription, serializeJsonLd } from './text'
-import type {
-  HeadTag,
-  OpenGraphType,
-  PageAlternate,
-  PageMeta,
-  PageMetadata,
-  Site,
-} from './types'
+import type { HeadTag, OpenGraphType, PageAlternate, PageMeta, PageMetadata, Site } from './types'
 
 /** The share card and the links of a page that has a `url`. */
 type ResolvedShare = {
@@ -56,9 +49,7 @@ function resolveHead(site: Site, meta: PageMeta): ResolvedHead {
     alternates: resolveAlternates(site, meta.alternates ?? []),
     type: meta.type ?? 'website',
     locale: meta.locale ?? site.locale,
-    image: image
-      ? { url: image, size: meta.imageSize, alt: meta.imageAlt }
-      : undefined,
+    image: image ? { url: image, size: meta.imageSize, alt: meta.imageAlt } : undefined,
     card: meta.twitterCard ?? (image ? 'summary_large_image' : 'summary'),
   }
   return head
@@ -82,10 +73,7 @@ function resolveHead(site: Site, meta: PageMeta): ResolvedHead {
  */
 export function toHeadTags(site: Site, meta: PageMeta): HeadTag[] {
   const tags: HeadTag[] = []
-  const { tabTitle, title, description, noindex, share } = resolveHead(
-    site,
-    meta,
-  )
+  const { tabTitle, title, description, noindex, share } = resolveHead(site, meta)
 
   tags.push({ tag: 'title', text: tabTitle })
   if (description) {
@@ -163,10 +151,7 @@ export function toHeadTags(site: Site, meta: PageMeta): HeadTag[] {
  * into the page body, so keep the `PageHead` on the screen.
  */
 export function toMetadata(site: Site, meta: PageMeta): PageMetadata {
-  const { tabTitle, title, description, noindex, share } = resolveHead(
-    site,
-    meta,
-  )
+  const { tabTitle, title, description, noindex, share } = resolveHead(site, meta)
   const metadata: PageMetadata = { title: tabTitle }
   if (description) metadata.description = description
   if (noindex) metadata.robots = 'noindex'
@@ -206,28 +191,20 @@ export function toMetadata(site: Site, meta: PageMeta): PageMetadata {
   if (site.twitterSite) twitter.site = site.twitterSite
   if (description) twitter.description = description
   if (image) {
-    twitter.images = [
-      { url: image.url, ...(image.alt ? { alt: image.alt } : {}) },
-    ]
+    twitter.images = [{ url: image.url, ...(image.alt ? { alt: image.alt } : {}) }]
   }
   metadata.twitter = twitter
 
   return metadata
 }
 
-function resolveAlternates(
-  site: Site,
-  alternates: PageAlternate[],
-): ResolvedShare['alternates'] {
+function resolveAlternates(site: Site, alternates: PageAlternate[]): ResolvedShare['alternates'] {
   const links = alternates.map(({ lang, url }) => ({
     hreflang: lang.trim(),
     href: resolveUrl(site, url),
   }))
   const first = links[0]
-  if (
-    first &&
-    !links.some((link) => link.hreflang.toLowerCase() === 'x-default')
-  ) {
+  if (first && !links.some((link) => link.hreflang.toLowerCase() === 'x-default')) {
     links.push({ ...first, hreflang: 'x-default' })
   }
   return links
@@ -266,9 +243,7 @@ export function headTagsHtml(tags: HeadTag[]): string {
             : `<meta property="${escapeAttribute(tag.property)}" content="${escapeAttribute(tag.content)}">`
         case 'link': {
           const hreflang =
-            tag.hreflang === undefined
-              ? ''
-              : ` hreflang="${escapeAttribute(tag.hreflang)}"`
+            tag.hreflang === undefined ? '' : ` hreflang="${escapeAttribute(tag.hreflang)}"`
           return `<link rel="${escapeAttribute(tag.rel)}"${hreflang} href="${escapeAttribute(tag.href)}">`
         }
         case 'script':

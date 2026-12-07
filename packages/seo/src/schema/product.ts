@@ -7,12 +7,7 @@ export type OfferInput = {
   /** ISO 4217 code, for example `USD`. */
   priceCurrency: string
   /** A schema.org `ItemAvailability` name, for example `InStock`. */
-  availability?:
-    | 'InStock'
-    | 'OutOfStock'
-    | 'PreOrder'
-    | 'Discontinued'
-    | 'LimitedAvailability'
+  availability?: 'InStock' | 'OutOfStock' | 'PreOrder' | 'Discontinued' | 'LimitedAvailability'
   url?: string
 }
 

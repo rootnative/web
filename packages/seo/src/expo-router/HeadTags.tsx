@@ -11,9 +11,7 @@ function keyOf(tag: HeadTag, index: number): string {
     case 'title':
       return 'title'
     case 'link':
-      return tag.hreflang === undefined
-        ? `link:${tag.rel}`
-        : `link:${tag.rel}:${tag.hreflang}`
+      return tag.hreflang === undefined ? `link:${tag.rel}` : `link:${tag.rel}:${tag.hreflang}`
     case 'meta':
       return 'name' in tag ? `meta:${tag.name}` : `meta:${tag.property}`
     case 'script':
@@ -83,20 +81,12 @@ function useServerTagSweep(active: boolean, tags: HeadTag[]) {
  * tag, and `Metadata` has no field for JSON-LD. A script with no `src` is not
  * hoisted by React, so it hydrates where the server wrote it.
  */
-export function HeadTags({
-  tags,
-  active,
-}: {
-  tags: HeadTag[]
-  active: boolean
-}) {
+export function HeadTags({ tags, active }: { tags: HeadTag[]; active: boolean }) {
   useServerTagSweep(active, tags)
   const scripts = active ? tags.filter((tag) => tag.tag === 'script') : []
   return (
     <>
-      <Head>
-        {tags.filter((tag) => tag.tag !== 'script').map(renderHeadTag)}
-      </Head>
+      <Head>{tags.filter((tag) => tag.tag !== 'script').map(renderHeadTag)}</Head>
       {scripts.map((tag, index) => (
         <script
           key={`ld:${index}`}

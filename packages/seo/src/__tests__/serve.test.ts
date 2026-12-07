@@ -44,9 +44,7 @@ describe('serveExport', () => {
     expect(home.status).toBe(200)
     expect(home.headers.get('content-type')).toContain('text/html')
     expect(await home.text()).toContain('home')
-    expect(await (await fetch(server.urlOf('/about'))).text()).toContain(
-      'about',
-    )
+    expect(await (await fetch(server.urlOf('/about'))).text()).toContain('about')
     expect(await (await fetch(server.urlOf('/blog'))).text()).toContain('blog')
     expect(await (await fetch(server.urlOf('/blog/'))).text()).toContain('blog')
     const script = await fetch(server.urlOf('/_expo/static/js/entry.js'))
@@ -81,9 +79,7 @@ describe('serveExport', () => {
     })
     server = await serveExport({ outDir })
     expect(server.basePath).toBe('/app')
-    expect(await (await fetch(server.urlOf('/about'))).text()).toContain(
-      'about',
-    )
+    expect(await (await fetch(server.urlOf('/about'))).text()).toContain('about')
     const script = await fetch(server.urlOf('/_expo/static/js/entry.js'))
     expect(script.status).toBe(200)
     expect((await fetch(server.urlOf('/sitemap.xml'))).status).toBe(200)

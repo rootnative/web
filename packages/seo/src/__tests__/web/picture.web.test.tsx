@@ -41,13 +41,7 @@ describe('Picture on the web', () => {
 
   it('defaults to lazy and cover, keeps an absolute source, and allows an empty alt', () => {
     render(
-      <Picture
-        source="https://cdn.example/a.png"
-        alt=""
-        width={10}
-        height={10}
-        testID="decor"
-      />,
+      <Picture source="https://cdn.example/a.png" alt="" width={10} height={10} testID="decor" />,
     )
     const image = screen.getByTestId('decor') as HTMLImageElement
     expect(image.getAttribute('src')).toBe('https://cdn.example/a.png')
@@ -68,21 +62,11 @@ describe('Picture on the web', () => {
           fetchPriority="high"
           testID="hero"
         />
-        <Picture
-          source="https://cdn.example/a.png"
-          alt=""
-          width={10}
-          height={10}
-          testID="decor"
-        />
+        <Picture source="https://cdn.example/a.png" alt="" width={10} height={10} testID="decor" />
       </>,
     )
-    expect(screen.getByTestId('hero').getAttribute('fetchpriority')).toBe(
-      'high',
-    )
-    expect(screen.getByTestId('decor').hasAttribute('fetchpriority')).toBe(
-      false,
-    )
+    expect(screen.getByTestId('hero').getAttribute('fetchpriority')).toBe('high')
+    expect(screen.getByTestId('decor').hasAttribute('fetchpriority')).toBe(false)
   })
 
   it('writes srcset and sizes, with each relative file under the host path', () => {

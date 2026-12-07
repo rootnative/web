@@ -18,10 +18,7 @@ module.exports = {
       moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
       setupFiles: ['<rootDir>/jest.setup.js'],
       transformIgnorePatterns,
-      testPathIgnorePatterns: [
-        '/node_modules/',
-        '<rootDir>/src/__tests__/web/',
-      ],
+      testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/__tests__/web/'],
     },
     {
       displayName: 'web',

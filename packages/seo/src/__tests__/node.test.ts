@@ -30,13 +30,9 @@ describe('sitemapXml', () => {
         { loc: 'https://other.example/x' },
       ],
     })
-    expect(
-      xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset'),
-    ).toBe(true)
+    expect(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset')).toBe(true)
     expect(xml).toContain('<loc>https://example.com/app/</loc>')
-    expect(xml).toContain(
-      '<loc>https://example.com/app/items/1?a=1&amp;b=2</loc>',
-    )
+    expect(xml).toContain('<loc>https://example.com/app/items/1?a=1&amp;b=2</loc>')
     expect(xml).toContain('<loc>https://other.example/x</loc>')
     expect(xml).toContain('<lastmod>2026-10-01</lastmod>')
     expect(xml).toContain('<changefreq>daily</changefreq>')
@@ -47,9 +43,7 @@ describe('sitemapXml', () => {
 
   it('writes the alternates as xhtml:link entries, under a namespace only then', () => {
     const plain = sitemapXml({ siteUrl: 'https://x.y', urls: [{ loc: '/' }] })
-    expect(plain).toContain(
-      '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    )
+    expect(plain).toContain('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">')
     expect(plain).not.toContain('xhtml')
 
     const xml = sitemapXml({
@@ -71,9 +65,7 @@ describe('sitemapXml', () => {
     expect(xml).toContain(
       '<xhtml:link rel="alternate" hreflang="en" href="https://x.y/a?x=1&amp;y=2"/>',
     )
-    expect(xml).toContain(
-      '<xhtml:link rel="alternate" hreflang="de" href="https://de.x.y/a"/>',
-    )
+    expect(xml).toContain('<xhtml:link rel="alternate" hreflang="de" href="https://de.x.y/a"/>')
     expect((xml.match(/<xhtml:link/g) ?? []).length).toBe(2)
   })
 
@@ -116,9 +108,7 @@ describe('robotsTxt', () => {
     expect(txt).toContain('User-agent: Googlebot')
     expect(txt).toContain('Allow: /admin/public')
     expect(txt).toContain('Disallow: /admin\nDisallow: /draft')
-    expect(txt).toContain(
-      'Sitemap: https://x.y/a.xml\nSitemap: https://x.y/b.xml',
-    )
+    expect(txt).toContain('Sitemap: https://x.y/a.xml\nSitemap: https://x.y/b.xml')
     expect(txt).not.toContain('Disallow:\n')
   })
 })
@@ -148,17 +138,13 @@ describe('manifestJson', () => {
       scope: './',
       display: 'standalone',
       theme_color: '#4C0519',
-      icons: [
-        { src: './apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-      ],
+      icons: [{ src: './apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
     })
   })
 
   it('leaves every empty field out', () => {
     const manifest = manifestJson({ name: 'A', shortName: '', icons: [] })
-    expect(Object.keys(manifest).sort()).toEqual(
-      ['display', 'name', 'scope', 'start_url'].sort(),
-    )
+    expect(Object.keys(manifest).sort()).toEqual(['display', 'name', 'scope', 'start_url'].sort())
   })
 })
 

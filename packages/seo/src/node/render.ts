@@ -168,9 +168,7 @@ async function startExpoServe(
 ): Promise<{ origin: string; child: ChildProcess }> {
   let cli: string
   try {
-    cli = createRequire(join(projectRoot, 'package.json')).resolve(
-      'expo/bin/cli',
-    )
+    cli = createRequire(join(projectRoot, 'package.json')).resolve('expo/bin/cli')
   } catch {
     throw new Error(
       `renderServerExport: no \`expo\` package in "${projectRoot}". Pass \`projectRoot\`, or \`origin\` for a server that runs already.`,
@@ -178,11 +176,10 @@ async function startExpoServe(
   }
   const port = await freePort()
   // The CLI entry with this Node, not `npx`: the kill must reach the server.
-  const child = spawn(
-    process.execPath,
-    [cli, 'serve', resolve(outDir), '--port', String(port)],
-    { cwd: projectRoot, stdio: ['ignore', 'ignore', 'pipe'] },
-  )
+  const child = spawn(process.execPath, [cli, 'serve', resolve(outDir), '--port', String(port)], {
+    cwd: projectRoot,
+    stdio: ['ignore', 'ignore', 'pipe'],
+  })
   let stderr = ''
   child.stderr?.on('data', (chunk) => {
     stderr += String(chunk)
@@ -232,10 +229,7 @@ export async function renderServerExport(
       `renderServerExport: no "${manifestFile}". Export with \`web.output: 'server'\` first.`,
     )
   }
-  const { targets, skipped } = targetsOf(
-    JSON.parse(source) as RoutesManifest,
-    options.params ?? {},
-  )
+  const { targets, skipped } = targetsOf(JSON.parse(source) as RoutesManifest, options.params ?? {})
   const pagesDir = join(outDir, RENDERED_DIR)
   await rm(pagesDir, { recursive: true, force: true })
 
@@ -260,9 +254,7 @@ export async function renderServerExport(
       }
       const html = await response.text()
       if (response.status >= 500) {
-        throw new Error(
-          `renderServerExport: GET ${target.route} answered ${response.status}.`,
-        )
+        throw new Error(`renderServerExport: GET ${target.route} answered ${response.status}.`)
       }
       if (target.notFound && response.status !== 404) {
         skipped.push({ page: target.page, reason: 'not-404' })

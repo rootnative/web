@@ -2,12 +2,7 @@ import { render, screen } from '@testing-library/react-native'
 import { PageHead as DomPageHead } from '../dom'
 import { PageHead, RouteHead } from '../expo-router'
 import { defineSite } from '../index'
-import {
-  Heading,
-  imageLabel,
-  SeoProvider,
-  useBrowserThemeColor,
-} from '../react'
+import { Heading, imageLabel, SeoProvider, useBrowserThemeColor } from '../react'
 
 const site = defineSite({ name: 'Trek', url: 'https://example.com' })
 
@@ -50,9 +45,7 @@ describe('PageHead on native', () => {
 
 describe('RouteHead on native', () => {
   it('renders nothing and reads no site', () => {
-    const { toJSON } = render(
-      <RouteHead defaults={() => ({ title: 'Default', url: '/' })} />,
-    )
+    const { toJSON } = render(<RouteHead defaults={() => ({ title: 'Default', url: '/' })} />)
     expect(toJSON()).toBeNull()
   })
 })

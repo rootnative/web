@@ -31,12 +31,7 @@ export type ExportedPage = {
 
 /** Why a page stays out of the sitemap. */
 export type SkipReason =
-  | 'special-route'
-  | 'route-template'
-  | 'noindex'
-  | 'no-canonical'
-  | 'outside-site'
-  | 'duplicate'
+  'special-route' | 'route-template' | 'noindex' | 'no-canonical' | 'outside-site' | 'duplicate'
 
 export type WriteSeoFilesOptions = {
   /** The export folder, for example `dist`. */
@@ -90,24 +85,19 @@ const HTML_TAG = /<html\b([^>]*)>/i
 const LANG_ATTRIBUTE = /\slang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i
 
 export function decodeEntities(text: string): string {
-  return text.replace(
-    /&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi,
-    (entity, code: string) => {
-      const lower = code.toLowerCase()
-      if (lower.startsWith('#x'))
-        return String.fromCodePoint(parseInt(lower.slice(2), 16))
-      if (lower.startsWith('#'))
-        return String.fromCodePoint(parseInt(lower.slice(1), 10))
-      const named: Record<string, string> = {
-        amp: '&',
-        lt: '<',
-        gt: '>',
-        quot: '"',
-        apos: "'",
-      }
-      return named[lower] ?? entity
-    },
-  )
+  return text.replace(/&(#x[0-9a-f]+|#\d+|amp|lt|gt|quot|apos);/gi, (entity, code: string) => {
+    const lower = code.toLowerCase()
+    if (lower.startsWith('#x')) return String.fromCodePoint(parseInt(lower.slice(2), 16))
+    if (lower.startsWith('#')) return String.fromCodePoint(parseInt(lower.slice(1), 10))
+    const named: Record<string, string> = {
+      amp: '&',
+      lt: '<',
+      gt: '>',
+      quot: '"',
+      apos: "'",
+    }
+    return named[lower] ?? entity
+  })
 }
 
 /** The attributes of one tag, from the text between its name and `>`. */
@@ -143,12 +133,7 @@ export function readHead(
     const attributes = attributesOf(match[2] ?? '')
     const tag = match[1]?.toLowerCase()
     const rel = tokens(attributes.rel, /\s+/)
-    if (
-      tag === 'link' &&
-      canonical === undefined &&
-      rel.includes('canonical') &&
-      attributes.href
-    ) {
+    if (tag === 'link' && canonical === undefined && rel.includes('canonical') && attributes.href) {
       canonical = attributes.href
     }
     if (
@@ -246,9 +231,7 @@ export async function exportLayout(outDir: string): Promise<ExportLayout> {
   if (routes && (await isDirectory(join(outDir, 'client')))) {
     const rendered = join(outDir, RENDERED_DIR)
     return {
-      pagesDir: (await isDirectory(rendered))
-        ? rendered
-        : join(outDir, 'server'),
+      pagesDir: (await isDirectory(rendered)) ? rendered : join(outDir, 'server'),
       filesDir: join(outDir, 'client'),
       server: true,
     }
@@ -257,11 +240,7 @@ export async function exportLayout(outDir: string): Promise<ExportLayout> {
 }
 
 /** The error message of `caller` for an export with no `.html` file. */
-export function noPagesMessage(
-  caller: string,
-  outDir: string,
-  layout: ExportLayout,
-): string {
+export function noPagesMessage(caller: string, outDir: string, layout: ExportLayout): string {
   const hint = layout.server
     ? 'A server export from Expo SDK 58 has no page files: run `renderServerExport` first.'
     : 'Set `web.output` to `static` or `server` in app.json.'
@@ -273,15 +252,10 @@ export function noPagesMessage(
  * Throws when the folder does not exist. `caller` names the function in the
  * error.
  */
-export async function listHtmlFiles(
-  outDir: string,
-  caller: string,
-): Promise<string[]> {
+export async function listHtmlFiles(outDir: string, caller: string): Promise<string[]> {
   const folder = await stat(outDir).catch(() => undefined)
   if (!folder?.isDirectory()) {
-    throw new Error(
-      `${caller}: "${outDir}" is not a folder. Run the web export first.`,
-    )
+    throw new Error(`${caller}: "${outDir}" is not a folder. Run the web export first.`)
   }
   return (await readdir(outDir, { recursive: true }))
     .filter((file) => file.endsWith('.html'))
@@ -317,11 +291,7 @@ export function absoluteSiteUrl(url: string, caller: string): string {
 }
 
 export function isUnder(siteUrl: string, url: string): boolean {
-  return (
-    url === siteUrl ||
-    url.startsWith(`${siteUrl}/`) ||
-    url.startsWith(`${siteUrl}?`)
-  )
+  return url === siteUrl || url.startsWith(`${siteUrl}/`) || url.startsWith(`${siteUrl}?`)
 }
 
 /** Why `page` stays out of the sitemap, or `undefined` when it goes in. */
@@ -358,9 +328,7 @@ export function skipReason(
  * Throws when no page can go in the sitemap, because an empty sitemap on a
  * live host fails with no other signal.
  */
-export async function writeSeoFiles(
-  options: WriteSeoFilesOptions,
-): Promise<SeoFilesResult> {
+export async function writeSeoFiles(options: WriteSeoFilesOptions): Promise<SeoFilesResult> {
   const { outDir } = options
   const pages = await readExport(outDir)
   const layout = await exportLayout(outDir)
@@ -369,9 +337,7 @@ export async function writeSeoFiles(
   }
   const { filesDir } = layout
   const langs =
-    options.lang === false || layout.server
-      ? []
-      : await writePageLangs(layout.pagesDir, pages)
+    options.lang === false || layout.server ? [] : await writePageLangs(layout.pagesDir, pages)
 
   const home = pages.find((page) => page.route === '/')?.canonical
   if (!options.siteUrl && !home) {
@@ -379,10 +345,7 @@ export async function writeSeoFiles(
       'writeSeoFiles: no site URL. Pass `siteUrl`, or give the home page (index.html) a canonical link.',
     )
   }
-  const siteUrl = absoluteSiteUrl(
-    options.siteUrl ?? home ?? '',
-    'writeSeoFiles',
-  )
+  const siteUrl = absoluteSiteUrl(options.siteUrl ?? home ?? '', 'writeSeoFiles')
 
   const listed = new Set<string>()
   const alternates = new Map<string, PageAlternate[]>()

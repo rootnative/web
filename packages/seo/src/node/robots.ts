@@ -28,9 +28,7 @@ const WHY_NO_OVERLAY_DISALLOW = [
  * read, so a site on a subpath host writes it from the root deploy.
  */
 export function robotsTxt(options: RobotsOptions): string {
-  const sitemaps = Array.isArray(options.sitemapUrl)
-    ? options.sitemapUrl
-    : [options.sitemapUrl]
+  const sitemaps = Array.isArray(options.sitemapUrl) ? options.sitemapUrl : [options.sitemapUrl]
   const lines = [`User-agent: ${options.userAgent ?? '*'}`]
   for (const path of options.allow ?? []) lines.push(`Allow: ${path}`)
   const disallow = options.disallow ?? []
@@ -47,9 +45,5 @@ export function robotsTxt(options: RobotsOptions): string {
 
 /** Writes `robots.txt` into `outDir` and returns the file path. */
 export function writeRobots(options: WriteRobotsOptions): Promise<string> {
-  return writeOutput(
-    options.outDir,
-    options.fileName ?? 'robots.txt',
-    robotsTxt(options),
-  )
+  return writeOutput(options.outDir, options.fileName ?? 'robots.txt', robotsTxt(options))
 }

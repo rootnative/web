@@ -6,8 +6,7 @@ function isEmpty(value: unknown): boolean {
   if (value === undefined || value === null) return true
   if (typeof value === 'string') return value.trim() === ''
   if (Array.isArray(value)) return value.length === 0
-  if (typeof value === 'object')
-    return Object.keys(value as object).length === 0
+  if (typeof value === 'object') return Object.keys(value as object).length === 0
   if (typeof value === 'number') return !Number.isFinite(value)
   return false
 }
@@ -58,9 +57,7 @@ export function personRef(
   if (typeof input === 'string') {
     return input.trim() ? thing('Person', { name: input }) : undefined
   }
-  return input.name.trim()
-    ? thing('Person', { name: input.name, url: input.url })
-    : undefined
+  return input.name.trim() ? thing('Person', { name: input.name, url: input.url }) : undefined
 }
 
 /** A `Place`, from a plain name or an object. Returns `undefined` for an empty input. */

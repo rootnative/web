@@ -18,9 +18,7 @@ export function useBrowserThemeColor(color: string | undefined): void {
   useEffect(() => {
     if (!color || typeof document === 'undefined') return undefined
     const tags = Array.from(
-      document.head.querySelectorAll<HTMLMetaElement>(
-        'meta[name="theme-color"]',
-      ),
+      document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]'),
     )
     if (tags.length === 0) {
       const added = document.createElement('meta')

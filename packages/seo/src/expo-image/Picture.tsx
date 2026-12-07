@@ -1,11 +1,6 @@
 import { Image, type ImageContentFit } from 'expo-image'
 import { useContext, type CSSProperties } from 'react'
-import {
-  Platform,
-  StyleSheet,
-  type ImageStyle,
-  type StyleProp,
-} from 'react-native'
+import { Platform, StyleSheet, type ImageStyle, type StyleProp } from 'react-native'
 import { SeoContext } from '../react/SeoProvider'
 import { resolveUrl } from '../site'
 import type { Site } from '../types'
@@ -104,9 +99,7 @@ function resolveSource(source: string, site: Site | undefined): string {
 }
 
 /** The `expo-image` `priority` for a `fetchPriority`. `auto` is its default, `normal`. */
-function nativePriority(
-  fetchPriority: PictureProps['fetchPriority'],
-): 'low' | 'high' | undefined {
+function nativePriority(fetchPriority: PictureProps['fetchPriority']): 'low' | 'high' | undefined {
   return fetchPriority === 'auto' ? undefined : fetchPriority
 }
 
@@ -132,9 +125,7 @@ export function Picture(props: PictureProps) {
   const files = props.srcSet?.length ? props.srcSet : undefined
 
   if (Platform.OS === 'web') {
-    const srcSet = files
-      ?.map((file) => `${webSource(file.source, site)} ${file.width}w`)
-      .join(', ')
+    const srcSet = files?.map((file) => `${webSource(file.source, site)} ${file.width}w`).join(', ')
     const css: CSSProperties = {
       ...WEB_VIEW_DEFAULTS,
       width,

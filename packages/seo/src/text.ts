@@ -6,10 +6,7 @@ const ELLIPSIS = '…'
  * Collapses whitespace and clips a description to `limit` characters. A clipped
  * text ends at a word boundary and carries one ellipsis character.
  */
-export function clipDescription(
-  text: string,
-  limit: number = DEFAULT_DESCRIPTION_LIMIT,
-): string {
+export function clipDescription(text: string, limit: number = DEFAULT_DESCRIPTION_LIMIT): string {
   const flat = text.replace(/\s+/g, ' ').trim()
   if (flat.length <= limit) return flat
   const room = Math.max(limit - ELLIPSIS.length, 0)

@@ -33,9 +33,7 @@ const dune: PageMeta = {
  */
 function headTags(): Element[] {
   return Array.from(document.head.children).filter(
-    (node) =>
-      node.tagName !== 'STYLE' &&
-      !(node.tagName === 'TITLE' && node.textContent === ''),
+    (node) => node.tagName !== 'STYLE' && !(node.tagName === 'TITLE' && node.textContent === ''),
   )
 }
 
@@ -66,9 +64,9 @@ function hreflangs(): string[] {
 
 /** The text of each JSON-LD script in the document, head and body. */
 function jsonLdTexts(): string[] {
-  return Array.from(
-    document.querySelectorAll('script[type="application/ld+json"]'),
-  ).map((node) => node.textContent ?? '')
+  return Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map(
+    (node) => node.textContent ?? '',
+  )
 }
 
 function content(selector: string): string[] {
@@ -103,9 +101,7 @@ describe('PageHead from /dom', () => {
       </SeoProvider>,
     )
     expect(fromRouter.length).toBeGreaterThan(10)
-    expect(fromRouter.filter((line) => line.includes('hreflang'))).toHaveLength(
-      3,
-    )
+    expect(fromRouter.filter((line) => line.includes('hreflang'))).toHaveLength(3)
     expect(headSignature()).toEqual(fromRouter)
     expect(document.title).toBe(routerTitle)
     expect(routerJsonLd).toHaveLength(1)
@@ -120,9 +116,7 @@ describe('PageHead from /dom', () => {
     )
     expect(document.title).toBe('One | Trek')
     expect(content('meta[name="description"]')).toEqual(['First'])
-    expect(content('link[rel="canonical"]')).toEqual([
-      'https://example.com/app/one',
-    ])
+    expect(content('link[rel="canonical"]')).toEqual(['https://example.com/app/one'])
 
     rerender(
       <SeoProvider site={site}>
@@ -131,9 +125,7 @@ describe('PageHead from /dom', () => {
     )
     expect(document.title).toBe('Two | Trek')
     expect(content('meta[name="description"]')).toEqual([])
-    expect(content('link[rel="canonical"]')).toEqual([
-      'https://example.com/app/two',
-    ])
+    expect(content('link[rel="canonical"]')).toEqual(['https://example.com/app/two'])
 
     unmount()
     expect(headTags()).toHaveLength(0)
@@ -150,9 +142,7 @@ describe('PageHead from /dom', () => {
       </SeoProvider>,
     )
     expect(content('meta[name="description"]')).toEqual(['From the page'])
-    expect(content('link[rel="canonical"]')).toEqual([
-      'https://example.com/app/page',
-    ])
+    expect(content('link[rel="canonical"]')).toEqual(['https://example.com/app/page'])
     expect(document.head.querySelector('meta[charset]')).not.toBeNull()
 
     unmount()
@@ -201,9 +191,7 @@ describe('PageHead from /dom', () => {
     )
     expect(document.title).toBe('List | Trek')
     expect(content('meta[name="description"]')).toEqual(['The list'])
-    expect(content('link[rel="canonical"]')).toEqual([
-      'https://example.com/app/list',
-    ])
+    expect(content('link[rel="canonical"]')).toEqual(['https://example.com/app/list'])
   })
 
   it('takes the hreflang links below out as one set, and leaves a feed link', () => {
@@ -222,11 +210,8 @@ describe('PageHead from /dom', () => {
         ]}
       />
     )
-    const feed = () =>
-      document.head.querySelectorAll('link[type="application/rss+xml"]')
-    const { rerender, unmount } = render(
-      <SeoProvider site={site}>{list}</SeoProvider>,
-    )
+    const feed = () => document.head.querySelectorAll('link[type="application/rss+xml"]')
+    const { rerender, unmount } = render(<SeoProvider site={site}>{list}</SeoProvider>)
     expect(hreflangs()).toEqual([
       'en https://example.com/app/list',
       'es https://example.com/app/es/list',
@@ -283,29 +268,19 @@ describe('headTagsHtml', () => {
         description: 'A cat & a mouse',
         url: '/t?a=1&b=2',
         alternates: [{ lang: 'en', url: '/t?a=1&b=2' }],
-        jsonLd: [
-          movie({ name: '</script>', url: 'https://example.com/app/t' }),
-        ],
+        jsonLd: [movie({ name: '</script>', url: 'https://example.com/app/t' })],
       }),
     )
-    expect(html).toContain(
-      '<title>Tom &amp; &quot;Jerry&quot; &lt;3 | Trek</title>',
-    )
-    expect(html).toContain(
-      '<link rel="canonical" href="https://example.com/app/t?a=1&amp;b=2">',
-    )
+    expect(html).toContain('<title>Tom &amp; &quot;Jerry&quot; &lt;3 | Trek</title>')
+    expect(html).toContain('<link rel="canonical" href="https://example.com/app/t?a=1&amp;b=2">')
     expect(html).toContain(
       '<link rel="alternate" hreflang="en" href="https://example.com/app/t?a=1&amp;b=2">',
     )
     expect(html).toContain(
       '<link rel="alternate" hreflang="x-default" href="https://example.com/app/t?a=1&amp;b=2">',
     )
-    expect(html).toContain(
-      '<meta name="description" content="A cat &amp; a mouse">',
-    )
-    expect(html).toContain(
-      '<meta property="og:title" content="Tom &amp; &quot;Jerry&quot; &lt;3">',
-    )
+    expect(html).toContain('<meta name="description" content="A cat &amp; a mouse">')
+    expect(html).toContain('<meta property="og:title" content="Tom &amp; &quot;Jerry&quot; &lt;3">')
     expect(html).toContain('<script type="application/ld+json">')
     expect(html).not.toContain('</script>"')
     expect(html).toContain('\\u003c/script>')
@@ -321,32 +296,19 @@ describe('PageHead from /dom and the page language', () => {
     document.documentElement.setAttribute('lang', 'en')
     const { rerender, unmount } = render(
       <SeoProvider site={site}>
-        <DomPageHead
-          title="Dune"
-          url="/de/movies/1"
-          alternates={dune.alternates}
-        />
+        <DomPageHead title="Dune" url="/de/movies/1" alternates={dune.alternates} />
       </SeoProvider>,
     )
     expect(document.documentElement.getAttribute('lang')).toBe('de')
     rerender(
       <SeoProvider site={site}>
-        <DomPageHead
-          title="Dune"
-          url="/de/movies/1"
-          alternates={dune.alternates}
-          active={false}
-        />
+        <DomPageHead title="Dune" url="/de/movies/1" alternates={dune.alternates} active={false} />
       </SeoProvider>,
     )
     expect(document.documentElement.getAttribute('lang')).toBe('en')
     rerender(
       <SeoProvider site={site}>
-        <DomPageHead
-          title="Dune"
-          url="/de/movies/1"
-          alternates={dune.alternates}
-        />
+        <DomPageHead title="Dune" url="/de/movies/1" alternates={dune.alternates} />
       </SeoProvider>,
     )
     expect(document.documentElement.getAttribute('lang')).toBe('de')

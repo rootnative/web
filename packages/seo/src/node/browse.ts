@@ -217,9 +217,7 @@ class Chrome {
       }, 2000).unref()
     })
     await Promise.race([this.exited, killed])
-    await rm(this.userDataDir, { recursive: true, force: true }).catch(
-      () => undefined,
-    )
+    await rm(this.userDataDir, { recursive: true, force: true }).catch(() => undefined)
   }
 }
 
@@ -266,9 +264,7 @@ async function checkScriptBase(
   basePath: string,
   fromOption: boolean,
 ): Promise<void> {
-  const html = await readFile(join(pagesDir, 'index.html'), 'utf8').catch(
-    () => undefined,
-  )
+  const html = await readFile(join(pagesDir, 'index.html'), 'utf8').catch(() => undefined)
   const scriptBase = html === undefined ? undefined : scriptBaseOf(html)
   if (scriptBase === undefined || scriptBase === basePath) return
   const source = fromOption ? '`basePath`' : 'the canonical link of index.html'
@@ -295,9 +291,7 @@ function sleep(ms: number): Promise<void> {
  * Throws when no Chrome is found, the folder is missing, it holds no HTML
  * file, or the scripts of `index.html` are not under the base path.
  */
-export async function browseExport(
-  options: BrowseExportOptions,
-): Promise<BrowseResult> {
+export async function browseExport(options: BrowseExportOptions): Promise<BrowseResult> {
   const { outDir } = options
   const layout = await exportLayout(outDir)
   const { pagesDir } = layout
@@ -341,9 +335,7 @@ export async function browseExport(
 
     for (const file of files) {
       const route = routeOf(file)
-      const url = server.urlOf(
-        route.split('/').map(encodeURIComponent).join('/'),
-      )
+      const url = server.urlOf(route.split('/').map(encodeURIComponent).join('/'))
       const report = (kind: BrowseProblem['kind'], message: string) =>
         problems.push({ file, route, kind, message: oneLine(message) })
 
@@ -360,13 +352,10 @@ export async function browseExport(
             break
           case 'Runtime.exceptionThrown': {
             const details = params.exceptionDetails as
-              | { text?: string; exception?: unknown }
-              | undefined
+              { text?: string; exception?: unknown } | undefined
             report(
               'exception',
-              details?.exception
-                ? text(details.exception)
-                : (details?.text ?? ''),
+              details?.exception ? text(details.exception) : (details?.text ?? ''),
             )
             break
           }
@@ -378,8 +367,7 @@ export async function browseExport(
           }
           case 'Log.entryAdded': {
             const entry = params.entry as
-              | { level?: string; source?: string; text?: string; url?: string }
-              | undefined
+              { level?: string; source?: string; text?: string; url?: string } | undefined
             if (entry?.level !== 'error') break
             if (entry.url === implicitFavicon) break
             report(
@@ -396,11 +384,7 @@ export async function browseExport(
         const timeout = new Promise<never>((_, reject) => {
           timer = setTimeout(
             () =>
-              reject(
-                new Error(
-                  `browseExport: ${file} fired no load event in ${timeoutMs} ms.`,
-                ),
-              ),
+              reject(new Error(`browseExport: ${file} fired no load event in ${timeoutMs} ms.`)),
             timeoutMs,
           )
         })
@@ -411,9 +395,7 @@ export async function browseExport(
         stop()
       }
     }
-    await browser
-      .send('Target.closeTarget', { targetId })
-      .catch(() => undefined)
+    await browser.send('Target.closeTarget', { targetId }).catch(() => undefined)
   } finally {
     await browser.close()
     await server.close()

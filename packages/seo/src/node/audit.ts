@@ -19,14 +19,7 @@ import {
 
 /** One rule of `auditExport`. Pass a rule in `ignore` to skip it. */
 export type AuditRule =
-  | 'title'
-  | 'canonical'
-  | 'h1'
-  | 'main'
-  | 'lang'
-  | 'alt'
-  | 'hreflang'
-  | 'sitemap'
+  'title' | 'canonical' | 'h1' | 'main' | 'lang' | 'alt' | 'hreflang' | 'sitemap'
 
 export type AuditProblem = {
   /** The path of the page under the pages folder, or `sitemap.xml`. */
@@ -66,8 +59,7 @@ const XHTML_LINK = /<xhtml:link\b([^>]*?)\/?>/gi
  * A language, then an optional script and an optional region: `en`,
  * `zh-Hant`, `en-GB`, `es-419`. Google reads ISO 639-1 and ISO 3166-1.
  */
-const LANGUAGE_CODE =
-  /^(?:x-default|[a-z]{2,3}(?:-[a-z]{4})?(?:-(?:[a-z]{2}|\d{3}))?)$/i
+const LANGUAGE_CODE = /^(?:x-default|[a-z]{2,3}(?:-[a-z]{4})?(?:-(?:[a-z]{2}|\d{3}))?)$/i
 
 /** From Expo SDK 58 the static export writes no `PageHead` tag into the page. */
 const SDK_58_HINT =
@@ -81,9 +73,7 @@ const NOT_FOUND_HINT =
 const NOT_FOUND_FILE = /(^|\/)\+not-found\.html$/
 
 function headHint(page: AuditedPage, server: boolean): string {
-  return !server && NOT_FOUND_FILE.test(page.file)
-    ? NOT_FOUND_HINT
-    : SDK_58_HINT
+  return !server && NOT_FOUND_FILE.test(page.file) ? NOT_FOUND_HINT : SDK_58_HINT
 }
 
 type AuditedPage = ExportedPage & {
@@ -120,11 +110,7 @@ function count(n: number, noun: string): string {
   return `${n} <${noun}> tags`
 }
 
-function pageProblems(
-  page: AuditedPage,
-  rules: Set<AuditRule>,
-  server: boolean,
-) {
+function pageProblems(page: AuditedPage, rules: Set<AuditRule>, server: boolean) {
   const problems: AuditProblem[] = []
   const add = (rule: AuditRule, message: string) =>
     problems.push({ file: page.file, rule, message })
@@ -134,8 +120,7 @@ function pageProblems(
     if (page.titles.length === 0) add('title', `no <title>. ${hint}`)
     else if (page.titles.length > 1)
       add('title', `${count(page.titles.length, 'title')}, expected one`)
-    else if (page.titles[0] === '')
-      add('title', 'empty <title>. Pass `title` to `PageHead`.')
+    else if (page.titles[0] === '') add('title', 'empty <title>. Pass `title` to `PageHead`.')
   }
 
   if (rules.has('canonical')) {
@@ -209,14 +194,8 @@ function sitemapProblems(
     ]
   }
 
-  const locs = new Set(
-    [...xml.matchAll(LOC)].map((match) =>
-      decodeEntities(match[1] ?? '').trim(),
-    ),
-  )
-  const canonicals = new Set(
-    pages.map((page) => page.canonical).filter((url) => url !== undefined),
-  )
+  const locs = new Set([...xml.matchAll(LOC)].map((match) => decodeEntities(match[1] ?? '').trim()))
+  const canonicals = new Set(pages.map((page) => page.canonical).filter((url) => url !== undefined))
   const problems: AuditProblem[] = []
   for (const loc of locs) {
     if (!canonicals.has(loc)) {
@@ -259,10 +238,7 @@ function isDefault({ lang }: PageAlternate): boolean {
  * page the set names. A link to a page outside the export is checked for
  * its shape only.
  */
-function hreflangProblems(
-  pages: AuditedPage[],
-  siteUrl: string | undefined,
-): AuditProblem[] {
+function hreflangProblems(pages: AuditedPage[], siteUrl: string | undefined): AuditProblem[] {
   const problems: AuditProblem[] = []
   const reported = new Set<string>()
   const add = (file: string, message: string, once?: string) => {
@@ -289,10 +265,7 @@ function hreflangProblems(
           `hreflang "${lang}" is not a language code. Use a code such as "en" or "en-US", or "x-default".`,
         )
       } else if (/-uk$/i.test(lang)) {
-        add(
-          page.file,
-          `hreflang "${lang}": the region code of the United Kingdom is GB.`,
-        )
+        add(page.file, `hreflang "${lang}": the region code of the United Kingdom is GB.`)
       }
       if (!/^https?:\/\//.test(url)) {
         add(page.file, `the hreflang "${lang}" link "${url}" is not absolute`)
@@ -301,8 +274,7 @@ function hreflangProblems(
       counts.set(code, (counts.get(code) ?? 0) + 1)
     }
     for (const [code, n] of counts) {
-      if (n > 1)
-        add(page.file, `${n} hreflang links for "${code}", expected one`)
+      if (n > 1) add(page.file, `${n} hreflang links for "${code}", expected one`)
     }
 
     const canonical = page.canonical
@@ -369,47 +341,30 @@ function hreflangProblems(
  * the page at each `<loc>`. The sitemap may leave them out; when it lists
  * them, it lists the same set.
  */
-function sitemapHreflangProblems(
-  xml: string,
-  pages: AuditedPage[],
-): AuditProblem[] {
+function sitemapHreflangProblems(xml: string, pages: AuditedPage[]): AuditProblem[] {
   const problems: AuditProblem[] = []
-  const add = (message: string) =>
-    problems.push({ file: 'sitemap.xml', rule: 'hreflang', message })
+  const add = (message: string) => problems.push({ file: 'sitemap.xml', rule: 'hreflang', message })
   let linked = false
   for (const entry of xml.matchAll(URL_ENTRY)) {
     const body = entry[1] ?? ''
-    const loc = decodeEntities(
-      body.match(/<loc>([\s\S]*?)<\/loc>/i)?.[1] ?? '',
-    ).trim()
-    const links: PageAlternate[] = [...body.matchAll(XHTML_LINK)].map(
-      (match) => {
-        const attributes = attributesOf(match[1] ?? '')
-        return { lang: attributes.hreflang ?? '', url: attributes.href ?? '' }
-      },
-    )
+    const loc = decodeEntities(body.match(/<loc>([\s\S]*?)<\/loc>/i)?.[1] ?? '').trim()
+    const links: PageAlternate[] = [...body.matchAll(XHTML_LINK)].map((match) => {
+      const attributes = attributesOf(match[1] ?? '')
+      return { lang: attributes.hreflang ?? '', url: attributes.href ?? '' }
+    })
     if (links.length === 0) continue
     linked = true
     const page = pages.find((candidate) => candidate.canonical === loc)
     if (!page) continue
     const listed = new Set(links.map(alternateKey))
     const declared = new Set(page.alternates.map(alternateKey))
-    const same =
-      listed.size === declared.size &&
-      [...listed].every((key) => declared.has(key))
+    const same = listed.size === declared.size && [...listed].every((key) => declared.has(key))
     if (!same) {
-      add(
-        `the xhtml:link entries of ${loc} differ from the hreflang links of ${page.file}`,
-      )
+      add(`the xhtml:link entries of ${loc} differ from the hreflang links of ${page.file}`)
     }
   }
-  if (
-    linked &&
-    !/xmlns:xhtml\s*=\s*["']http:\/\/www\.w3\.org\/1999\/xhtml["']/.test(xml)
-  ) {
-    add(
-      'has xhtml:link entries and no xmlns:xhtml="http://www.w3.org/1999/xhtml" on <urlset>',
-    )
+  if (linked && !/xmlns:xhtml\s*=\s*["']http:\/\/www\.w3\.org\/1999\/xhtml["']/.test(xml)) {
+    add('has xhtml:link entries and no xmlns:xhtml="http://www.w3.org/1999/xhtml" on <urlset>')
   }
   return problems
 }
@@ -425,9 +380,7 @@ function sitemapHreflangProblems(
  * throw on a problem; the caller decides. It throws when the folder does not
  * exist or holds no HTML file.
  */
-export async function auditExport(
-  options: AuditExportOptions,
-): Promise<AuditResult> {
+export async function auditExport(options: AuditExportOptions): Promise<AuditResult> {
   const { outDir } = options
   const layout = await exportLayout(outDir)
   const { pagesDir, filesDir } = layout
@@ -448,18 +401,13 @@ export async function auditExport(
   for (const rule of options.ignore ?? []) rules.delete(rule)
 
   const pages = await Promise.all(files.map((file) => readPage(pagesDir, file)))
-  const problems = pages.flatMap((page) =>
-    pageProblems(page, rules, layout.server),
-  )
+  const problems = pages.flatMap((page) => pageProblems(page, rules, layout.server))
 
   if (rules.has('sitemap') || rules.has('hreflang')) {
     const home = pages.find((page) => page.route === '/')?.canonical
     const site = options.siteUrl ?? home
-    const siteUrl =
-      site === undefined ? undefined : absoluteSiteUrl(site, 'auditExport')
-    const xml = await readFile(join(filesDir, 'sitemap.xml'), 'utf8').catch(
-      () => undefined,
-    )
+    const siteUrl = site === undefined ? undefined : absoluteSiteUrl(site, 'auditExport')
+    const xml = await readFile(join(filesDir, 'sitemap.xml'), 'utf8').catch(() => undefined)
     if (rules.has('sitemap')) {
       problems.push(...sitemapProblems(xml, pages, siteUrl))
     }
