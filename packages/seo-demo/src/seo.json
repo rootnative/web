@@ -1,0 +1,4 @@
+{
+  "site": { "name": "Trek", "url": "https://example.com", "locale": "en_US" },
+  "notFound": { "title": "Page not found", "noindex": true }
+}

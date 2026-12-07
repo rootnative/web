@@ -1,0 +1,13 @@
+{
+  "expo": {
+    "name": "Root Native SEO on Expo",
+    "slug": "rootnative-seo-demo",
+    "version": "0.0.0",
+    "platforms": ["web"],
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "extra": { "router": { "sitemap": false } }
+  }
+}

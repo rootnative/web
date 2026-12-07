@@ -1,0 +1,18 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".tsbuild",
+    "tsBuildInfoFile": ".tsbuild/tsconfig.tsbuildinfo",
+    "emitDeclarationOnly": true,
+    "isolatedDeclarations": false,
+    "resolveJsonModule": true,
+    "paths": {
+      "react-native": ["../web/src/index.ts"],
+      "@rootnative/seo": ["../seo/src/index.ts"],
+      "@rootnative/seo/*": ["../seo/src/*/index.ts"]
+    }
+  },
+  "include": ["app", "src", "src/*.json"],
+  "references": [{ "path": "../web" }, { "path": "../seo" }]
+}

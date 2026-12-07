@@ -24,8 +24,9 @@
     "check:consumer": "node e2e/check-consumer.mjs",
     "check:expo": "node e2e/check-expo.mjs",
     "check:metro": "node e2e/check-metro.mjs",
+    "check:seo": "node e2e/check-seo.mjs",
     "bench:styles": "node e2e/bench-styles.mjs",
-    "preflight": "pnpm lint && pnpm format:check && pnpm check:llms && pnpm check:versions && pnpm typecheck && pnpm build && pnpm check:artifact && pnpm check:consumer && pnpm check:expo && pnpm check:metro && pnpm test",
+    "preflight": "pnpm lint && pnpm format:check && pnpm check:llms && pnpm check:versions && pnpm typecheck && pnpm build && pnpm check:artifact && pnpm check:consumer && pnpm check:expo && pnpm check:metro && pnpm check:seo && pnpm test",
     "build:brand": "node scripts/build-brand.mjs"
   },
   "devDependencies": {

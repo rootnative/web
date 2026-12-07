@@ -6,6 +6,7 @@
     { "path": "packages/playground" },
     { "path": "packages/expo-demo" },
     { "path": "packages/seo" },
+    { "path": "packages/seo-demo" },
     { "path": "e2e/bench-styles" }
   ]
 }
