@@ -15,7 +15,13 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Guides',
       collapsed: false,
-      items: ['semantic-html', 'styles', 'server-rendering', 'seo', 'libraries'],
+      items: ['semantic-html', 'styles', 'server-rendering', 'libraries'],
+    },
+    {
+      type: 'category',
+      label: 'SEO',
+      collapsed: false,
+      items: ['seo/why', 'seo/checklist', 'seo/limits', 'seo'],
     },
     {
       type: 'category',

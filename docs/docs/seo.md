@@ -1,12 +1,14 @@
 ---
 id: seo
-title: SEO
+title: Head
 description: Set the title, meta tags, Open Graph tags, and JSON-LD of a page with the Head component.
 ---
 
-# SEO
+# Head
 
 `Head` sets the title and the meta tags of a page. React 19 moves them into `<head>`, on the server and in the browser.
+
+For the head of each page from one meta object, the sitemap, and a check of the export, use the [`@rootnative/seo`](/seo/why) package.
 
 ```tsx
 import { Head } from '@rootnative/web/dom'

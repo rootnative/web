@@ -5,7 +5,7 @@
 // With --check, it writes nothing and fails when a generated file doesn't match. CI runs that.
 
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { dirname, join, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
@@ -24,7 +24,10 @@ function readSidebarIds() {
 }
 
 const ids = readSidebarIds()
-const pageFiles = readdirSync(pagesDir).filter((file) => /\.mdx?$/.test(file))
+// A page in a folder has the folder in its id: docs/docs/seo/why.md is `seo/why`.
+const pageFiles = readdirSync(pagesDir, { recursive: true })
+  .map((file) => file.split(sep).join('/'))
+  .filter((file) => /\.mdx?$/.test(file))
 const unlisted = pageFiles.filter((file) => !ids.includes(file.replace(/\.mdx?$/, '')))
 if (unlisted.length > 0) {
   throw new Error(`Add these pages to docs/sidebars.ts: ${unlisted.join(', ')}`)
