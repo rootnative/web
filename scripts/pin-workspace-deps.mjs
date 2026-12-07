@@ -6,7 +6,8 @@
 //   node scripts/pin-workspace-deps.mjs packages/web-expo
 //
 // As `pnpm publish` does: `workspace:*` becomes the exact version, `workspace:^` and
-// `workspace:~` get that prefix, and any other range loses the `workspace:` prefix only.
+// `workspace:~` get that prefix, and any other range loses the `workspace:` prefix only. The dev
+// dependencies get it too: packages/seo has its only `workspace:` range there.
 
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -37,7 +38,12 @@ const manifest = readJson(manifestPath)
 const problems = []
 const pinned = []
 
-for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
+for (const field of [
+  'dependencies',
+  'devDependencies',
+  'peerDependencies',
+  'optionalDependencies',
+]) {
   for (const [name, spec] of Object.entries(manifest[field] ?? {})) {
     if (!spec.startsWith('workspace:')) continue
     const range = spec.slice('workspace:'.length)

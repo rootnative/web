@@ -4,24 +4,25 @@ name: Release (manual)
 # to the exact `owner/repo` and workflow filename. After a rename, the run fails at the publish
 # step with a 404 on `PUT /@rootnative%2fweb`, after every gate passed.
 #
-# One run releases three packages at one version: @rootnative/web, @rootnative/web-expo, and
-# @rootnative/web-metro. Before the first run of a package, register this file as a trusted
+# One run releases four packages at one version: @rootnative/web, @rootnative/web-expo,
+# @rootnative/web-metro, and @rootnative/seo. Before the first run of a package, register this file as a trusted
 # publisher of it on npmjs.com: repository `rootnative/web`, workflow `release-manual.yml`,
 # stage-only. npm takes a trusted publisher only for a package that exists, so a new package needs
 # a first version by hand.
 #
 # To release:
 # 1. Write the `## [<version>] - <date>` section in the CHANGELOG of each package
-#    (packages/web, packages/web-expo, packages/web-metro), with the entries from Unreleased.
+#    (packages/web, packages/web-expo, packages/web-metro, packages/seo), with the entries from
+#    Unreleased.
 #    Commit them to main.
 # 2. Dispatch this workflow from main with that version.
-# 3. Approve the three staged versions with 2FA on npmjs.com (Staged Packages), or with
-#    `npm stage approve`: @rootnative/web first, because the two others depend on its exact
-#    version.
+# 3. Approve the four staged versions with 2FA on npmjs.com (Staged Packages), or with
+#    `npm stage approve`: @rootnative/web first, because web-expo and web-metro depend on its
+#    exact version.
 #
-# The workflow sets the version of the three packages, fixes the version references, rebuilds the
+# The workflow sets the version of the four packages, fixes the version references, rebuilds the
 # llms files, and runs every gate on the result. Then it commits `release: web@<version>`, tags
-# it, pushes both, stages the three publishes, creates the GitHub Release, and deploys the docs.
+# it, pushes both, stages the four publishes, creates the GitHub Release, and deploys the docs.
 #
 # When a run fails after the push, keep the release commit. Delete the tag
 # (`git push --delete origin web@<version>`) and dispatch again with the same version. A package
@@ -66,7 +67,7 @@ concurrency:
 
 jobs:
   release:
-    name: Release @rootnative/web, web-expo, and web-metro
+    name: Release @rootnative/web, web-expo, web-metro, and seo
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -122,6 +123,7 @@ jobs:
           npm version "$VERSION" --no-git-tag-version --allow-same-version
           (cd ../web-expo && npm version "$VERSION" --no-git-tag-version --allow-same-version)
           (cd ../web-metro && npm version "$VERSION" --no-git-tag-version --allow-same-version)
+          (cd ../seo && npm version "$VERSION" --no-git-tag-version --allow-same-version)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
       - name: Check the release
@@ -158,7 +160,9 @@ jobs:
           git add packages/web/package.json packages/web/CHANGELOG.md packages/web/llms.txt \
             packages/web-expo/package.json packages/web-expo/CHANGELOG.md \
             packages/web-expo/README.md packages/web-metro/package.json \
-            packages/web-metro/CHANGELOG.md docs/docs/status.md docs/static/llms-full.txt
+            packages/web-metro/CHANGELOG.md packages/seo/package.json packages/seo/CHANGELOG.md \
+            packages/seo/llms.txt docs/docs/seo/api.md docs/docs/status.md \
+            docs/static/llms-full.txt
           # A change outside that list would stay out of the commit, and CI on main would fail.
           if ! git diff --quiet; then
             echo "::error::The release changed files outside the commit list:"
@@ -182,7 +186,7 @@ jobs:
       # publish` uploads the tarball with provenance and holds it until a maintainer approves it
       # with 2FA. The dist-tag is set here, and approval can't change it.
       # A version that's already on npm is skipped, so a run that failed after this step can run
-      # again for the other two.
+      # again for the other three.
       - name: Stage the publish of @rootnative/web on npm
         if: ${{ !inputs.dry_run }}
         working-directory: packages/web
@@ -198,16 +202,19 @@ jobs:
 
       # npm packs package.json as it is, and no install can resolve pnpm's `workspace:*`. The pin
       # comes after the release commit, so it's never committed. A dry run runs it too, and packs
-      # both packages with no publish, so the dry run checks them.
-      - name: Pin the version of @rootnative/web in web-expo and web-metro
+      # each package with no publish, so the dry run checks them. web-expo and web-metro depend on
+      # @rootnative/web. seo has it as a dev dependency only, for its browser tests.
+      - name: Pin the version of @rootnative/web in web-expo, web-metro, and seo
         env:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
-          for name in web-expo web-metro; do
+          for name in web-expo web-metro seo; do
             node scripts/pin-workspace-deps.mjs "packages/$name"
-            pinned=$(node -p "require('./packages/$name/package.json').dependencies['@rootnative/web']")
+            field=dependencies
+            if [ "$name" = seo ]; then field=devDependencies; fi
+            pinned=$(node -p "require('./packages/$name/package.json').$field['@rootnative/web']")
             if [ "$pinned" != "$VERSION" ]; then
-              echo "::error::$name would depend on @rootnative/web@$pinned, not $VERSION."
+              echo "::error::$name would name @rootnative/web@$pinned in $field, not $VERSION."
               exit 1
             fi
             (cd "packages/$name" && npm pack --dry-run)
@@ -239,12 +246,25 @@ jobs:
           fi
           npm stage publish --provenance --access public --tag "$DIST_TAG"
 
+      - name: Stage the publish of @rootnative/seo on npm
+        if: ${{ !inputs.dry_run }}
+        working-directory: packages/seo
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DIST_TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "$(npm view "@rootnative/seo@$VERSION" version 2>/dev/null)" ]; then
+            echo "@rootnative/seo@$VERSION is on npm already. Skipped."
+            exit 0
+          fi
+          npm stage publish --provenance --access public --tag "$DIST_TAG"
+
       # npm answers a publish without rights with a 404, so its message names a missing package,
       # not the credentials.
       - name: Explain a publish failure
         if: ${{ failure() && !inputs.dry_run }}
         run: |
-          echo "::error::A 404 on PUT /@rootnative%2fweb, /@rootnative%2fweb-expo, or /@rootnative%2fweb-metro almost always means authentication, not a missing package."
+          echo "::error::A 404 on PUT /@rootnative%2fweb, /@rootnative%2fweb-expo, /@rootnative%2fweb-metro, or /@rootnative%2fseo almost always means authentication, not a missing package."
           echo "Check, in this order:"
           echo "  1. Is .github/workflows/release-manual.yml a trusted publisher of that package on npmjs.com? npm binds the exact filename, for each package."
           echo "  2. Does the job still have 'id-token: write'?"
@@ -293,7 +313,7 @@ jobs:
             else
               echo "### \`$VERSION\` is staged, not live yet"
               echo ""
-              echo "- npm: \`@rootnative/web@$VERSION\`, \`@rootnative/web-expo@$VERSION\`, and \`@rootnative/web-metro@$VERSION\` are staged for the dist-tag \`$DIST_TAG\`. Approve them with 2FA on npmjs.com (Staged Packages), or with \`npm stage approve\`: \`@rootnative/web\` first. Nothing installs until then."
+              echo "- npm: \`@rootnative/web@$VERSION\`, \`@rootnative/web-expo@$VERSION\`, \`@rootnative/web-metro@$VERSION\`, and \`@rootnative/seo@$VERSION\` are staged for the dist-tag \`$DIST_TAG\`. Approve them with 2FA on npmjs.com (Staged Packages), or with \`npm stage approve\`: \`@rootnative/web\` first. Nothing installs until then."
               echo "- Commit: \`release: web@$VERSION\` on main"
               echo "- Tag: \`web@$VERSION\`"
               echo "- Docs: deploy started"

@@ -4,9 +4,9 @@
 //   node scripts/check-release.mjs --version 0.0.0-alpha.1 --dist-tag latest
 //
 // - npm is new enough for `npm stage publish` with trusted publishing.
-// - packages/web, packages/web-expo, and packages/web-metro have the version asked for, and
-//   web-expo and web-metro aren't private.
-// - The CHANGELOGs of web-expo and web-metro have a dated section for it. check-versions.mjs lets
+// - packages/web, packages/web-expo, packages/web-metro, and packages/seo have the version asked
+//   for, and the last three aren't private.
+// - The CHANGELOGs of web-expo, web-metro, and seo have a dated section for it. check-versions.mjs lets
 //   them have only Unreleased before their first release, so this is where a missing note stops.
 // - The tag web@<version> doesn't exist yet. A CI checkout needs `fetch-depth: 0` for this.
 // - A prerelease on `latest` doesn't replace a stable release there.
@@ -62,12 +62,13 @@ if (version !== requested) {
   problems.push(`You asked for ${requested}, but packages/web/package.json has ${version}.`)
 }
 
-// @rootnative/web-expo and @rootnative/web-metro release in the same run, at the same version.
+// @rootnative/web-expo, @rootnative/web-metro, and @rootnative/seo release in the same run, at
+// the same version.
 const section = new RegExp(
   `^## \\[${requested.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\] - \\d{4}-\\d{2}-\\d{2}$`,
   'm',
 )
-for (const name of ['web-expo', 'web-metro']) {
+for (const name of ['web-expo', 'web-metro', 'seo']) {
   const manifest = JSON.parse(read(`packages/${name}/package.json`))
   if (manifest.version !== requested) {
     problems.push(

@@ -172,9 +172,11 @@ packages/
   web/          @rootnative/web
   web-expo/     @rootnative/web-expo, for an Expo app
   web-metro/    @rootnative/web-metro, for a React Native app with no Expo
+  seo/          @rootnative/seo, what a crawler reads from a web export
   playground/   Vite app with one route per component
   expo-demo/    Expo app for check:expo
   metro-demo/   React Native CLI app for check:metro
+  seo-demo/     Expo app for check:seo
 docs/           the docs site
 scripts/        the llms, brand, and check scripts
 ```
