@@ -235,20 +235,20 @@ describe('renderServerExport', () => {
   })
 })
 
-describe('rootnative-seo render', () => {
-  function capture() {
-    const lines: string[] = []
-    const errors: string[] = []
-    return {
-      lines,
-      errors,
-      output: {
-        log: (line: string) => lines.push(line),
-        error: (line: string) => errors.push(line),
-      },
-    }
+function capture() {
+  const lines: string[] = []
+  const errors: string[] = []
+  return {
+    lines,
+    errors,
+    output: {
+      log: (line: string) => lines.push(line),
+      error: (line: string) => errors.push(line),
+    },
   }
+}
 
+describe('rootnative-seo render', () => {
   it('renders with --origin and --params, and lists each route with no page', async () => {
     await writeServerExport({
       htmlRoutes: [{ page: '/index' }, { page: '/items/[id]' }, { page: '/tags/[tag]' }],

@@ -71,6 +71,8 @@ function useServerTagSweep(active: boolean, tags: HeadTag[]) {
       if (node.hasAttribute(HELMET_ATTRIBUTE)) continue
       if (inPageSlot(node)) node.remove()
     }
+    // New tags of the page run the sweep again, so the effect runs on `key` too.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
   }, [active, key])
 }
 

@@ -159,8 +159,8 @@ class Chrome {
     })
   }
 
-  private read(text: string): void {
-    this.buffer += text
+  private read(chunk: string): void {
+    this.buffer += chunk
     let end = this.buffer.indexOf('\0')
     while (end !== -1) {
       const raw = this.buffer.slice(0, end)

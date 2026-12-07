@@ -7,8 +7,7 @@ import { SeoProvider } from '../../react'
 import { webSite } from '../../schema'
 
 declare global {
-  // eslint-disable-next-line no-var
-  var __seoRoute: { pathname: string; focused: boolean }
+  var seoRoute: { pathname: string; focused: boolean }
 }
 
 const site = defineSite({ name: 'Trek', url: 'https://example.com/app' })
@@ -37,7 +36,7 @@ function robots(): string | null {
 }
 
 beforeEach(() => {
-  global.__seoRoute = { pathname: '/movies', focused: true }
+  global.seoRoute = { pathname: '/movies', focused: true }
 })
 
 afterEach(() => {
@@ -59,7 +58,7 @@ describe('RouteHead', () => {
   })
 
   it('writes nothing when the defaults return undefined', () => {
-    global.__seoRoute.pathname = '/none'
+    global.seoRoute.pathname = '/none'
     renderHead(
       <SeoProvider site={site}>
         <RouteHead defaults={defaults} />
@@ -102,7 +101,7 @@ describe('RouteHead', () => {
   })
 
   it('ignores a PageHead on a screen that is not focused', () => {
-    global.__seoRoute.focused = false
+    global.seoRoute.focused = false
     renderHead(
       <SeoProvider site={site}>
         <PageHead title="Behind" url="/behind" />
@@ -153,6 +152,12 @@ describe('RouteHead', () => {
   })
 })
 
+const german = (pathname: string) => ({
+  title: `Standard ${pathname}`,
+  url: pathname,
+  locale: 'de_DE',
+})
+
 describe('RouteHead and the page language', () => {
   afterEach(() => {
     document.documentElement.removeAttribute('lang')
@@ -160,11 +165,6 @@ describe('RouteHead and the page language', () => {
 
   it('sets lang on <html> from the defaults, and puts the shell lang back', () => {
     document.documentElement.setAttribute('lang', 'en')
-    const german = (pathname: string) => ({
-      title: `Standard ${pathname}`,
-      url: pathname,
-      locale: 'de_DE',
-    })
     const { unmount } = renderHead(
       <SeoProvider site={site}>
         <RouteHead defaults={german} />

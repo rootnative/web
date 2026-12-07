@@ -62,5 +62,5 @@
       }
     }
   ],
-  "ignorePatterns": ["dist/", "coverage/", "node_modules/", "packages/seo/"]
+  "ignorePatterns": ["dist/", "coverage/", "node_modules/"]
 }

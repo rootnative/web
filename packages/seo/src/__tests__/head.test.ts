@@ -220,10 +220,10 @@ describe('toHeadTags', () => {
   })
 })
 
-describe('toHeadTags alternates', () => {
-  const links = (tags: HeadTag[]) =>
-    tags.filter((tag) => tag.tag === 'link' && tag.rel === 'alternate')
+const links = (tags: HeadTag[]) =>
+  tags.filter((tag) => tag.tag === 'link' && tag.rel === 'alternate')
 
+describe('toHeadTags alternates', () => {
   it('writes one hreflang link per entry after the canonical link, plus x-default from the first', () => {
     const tags = toHeadTags(site, {
       title: 'Dune',

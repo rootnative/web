@@ -250,6 +250,7 @@ export async function renderServerExport(
       } catch (error) {
         throw new Error(
           `renderServerExport: GET ${target.route} failed: ${(error as Error).message}`,
+          { cause: error },
         )
       }
       const html = await response.text()

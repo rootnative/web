@@ -174,7 +174,9 @@ async function readParams(file: string): Promise<Record<string, RouteParams[]>> 
   try {
     parsed = JSON.parse(await readFile(file, 'utf8'))
   } catch (error) {
-    throw new Error(`--params: "${file}" is not a JSON file. ${(error as Error).message}`)
+    throw new Error(`--params: "${file}" is not a JSON file. ${(error as Error).message}`, {
+      cause: error,
+    })
   }
   if (
     typeof parsed !== 'object' ||

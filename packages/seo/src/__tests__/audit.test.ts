@@ -17,6 +17,9 @@ afterEach(async () => {
 })
 
 const canonical = (href: string) => `<link data-rh="true" rel="canonical" href="${href}"/>`
+const link = (lang: string, href: string) =>
+  `<link data-rh="true" rel="alternate" hrefLang="${lang}" href="${href}"/>`
+const locale = (value: string) => `<meta data-rh="true" property="og:locale" content="${value}"/>`
 
 /** A page as Expo Router exports it, with the given head and body. */
 function page(
@@ -319,26 +322,25 @@ describe('auditExport', () => {
   })
 })
 
+/** The head of one language version: its canonical link, then the set. */
+const version = (self: string, ...set: [string, string][]) =>
+  canonical(`${SITE}${self}`) +
+  set.map(([lang, path]) => link(lang, /^https?:/.test(path) ? path : `${SITE}${path}`)).join('')
+
+async function hreflangProblems(pages: Record<string, string>) {
+  await writePages({ 'index.html': page(canonical(`${SITE}/`)), ...pages })
+  const { problems } = await auditExport({ outDir, ignore: ['sitemap'] })
+  return problems
+    .filter((problem) => problem.rule === 'hreflang')
+    .map(({ file, message }) => `${file}: ${message}`)
+}
+
 describe('auditExport hreflang', () => {
-  const link = (lang: string, href: string) =>
-    `<link data-rh="true" rel="alternate" hrefLang="${lang}" href="${href}"/>`
-  /** The head of one language version: its canonical link, then the set. */
-  const version = (self: string, ...set: [string, string][]) =>
-    canonical(`${SITE}${self}`) +
-    set.map(([lang, path]) => link(lang, /^https?:/.test(path) ? path : `${SITE}${path}`)).join('')
   const pair: [string, string][] = [
     ['en', '/a'],
     ['de', '/de/a'],
     ['x-default', '/a'],
   ]
-
-  async function hreflangProblems(pages: Record<string, string>) {
-    await writePages({ 'index.html': page(canonical(`${SITE}/`)), ...pages })
-    const { problems } = await auditExport({ outDir, ignore: ['sitemap'] })
-    return problems
-      .filter((problem) => problem.rule === 'hreflang')
-      .map(({ file, message }) => `${file}: ${message}`)
-  }
 
   it('passes a set that every version lists, and its sitemap', async () => {
     await writePages({
@@ -462,20 +464,20 @@ describe('auditExport hreflang', () => {
   })
 })
 
-describe('rootnative-seo audit', () => {
-  function capture() {
-    const lines: string[] = []
-    const errors: string[] = []
-    return {
-      lines,
-      errors,
-      output: {
-        log: (line: string) => lines.push(line),
-        error: (line: string) => errors.push(line),
-      },
-    }
+function capture() {
+  const lines: string[] = []
+  const errors: string[] = []
+  return {
+    lines,
+    errors,
+    output: {
+      log: (line: string) => lines.push(line),
+      error: (line: string) => errors.push(line),
+    },
   }
+}
 
+describe('rootnative-seo audit', () => {
   it('passes a clean export and writes nothing', async () => {
     await writeCleanExport()
     const { lines, output } = capture()
@@ -516,9 +518,6 @@ describe('rootnative-seo audit', () => {
 })
 
 describe('auditExport lang', () => {
-  const link = (lang: string, href: string) =>
-    `<link data-rh="true" rel="alternate" hrefLang="${lang}" href="${href}"/>`
-  const locale = (value: string) => `<meta data-rh="true" property="og:locale" content="${value}"/>`
   const versions = link('en', `${SITE}/about`) + link('de', `${SITE}/de/about`)
 
   it('reports a lang that is not the language of the page, before the files are written', async () => {

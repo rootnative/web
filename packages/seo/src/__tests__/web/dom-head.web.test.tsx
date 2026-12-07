@@ -42,17 +42,17 @@ function headTags(): Element[] {
  * not in it: the Expo Router `PageHead` writes it into the body.
  */
 function headSignature(): string[] {
-  return headTags()
+  const lines = headTags()
     .filter((node) => node.tagName !== 'SCRIPT')
     .map((node) => {
       const attributes = Array.from(node.attributes)
         .filter((attribute) => !attribute.name.startsWith('data-'))
         .map((attribute) => `${attribute.name}="${attribute.value}"`)
-        .sort()
-        .join(' ')
-      return `${node.tagName.toLowerCase()} ${attributes} ${node.textContent}`
+      attributes.sort()
+      return `${node.tagName.toLowerCase()} ${attributes.join(' ')} ${node.textContent}`
     })
-    .sort()
+  lines.sort()
+  return lines
 }
 
 /** `lang href` for each `hreflang` link in the head, in order. */
@@ -67,6 +67,10 @@ function jsonLdTexts(): string[] {
   return Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map(
     (node) => node.textContent ?? '',
   )
+}
+
+function feed(): NodeListOf<Element> {
+  return document.head.querySelectorAll('link[type="application/rss+xml"]')
 }
 
 function content(selector: string): string[] {
@@ -210,7 +214,6 @@ describe('PageHead from /dom', () => {
         ]}
       />
     )
-    const feed = () => document.head.querySelectorAll('link[type="application/rss+xml"]')
     const { rerender, unmount } = render(<SeoProvider site={site}>{list}</SeoProvider>)
     expect(hreflangs()).toEqual([
       'en https://example.com/app/list',

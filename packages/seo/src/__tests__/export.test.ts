@@ -278,20 +278,20 @@ describe('writeSeoFiles', () => {
   })
 })
 
-describe('rootnative-seo', () => {
-  function capture() {
-    const lines: string[] = []
-    const errors: string[] = []
-    return {
-      lines,
-      errors,
-      output: {
-        log: (line: string) => lines.push(line),
-        error: (line: string) => errors.push(line),
-      },
-    }
+function capture() {
+  const lines: string[] = []
+  const errors: string[] = []
+  return {
+    lines,
+    errors,
+    output: {
+      log: (line: string) => lines.push(line),
+      error: (line: string) => errors.push(line),
+    },
   }
+}
 
+describe('rootnative-seo', () => {
   it('writes both files, says why each page stays out, and notes a subpath site', async () => {
     await writeExport()
     const { lines, output } = capture()
@@ -352,10 +352,11 @@ describe('rootnative-seo', () => {
   })
 })
 
+const link = (lang: string, href: string) =>
+  `<link data-rh="true" rel="alternate" hrefLang="${lang}" href="${href}"/>`
+const locale = (value: string) => `<meta data-rh="true" property="og:locale" content="${value}"/>`
+
 describe('the page language', () => {
-  const link = (lang: string, href: string) =>
-    `<link data-rh="true" rel="alternate" hrefLang="${lang}" href="${href}"/>`
-  const locale = (value: string) => `<meta data-rh="true" property="og:locale" content="${value}"/>`
   const versions = link('en', `${SITE}/about`) + link('de', `${SITE}/de/about`)
 
   it('reads og:locale from the head, the first one only', () => {

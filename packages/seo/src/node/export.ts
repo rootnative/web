@@ -257,10 +257,11 @@ export async function listHtmlFiles(outDir: string, caller: string): Promise<str
   if (!folder?.isDirectory()) {
     throw new Error(`${caller}: "${outDir}" is not a folder. Run the web export first.`)
   }
-  return (await readdir(outDir, { recursive: true }))
+  const files = (await readdir(outDir, { recursive: true }))
     .filter((file) => file.endsWith('.html'))
     .map((file) => file.split(sep).join('/'))
-    .sort()
+  files.sort()
+  return files
 }
 
 /**
@@ -361,7 +362,8 @@ export async function writeSeoFiles(options: WriteSeoFilesOptions): Promise<SeoF
     }
   }
 
-  const urls = [...listed].sort()
+  const urls = [...listed]
+  urls.sort()
   if (urls.length === 0) {
     throw new Error(
       `writeSeoFiles: no page in "${outDir}" can go in the sitemap. A page needs a canonical link under ${siteUrl} and no noindex.`,

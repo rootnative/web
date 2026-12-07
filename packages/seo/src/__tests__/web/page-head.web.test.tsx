@@ -7,8 +7,7 @@ import { SeoProvider } from '../../react'
 import { movie } from '../../schema'
 
 declare global {
-  // eslint-disable-next-line no-var
-  var __seoRoute: { pathname: string; focused: boolean }
+  var seoRoute: { pathname: string; focused: boolean }
 }
 
 const site = defineSite({
@@ -35,7 +34,7 @@ function serverTag(html: string) {
 }
 
 beforeEach(() => {
-  global.__seoRoute = { pathname: '/', focused: true }
+  global.seoRoute = { pathname: '/', focused: true }
 })
 
 afterEach(() => {
@@ -81,7 +80,7 @@ describe('PageHead', () => {
   })
 
   it('writes no JSON-LD from a screen that is not focused', () => {
-    global.__seoRoute.focused = false
+    global.seoRoute.focused = false
     const { container } = renderHead(
       <PageHead
         site={site}
@@ -173,7 +172,7 @@ describe('PageHead', () => {
   })
 
   it('takes out no server tag from a screen that is not focused', () => {
-    global.__seoRoute.focused = false
+    global.seoRoute.focused = false
     serverTag('<meta name="description" content="Old text.">')
     renderHead(<PageHead site={site} title="Dune" description="New text." />)
     // The mock `Head` has no focus check, so it still writes "New text.".
@@ -230,11 +229,11 @@ describe('PageHead and the page language', () => {
     const { rerender, unmount } = render(german())
     expect(document.documentElement.getAttribute('lang')).toBe('de')
 
-    global.__seoRoute = { pathname: '/', focused: false }
+    global.seoRoute = { pathname: '/', focused: false }
     rerender(german())
     expect(document.documentElement.getAttribute('lang')).toBe('en')
 
-    global.__seoRoute = { pathname: '/', focused: true }
+    global.seoRoute = { pathname: '/', focused: true }
     rerender(german())
     expect(document.documentElement.getAttribute('lang')).toBe('de')
     unmount()

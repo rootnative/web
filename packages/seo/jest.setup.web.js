@@ -27,11 +27,11 @@ jest.mock('expo-router/head', () => {
 
 // The router hooks `PageHead` and `RouteHead` read. A test sets the route
 // through these globals; a navigator is not part of what the test checks.
-global.__seoRoute = { pathname: '/', focused: true }
+global.seoRoute = { pathname: '/', focused: true }
 jest.mock('expo-router', () => ({
   __esModule: true,
-  usePathname: () => global.__seoRoute.pathname,
-  useIsFocused: () => global.__seoRoute.focused,
+  usePathname: () => global.seoRoute.pathname,
+  useIsFocused: () => global.seoRoute.focused,
 }))
 
 // `Picture` renders `expo-image` on native only, and the real one needs the

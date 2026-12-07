@@ -60,10 +60,9 @@ const PAGES: Record<string, PageMeta> = {
 }
 
 function line(name: string, attributes: Record<string, string>): string {
-  const pairs = Object.entries(attributes)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([key, value]) => `${key}="${value}"`)
-  return `${name} ${pairs.join(' ')}`
+  const entries = Object.entries(attributes)
+  entries.sort(([a], [b]) => a.localeCompare(b))
+  return `${name} ${entries.map(([key, value]) => `${key}="${value}"`).join(' ')}`
 }
 
 function fromHeadTags(tags: HeadTag[]): string[] {
@@ -94,6 +93,8 @@ function fromHeadTags(tags: HeadTag[]): string[] {
   })
 }
 
+const hreflangs = (lines: string[]) => lines.filter((entry) => entry.includes('hreflang='))
+
 function fromMetadata(meta: PageMeta): string[] {
   return serializeMetadataToTags(toMetadata(site, meta)).map((tag) =>
     tag.tagName === 'title' ? `title ${tag.content}` : line(tag.tagName, tag.attributes),
@@ -106,14 +107,14 @@ describe('toMetadata', () => {
     (_, meta) => {
       const expected = fromHeadTags(toHeadTags(site, meta))
       const written = fromMetadata(meta)
-      expect([...written].sort()).toEqual([...expected].sort())
+      expect(new Set(written)).toEqual(new Set(expected))
+      expect(written).toHaveLength(expected.length)
       expect(new Set(written).size).toBe(written.length)
     },
   )
 
   it('keeps the order of the hreflang links', () => {
     const meta = PAGES['every field']!
-    const hreflangs = (lines: string[]) => lines.filter((entry) => entry.includes('hreflang='))
     expect(hreflangs(fromMetadata(meta))).toEqual(hreflangs(fromHeadTags(toHeadTags(site, meta))))
   })
 

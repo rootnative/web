@@ -144,7 +144,9 @@ describe('manifestJson', () => {
 
   it('leaves every empty field out', () => {
     const manifest = manifestJson({ name: 'A', shortName: '', icons: [] })
-    expect(Object.keys(manifest).sort()).toEqual(['display', 'name', 'scope', 'start_url'].sort())
+    expect(new Set(Object.keys(manifest))).toEqual(
+      new Set(['display', 'name', 'scope', 'start_url']),
+    )
   })
 })
 

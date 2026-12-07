@@ -57,12 +57,13 @@ describe('PageHead from /dom on native', () => {
   })
 })
 
+function ToolbarColor() {
+  useBrowserThemeColor('#0e141c')
+  return null
+}
+
 describe('useBrowserThemeColor on native', () => {
   it('does nothing, with no document', () => {
-    function ToolbarColor() {
-      useBrowserThemeColor('#0e141c')
-      return null
-    }
     expect(typeof document).toBe('undefined')
     const { toJSON } = render(<ToolbarColor />)
     expect(toJSON()).toBeNull()
