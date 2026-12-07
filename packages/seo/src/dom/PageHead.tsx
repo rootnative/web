@@ -91,7 +91,7 @@ function erase(doc: Document, written: Written): void {
 
 /**
  * Writes the head of one page to `document.head` in an effect, for an app
- * with no Expo Router: React Navigation on react-native-web, a Vite build,
+ * with no Expo Router: React Navigation on the web, a Vite build,
  * an Electron renderer. The same `toHeadTags` records as the Expo Router
  * `PageHead`, so the two write the same head. Every tag in a page slot (the
  * description, the robots tag, the canonical link, the `hreflang` links,

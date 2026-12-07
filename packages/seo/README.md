@@ -1,16 +1,16 @@
-<!-- Absolute URL: npm does not resolve repository-relative image paths. -->
-<img src="https://raw.githubusercontent.com/rootnative/ui/main/assets/brand/rootnative-mark.png" alt="" width="88" height="88" />
-
 # @rootnative/seo
+
+[![npm](https://img.shields.io/npm/v/@rootnative/seo.svg)](https://www.npmjs.com/package/@rootnative/seo)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rootnative/web/blob/main/packages/seo/LICENSE)
 
 What a search engine and a link preview read from a React Native web app: the document head, the structured data, the heading outline, the image text, the HTML shell, the sitemap, and the robots file.
 
-The package holds the parts that don't depend on your data. Your app keeps the mapping from its data to the meta. The same package serves an Expo Router static export, a Vite and react-native-web build, and an Electron renderer, because the core has no dependency on React Native or on a router.
+The package holds the parts that don't depend on your data. Your app keeps the mapping from its data to the meta. The same package serves an Expo Router static export, a Vite build on `@rootnative/web` or react-native-web, and an Electron renderer, because the core has no dependency on React Native or on a router.
 
 ## Install
 
 ```bash
-pnpm add @rootnative/seo
+npm install @rootnative/seo
 ```
 
 | Entry                         | Needs                   | What it holds                                                                                                                                             |
@@ -24,6 +24,17 @@ pnpm add @rootnative/seo
 | `@rootnative/seo/node`        | Node                    | `writeSeoFiles`, `auditExport`, `browseExport`, `serveExport`, the `rootnative-seo` command, `readExport`, `writeSitemap`, `writeRobots`, `writeManifest` |
 
 ## Quick start (Expo Router)
+
+In `app.json`, set the static output, and turn off the list of routes that Expo Router exports as `_sitemap.html`. A crawler reads that page, and `rootnative-seo audit` fails on it.
+
+```json
+{
+  "expo": {
+    "web": { "output": "static" },
+    "extra": { "router": { "sitemap": false } }
+  }
+}
+```
 
 ```tsx
 // src/site.ts
@@ -50,20 +61,26 @@ export default function RootLayout() {
 }
 ```
 
-<!-- prettier-ignore -->
 ```tsx
 // app/movies/[id].tsx
 import { PageHead } from '@rootnative/seo/expo-router'
 import { movie } from '@rootnative/seo/schema'
+import { useLocalSearchParams } from 'expo-router'
 
-<PageHead
-  title={data.title}
-  description={data.overview}
-  url={`/movies/${data.id}`}
-  image={data.posterUrl}
-  type="video.movie"
-  jsonLd={[movie({ name: data.title, url: `https://example.com/app/movies/${data.id}` })]}
-/>
+export default function MovieScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>()
+  const data = useMovie(id) // The data of your app.
+  return (
+    <PageHead
+      title={data.title}
+      description={data.overview}
+      url={`/movies/${data.id}`}
+      image={data.posterUrl}
+      type="video.movie"
+      jsonLd={[movie({ name: data.title, url: `https://example.com/app/movies/${data.id}` })]}
+    />
+  )
+}
 ```
 
 A screen with no `PageHead` gets its head from `RouteHead`, after the navigator in the root layout. It takes a function from the pathname to the page meta, and a `PageHead` on the route wins the whole page:
@@ -88,7 +105,7 @@ export function generateMetadata(_request: unknown, params: { id: string }) {
 
 A custom `app/+html.tsx` on SDK 58 must render `headNodes` and `bodyNodes` from `useServerDocumentContext()` in `expo-router/html`, or the page has no head tags and no JavaScript.
 
-Set `web.output` to `static` in `app.json`, and the head of each page is in its HTML file at export time. `server` output works too, and the commands below write the files into `dist/client`. On Expo SDK 58 a server export has no page file, because the server renders each page at request time. Run `rootnative-seo render dist` first: it starts `expo serve`, writes each page to `dist/rendered`, and the other commands read the pages there. The server export does not run `generateStaticParams`, so pass the entries of each dynamic route with `--params <file>`. On SDK 57 and earlier the pages are in `dist/server` already.
+With the static output, the head of each page is in its HTML file at export time. `server` output works too, and the commands below write the files into `dist/client`. On Expo SDK 58 a server export has no page file, because the server renders each page at request time. Run `rootnative-seo render dist` first: it starts `expo serve`, writes each page to `dist/rendered`, and the other commands read the pages there. The server export does not run `generateStaticParams`, so pass the entries of each dynamic route with `--params <file>`. On SDK 57 and earlier the pages are in `dist/server` already.
 
 After the export, write the sitemap and `robots.txt` from the exported pages:
 
@@ -121,10 +138,11 @@ Then check the export, in CI. `rootnative-seo audit dist` reads every page and f
 
 ## Docs
 
-- The checklist, in order: https://rootnative.org/ui/seo/checklist
-- API reference: https://rootnative.org/ui/seo/api
-- Limits: https://rootnative.org/ui/seo/limits
-- For AI agents: `node_modules/@rootnative/seo/llms.txt` ships with the package, and https://rootnative.org/ui/llms-full.txt has the whole library.
+- Why a web app is invisible: https://rootnative.org/web/seo/why
+- The checklist, in order: https://rootnative.org/web/seo/checklist
+- API reference: https://rootnative.org/web/seo/api
+- Limits: https://rootnative.org/web/seo/limits
+- For AI agents: `node_modules/@rootnative/seo/llms.txt` ships with the package, and https://rootnative.org/web/llms-full.txt has every page of the docs.
 
 ## License
 

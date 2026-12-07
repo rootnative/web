@@ -57,14 +57,14 @@ export type PictureProps = {
    * A React Native image style. It comes after the `width` and `height` box,
    * so a size in `style` wins. To let `flex` or `aspectRatio` set a side, set
    * that side to `undefined`. The web lays out the `<img>` as a
-   * react-native-web view, and flattens the style to CSS.
+   * React Native view, and flattens the style to CSS.
    */
   style?: StyleProp<ImageStyle> | undefined
   testID?: string | undefined
 }
 
 /**
- * The react-native-web `View` defaults that change the layout or the border
+ * The `View` defaults of a React Native web runtime that change the layout or the border
  * of an `<img>`. A raw element has none of them: with no `min-height: 0` a
  * flex item keeps the height of its ratio, with no `border-style` a border
  * width draws nothing, and with `position: static` an offset does nothing.
