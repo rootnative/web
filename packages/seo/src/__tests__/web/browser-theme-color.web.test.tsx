@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react'
 import { useBrowserThemeColor } from '../../react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const LIGHT = '#f8f9ff'
 const DARK = '#0e141c'

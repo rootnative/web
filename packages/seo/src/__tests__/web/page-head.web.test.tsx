@@ -5,6 +5,7 @@ import { PageHead } from '../../expo-router'
 import { defineSite } from '../../index'
 import { SeoProvider } from '../../react'
 import { movie } from '../../schema'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 declare global {
   var seoRoute: { pathname: string; focused: boolean }
@@ -34,7 +35,7 @@ function serverTag(html: string) {
 }
 
 beforeEach(() => {
-  global.seoRoute = { pathname: '/', focused: true }
+  globalThis.seoRoute = { pathname: '/', focused: true }
 })
 
 afterEach(() => {
@@ -80,7 +81,7 @@ describe('PageHead', () => {
   })
 
   it('writes no JSON-LD from a screen that is not focused', () => {
-    global.seoRoute.focused = false
+    globalThis.seoRoute.focused = false
     const { container } = renderHead(
       <PageHead
         site={site}
@@ -172,7 +173,7 @@ describe('PageHead', () => {
   })
 
   it('takes out no server tag from a screen that is not focused', () => {
-    global.seoRoute.focused = false
+    globalThis.seoRoute.focused = false
     serverTag('<meta name="description" content="Old text.">')
     renderHead(<PageHead site={site} title="Dune" description="New text." />)
     // The mock `Head` has no focus check, so it still writes "New text.".
@@ -200,7 +201,7 @@ describe('PageHead', () => {
   })
 
   it('throws without a provider and without a prop', () => {
-    const error = jest.spyOn(console, 'error').mockImplementation(() => {})
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
     expect(() => renderHead(<PageHead title="x" />)).toThrow(/SeoProvider/)
     error.mockRestore()
   })
@@ -229,11 +230,11 @@ describe('PageHead and the page language', () => {
     const { rerender, unmount } = render(german())
     expect(document.documentElement.getAttribute('lang')).toBe('de')
 
-    global.seoRoute = { pathname: '/', focused: false }
+    globalThis.seoRoute = { pathname: '/', focused: false }
     rerender(german())
     expect(document.documentElement.getAttribute('lang')).toBe('en')
 
-    global.seoRoute = { pathname: '/', focused: true }
+    globalThis.seoRoute = { pathname: '/', focused: true }
     rerender(german())
     expect(document.documentElement.getAttribute('lang')).toBe('de')
     unmount()

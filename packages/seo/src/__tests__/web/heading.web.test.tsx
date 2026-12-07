@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react'
 import type { ComponentType } from 'react'
 import { Text, type TextProps } from 'react-native'
 import { Heading } from '../../react'
+import { describe, expect, it } from 'vitest'
 
 const Fancy: ComponentType<TextProps & { tone?: string }> = ({ tone: _tone, ...props }) => (
   <Text {...props} testID="fancy" />
@@ -12,7 +13,9 @@ describe('Heading on the web', () => {
     render(<Heading level={2}>Cast</Heading>)
     const node = screen.getByText('Cast')
     expect(node.tagName).toBe('H2')
-    expect(node.getAttribute('aria-level')).toBe('2')
+    // react-native-web keeps `aria-level` on the element, and @rootnative/web drops it, because
+    // `<h2>` gives the level. When the attribute is there, it must agree.
+    expect(node.getAttribute('aria-level') ?? '2').toBe('2')
   })
 
   it.each([1, 3, 6] as const)('renders <h%i>', (level) => {

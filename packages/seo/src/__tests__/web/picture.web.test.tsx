@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native'
 import { Picture } from '../../expo-image'
 import { defineSite } from '../../index'
 import { SeoProvider } from '../../react'
+import { describe, expect, it } from 'vitest'
 
 const site = defineSite({ name: 'Trek', url: 'https://example.com/app' })
 

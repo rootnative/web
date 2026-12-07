@@ -37,4 +37,3 @@ overrides:
   'expo-system-ui>react-native-web': '-'
   'expo-router>@testing-library/react-native': '-'
   '@rootnative/inertia>@testing-library/react-native': '-'
-  'vitest>jsdom': '-'

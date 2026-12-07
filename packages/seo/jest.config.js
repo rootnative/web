@@ -1,37 +1,14 @@
-// pnpm keeps each package in `node_modules/.pnpm/<name>@<version>/node_modules/<name>`, so the
-// pattern lets `.pnpm` through and then tests the inner folder.
-const transformIgnorePatterns = [
-  'node_modules/(?!(\\.pnpm|(jest-)?react-native|@react-native(-community)?|expo-router)/)',
-]
-
-// Two projects, for the same reason as `packages/components`: a
-// react-native-preset suite sees the React prop, never the DOM. `Heading` has
-// one job, to render `<h2>` and not `<div>`, and only the `web` project can
-// see which one react-native-web wrote.
+// The native tests. The web tests in `src/__tests__/web/` run in Vitest, in a browser, once on
+// each web runtime: see `vitest.config.mts`.
 /** @type {import('jest').Config} */
 module.exports = {
-  projects: [
-    {
-      displayName: 'native',
-      preset: '@react-native/jest-preset',
-      rootDir: __dirname,
-      moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
-      setupFiles: ['<rootDir>/jest.setup.js'],
-      transformIgnorePatterns,
-      testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/__tests__/web/'],
-    },
-    {
-      displayName: 'web',
-      rootDir: __dirname,
-      testEnvironment: 'jsdom',
-      testMatch: ['<rootDir>/src/__tests__/web/**/*.test.tsx'],
-      moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
-      setupFiles: ['<rootDir>/jest.setup.web.js'],
-      transform: { '^.+\\.(js|jsx|ts|tsx)$': 'babel-jest' },
-      moduleNameMapper: {
-        '^react-native$': 'react-native-web',
-      },
-      transformIgnorePatterns,
-    },
+  preset: '@react-native/jest-preset',
+  moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json'],
+  setupFiles: ['<rootDir>/jest.setup.js'],
+  // pnpm keeps each package in `node_modules/.pnpm/<name>@<version>/node_modules/<name>`, so the
+  // pattern lets `.pnpm` through and then tests the inner folder.
+  transformIgnorePatterns: [
+    'node_modules/(?!(\\.pnpm|(jest-)?react-native|@react-native(-community)?|expo-router)/)',
   ],
+  testPathIgnorePatterns: ['/node_modules/', '<rootDir>/src/__tests__/web/'],
 }

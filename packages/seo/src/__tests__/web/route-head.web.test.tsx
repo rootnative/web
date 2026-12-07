@@ -5,6 +5,7 @@ import { PageHead, RouteHead } from '../../expo-router'
 import { defineSite } from '../../index'
 import { SeoProvider } from '../../react'
 import { webSite } from '../../schema'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 declare global {
   var seoRoute: { pathname: string; focused: boolean }
@@ -36,7 +37,7 @@ function robots(): string | null {
 }
 
 beforeEach(() => {
-  global.seoRoute = { pathname: '/movies', focused: true }
+  globalThis.seoRoute = { pathname: '/movies', focused: true }
 })
 
 afterEach(() => {
@@ -58,7 +59,7 @@ describe('RouteHead', () => {
   })
 
   it('writes nothing when the defaults return undefined', () => {
-    global.seoRoute.pathname = '/none'
+    globalThis.seoRoute.pathname = '/none'
     renderHead(
       <SeoProvider site={site}>
         <RouteHead defaults={defaults} />
@@ -101,7 +102,7 @@ describe('RouteHead', () => {
   })
 
   it('ignores a PageHead on a screen that is not focused', () => {
-    global.seoRoute.focused = false
+    globalThis.seoRoute.focused = false
     renderHead(
       <SeoProvider site={site}>
         <PageHead title="Behind" url="/behind" />
@@ -112,7 +113,7 @@ describe('RouteHead', () => {
   })
 
   it('hides itself after the fact, with a warning, when it sits before the PageHead', () => {
-    const warn = jest.spyOn(console, 'warn').mockImplementation(() => {})
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     renderHead(
       <SeoProvider site={site}>
         <RouteHead defaults={defaults} />

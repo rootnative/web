@@ -6,6 +6,7 @@ import { defineSite, headTagsHtml, toHeadTags } from '../../index'
 import { SeoProvider } from '../../react'
 import { movie } from '../../schema'
 import type { PageMeta } from '../../types'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 const site = defineSite({
   name: 'Trek',
@@ -79,7 +80,9 @@ function content(selector: string): string[] {
   )
 }
 
-afterEach(() => {
+// The page of the test runner has head elements of its own, so each test starts from an empty
+// head.
+beforeEach(() => {
   document.head.innerHTML = ''
   document.title = ''
 })
