@@ -4,6 +4,8 @@ All notable changes to `@rootnative/seo` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
 ### Changed
 
 - **The package releases with `@rootnative/web`, at the same version.** The version before this one is `0.0.6`. The docs are at [rootnative.org/web/seo/why](https://rootnative.org/web/seo/why), and the `repository`, `homepage`, and `bugs` fields of the package point to the new place. The package still works on react-native-web.

@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-07
+
+### Changed
+
+- **Breaking: depends on `@rootnative/web` `0.1.0`.** Text follows the user's font-size setting by default, as on native. To keep the sizes in px, set `:root { --rn-font-unit: 1px }`. The Enter key that ends an IME composition doesn't submit a `TextInput`, and `scrollToEnd` goes to the end of a right-to-left `ScrollView`. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ## [0.0.14] - 2026-12-05
 
 ### Changed
