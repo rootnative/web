@@ -665,10 +665,10 @@ describe('onTextLayout', () => {
   })
 })
 
-// The opt-in of an app, and a user's font-size setting of 20 px: a scale of 1.25.
-const scaleFonts = (unit = '0.0625rem'): void => {
+// A user's font-size setting of 20 px: a scale of 1.25. An app can set its own font unit.
+const scaleFonts = (unit?: string): void => {
   const root = document.documentElement
-  root.style.setProperty('--rn-font-unit', unit)
+  if (unit !== undefined) root.style.setProperty('--rn-font-unit', unit)
   root.style.fontSize = '20px'
   onTestFinished(() => {
     root.style.removeProperty('--rn-font-unit')
@@ -685,8 +685,8 @@ const byText = (container: HTMLElement, text: string): HTMLElement =>
   ) as HTMLElement
 
 describe('font scaling', () => {
-  test('without the opt-in, the sizes stay in px, as before', () => {
-    scaleFonts('')
+  test('with --rn-font-unit: 1px, the sizes stay in px', () => {
+    scaleFonts('1px')
     const { container } = render(
       <View>
         <Text style={{ fontSize: 16, lineHeight: 20 }}>a</Text>
@@ -698,8 +698,11 @@ describe('font scaling', () => {
     expect(px(byText(container, 'b'), 'fontSize')).toBe(14)
   })
 
-  test('with the opt-in, fontSize, lineHeight, and the default size follow the setting', () => {
-    scaleFonts()
+  test.each([
+    ['by default', undefined],
+    ['with --rn-font-unit: 0.0625rem', '0.0625rem'],
+  ])('%s, fontSize, lineHeight, and the default size follow the setting', (_, unit) => {
+    scaleFonts(unit)
     const { container } = render(
       <View>
         <Text style={{ fontSize: 16, lineHeight: 20, letterSpacing: 2 }}>a</Text>

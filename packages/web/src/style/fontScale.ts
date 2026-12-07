@@ -1,8 +1,8 @@
 // The user's font-size setting, as `allowFontScaling` and `maxFontSizeMultiplier` apply it on
 // native. A `Text` or a `TextInput` adds a frozen marker style, and `resolveStyle` writes its
 // numeric `fontSize` and `lineHeight` with the `--rn-font-unit` custom property:
-// `calc(var(--rn-font-unit, 1px) * 16)`. With no value for the property, that is `16px`, as before.
-// An app that sets `--rn-font-unit: 0.0625rem` gets `1rem`, so the text follows the root font size.
+// `calc(var(--rn-font-unit, 0.0625rem) * 16)`. With no value for the property, that is `1rem`, so
+// the text follows the root font size. An app that sets `--rn-font-unit: 1px` gets `16px`.
 
 export type FontScale = Readonly<{
   // `allowFontScaling`. `false` writes `px`.
@@ -41,8 +41,10 @@ export const fontScaleStyle = (
 export const fontScaleOf = (style: object): FontScale | undefined =>
   (style as Partial<FontScaleStyle>)[fontScaleKey]
 
+const fontUnit = 'var(--rn-font-unit, 0.0625rem)'
+
 // The default font size of a component, for its reset sheet: scaled, with no cap.
-export const scaledDefault = (value: number): string => `calc(var(--rn-font-unit, 1px) * ${value})`
+export const scaledDefault = (value: number): string => `calc(${fontUnit} * ${value})`
 
 // The CSS length of a font size or a line height.
 export const scaledLength = (value: number, scale: FontScale): string => {
@@ -51,5 +53,5 @@ export const scaledLength = (value: number, scale: FontScale): string => {
   if (scale.max === undefined) return scaledDefault(value)
   // Rounded, so that 14 * 1.1 is `15.4px` and not `15.400000000000002px`.
   const cap = Math.round(value * scale.max * 1000) / 1000
-  return `min(var(--rn-font-unit, 1px) * ${value}, ${cap}px)`
+  return `min(${fontUnit} * ${value}, ${cap}px)`
 }

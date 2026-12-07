@@ -55,8 +55,8 @@ export interface TextProps
   tabIndex?: 0 | -1 | undefined
   disabled?: boolean | undefined
   numberOfLines?: number | undefined
-  // With the `--rn-font-unit` custom property, the text follows the user's font-size setting.
-  // `false` keeps the size. A nested Text inherits both.
+  // The text follows the user's font-size setting, as on native. `false` keeps the size. A nested
+  // Text inherits both.
   allowFontScaling?: boolean | undefined
   // The largest scale of the text, 1 or more. A smaller value has no cap, as on native.
   maxFontSizeMultiplier?: number | null | undefined

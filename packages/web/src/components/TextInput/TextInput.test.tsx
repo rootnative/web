@@ -482,12 +482,10 @@ describe('TextInput press', () => {
 })
 
 describe('TextInput font scaling', () => {
-  test('follows the setting with the opt-in, as Text does', () => {
+  test('follows the setting by default, as Text does', () => {
     const root = document.documentElement
-    root.style.setProperty('--rn-font-unit', '0.0625rem')
     root.style.fontSize = '20px'
     onTestFinished(() => {
-      root.style.removeProperty('--rn-font-unit')
       root.style.fontSize = ''
     })
     const { container } = render(
