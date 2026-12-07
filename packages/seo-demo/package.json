@@ -5,7 +5,8 @@
   "main": "expo-router/entry",
   "scripts": {
     "dev": "expo start",
-    "export": "expo export --platform web --output-dir dist"
+    "export": "expo export --platform web --output-dir dist/static",
+    "export:server": "WEB_OUTPUT=server expo export --platform web --output-dir dist/server"
   },
   "dependencies": {
     "@rootnative/seo": "workspace:*",
