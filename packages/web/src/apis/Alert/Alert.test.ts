@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { resetWarnings } from '../../utils/warn'
@@ -177,6 +177,29 @@ describe('Alert', () => {
 
     Alert.alert('Light', undefined, undefined, { userInterfaceStyle: 'light' })
     expect(top().dataset['scheme']).toBe('light')
+  })
+
+  // A user's font-size setting of 20 px: a scale of 1.25.
+  test.each([
+    ['follows the font-size setting', undefined, [25, 20, 17.5]],
+    ['keeps its px sizes with --rn-font-unit: 1px', '1px', [20, 16, 14]],
+  ])('the text %s, and the box keeps its size', (_, unit, sizes) => {
+    const root = document.documentElement
+    if (unit !== undefined) root.style.setProperty('--rn-font-unit', unit)
+    root.style.fontSize = '20px'
+    onTestFinished(() => {
+      root.style.removeProperty('--rn-font-unit')
+      root.style.fontSize = ''
+    })
+    Alert.alert('Saved', 'Your note is saved.')
+    const fontSize = (selector: string): number =>
+      parseFloat(getComputedStyle(top().querySelector(selector) as Element).fontSize)
+    expect([
+      fontSize('.rn-alert-title'),
+      fontSize('.rn-alert-message'),
+      fontSize('.rn-alert-button'),
+    ]).toEqual(sizes)
+    expect(getComputedStyle(top()).paddingTop).toBe('24px')
   })
 
   test('a second alert goes on top, and Escape closes it first', async () => {

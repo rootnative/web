@@ -43,7 +43,7 @@ export const fontScaleOf = (style: object): FontScale | undefined =>
 
 const fontUnit = 'var(--rn-font-unit, 0.0625rem)'
 
-// The default font size of a component, for its reset sheet: scaled, with no cap.
+// A font size in the style sheet of a component: scaled, with no cap.
 export const scaledDefault = (value: number): string => `calc(${fontUnit} * ${value})`
 
 // The CSS length of a font size or a line height.
