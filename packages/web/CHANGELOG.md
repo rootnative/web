@@ -11,6 +11,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 ### Fixed
 
 - **In a `TextInput`, the Enter key that ends an IME composition doesn't submit.** With an input method, for example for Japanese, Chinese, or Korean, the user presses Enter to confirm the text. Before, that Enter also called `onSubmitEditing`, and on a single line it blurred the field. Now only the next Enter submits. See [Enter](https://rootnative.org/web/textinput#enter).
+- **`scrollToEnd` on a horizontal `ScrollView` in a right-to-left layout goes to the end of the content.** There the end is the left edge. Before, `scrollToEnd` went to the right edge, the start, so a `ScrollView` at the start didn't move. `FlatList` and `SectionList` were already correct. See [Ref](https://rootnative.org/web/scrollview#ref).
 
 ## [0.0.14] - 2026-12-05
 

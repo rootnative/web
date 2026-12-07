@@ -870,10 +870,11 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
       }) as ScrollViewInstance['scrollTo'],
       scrollToEnd: (options) => {
         const animated = options?.animated
-        domScrollTo(
-          element,
-          horizontal ? { x: element.scrollWidth, animated } : { y: element.scrollHeight, animated },
-        )
+        if (horizontal) {
+          // A right-to-left scroller ends at the lowest `scrollLeft`, below 0.
+          const end = element.scrollWidth - element.clientWidth
+          domScrollTo(element, { x: flowAxis(element, true).rtl ? -end : end, animated })
+        } else domScrollTo(element, { y: element.scrollHeight, animated })
       },
       flashScrollIndicators: () => {},
       getScrollResponder: () => instance,

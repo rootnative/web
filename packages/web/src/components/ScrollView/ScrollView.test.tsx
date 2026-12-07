@@ -1014,6 +1014,20 @@ describe('ScrollView', () => {
       expect(scroller(container).scrollLeft).toBe(900)
     })
 
+    test('scrollToEnd in a right-to-left row goes to the left edge', () => {
+      const ref = createRef<ScrollViewInstance>()
+      const { container } = render(
+        <View style={{ direction: 'rtl' }}>
+          <ScrollView ref={ref} horizontal style={{ width: 100 }}>
+            {wide()}
+          </ScrollView>
+        </View>,
+      )
+      const element = container.firstElementChild?.firstElementChild as HTMLElement
+      ref.current?.scrollToEnd({ animated: false })
+      expect(element.scrollLeft).toBe(-900)
+    })
+
     test('without scrollTo on the element, as in jsdom, mounts and scrolls nothing', () => {
       const scrollTo = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTo')
       Reflect.deleteProperty(Element.prototype, 'scrollTo')
