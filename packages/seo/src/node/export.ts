@@ -20,13 +20,13 @@ export type ExportedPage = {
    */
   route: string
   /** The `href` of `<link rel="canonical">`, decoded. */
-  canonical?: string
+  canonical?: string | undefined
   /** True when `<meta name="robots">` holds `noindex` or `none`. */
   noindex: boolean
   /** Each `<link rel="alternate" hreflang>`, in the order of the head, decoded. */
   alternates: PageAlternate[]
   /** The `content` of `<meta property="og:locale">`, such as `de_DE`. */
-  locale?: string
+  locale?: string | undefined
 }
 
 /** Why a page stays out of the sitemap. */
@@ -40,7 +40,7 @@ export type WriteSeoFilesOptions = {
    * The absolute origin and base path. The default is the canonical link of
    * `index.html`.
    */
-  siteUrl?: string
+  siteUrl?: string | undefined
   /**
    * `false` writes no `robots.txt`. An object passes options to
    * `writeRobots`; its `sitemapUrl` replaces the default,
@@ -62,7 +62,7 @@ export type SeoFilesResult = {
   /** The path of `sitemap.xml`. */
   sitemap: string
   /** The path of `robots.txt`, or `undefined` with `robots: false`. */
-  robots?: string
+  robots?: string | undefined
   /** The sitemap URLs, sorted. */
   urls: string[]
   /** Every HTML file that stays out of the sitemap, and why. */

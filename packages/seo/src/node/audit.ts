@@ -36,7 +36,7 @@ export type AuditExportOptions = {
    * `index.html`. The `sitemap` rule needs it to know which page must be in
    * the sitemap; with neither, that half of the rule is skipped.
    */
-  siteUrl?: string
+  siteUrl?: string | undefined
   /** Rules to skip. */
   ignore?: AuditRule[]
 }

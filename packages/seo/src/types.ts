@@ -37,7 +37,7 @@ export type PageMeta = {
    * order on each version. With no `x-default` entry, the first entry is
    * also the `x-default`. Written only with `url`.
    */
-  alternates?: PageAlternate[]
+  alternates?: PageAlternate[] | undefined
   /** Force the Twitter card type. The default follows the image. */
   twitterCard?: 'summary' | 'summary_large_image'
   jsonLd?: JsonLd[]
@@ -60,9 +60,9 @@ export type SiteConfig = {
 export type Site = {
   name: string
   url: string
-  locale?: string
+  locale?: string | undefined
   titleTemplate: (title: string) => string
-  twitterSite?: string
+  twitterSite?: string | undefined
   descriptionLimit: number
 }
 

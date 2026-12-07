@@ -19,14 +19,14 @@ export type BrowseExportOptions = {
   /** The export folder, for example `dist`. */
   outDir: string
   /** The path the site lives under. The default is the canonical link of `index.html`. */
-  basePath?: string
+  basePath?: string | undefined
   /**
    * The Chrome or Chromium binary. The default is `CHROME_PATH`, then the
    * usual names on `PATH`, then the usual install paths.
    */
-  chrome?: string
+  chrome?: string | undefined
   /** How long to keep listening after the load event, so hydration runs. The default is 750. */
-  settleMs?: number
+  settleMs?: number | undefined
   /** The time one page gets to fire its load event. The default is 30000. */
   timeoutMs?: number
 }

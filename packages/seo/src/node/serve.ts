@@ -10,7 +10,7 @@ export type ServeExportOptions = {
    * The path the site lives under on the host, for example `/ui/demo`. The
    * default is the path of the canonical link of `index.html`, or `/`.
    */
-  basePath?: string
+  basePath?: string | undefined
   /** The default is a free port. */
   port?: number
 }

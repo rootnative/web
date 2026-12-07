@@ -17,13 +17,13 @@ export type RenderServerExportOptions = {
    * does not run `generateStaticParams`, so a dynamic route with no entry
    * gets no page.
    */
-  params?: Record<string, RouteParams[]>
+  params?: Record<string, RouteParams[]> | undefined
   /**
    * A server that answers the routes already, with the base path they are
    * under: `https://preview.example.com/app`. The default starts
    * `expo serve` on `outDir`, which matches the routes from the root.
    */
-  origin?: string
+  origin?: string | undefined
   /** The folder that has `expo` installed. The default is the current folder. */
   projectRoot?: string
   /** How long to wait for `expo serve` to answer, in ms. The default is 60000. */

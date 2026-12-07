@@ -1,5 +1,5 @@
 import { usePathname } from 'expo-router'
-import { useEffect, useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore, type ReactElement } from 'react'
 import { Platform } from 'react-native'
 import { toHeadTags } from '../head'
 import { pageLang } from '../lang'
@@ -28,7 +28,7 @@ export type RouteHeadProps = {
  * a layout. A route that must have a head in its static page exports
  * `generateMetadata` itself.
  */
-export function RouteHead(props: RouteHeadProps) {
+export function RouteHead(props: RouteHeadProps): ReactElement | null {
   if (Platform.OS !== 'web') return null
   return <WebRouteHead {...props} />
 }

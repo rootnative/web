@@ -4,11 +4,11 @@ import type { PageAlternate, PageMeta, Site } from './types'
 /** The signals in a page head that name its language. */
 export type LanguageSignals = {
   /** The absolute URL of the page: its canonical link. */
-  url?: string
+  url?: string | undefined
   /** The `hreflang` links of the page, with absolute URLs. */
-  alternates?: PageAlternate[]
+  alternates?: PageAlternate[] | undefined
   /** The `og:locale`, such as `de_DE`. */
-  locale?: string
+  locale?: string | undefined
 }
 
 /** The locale `de_DE` as the BCP 47 tag `de-DE`. */

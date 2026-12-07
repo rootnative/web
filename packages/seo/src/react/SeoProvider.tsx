@@ -1,4 +1,12 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type Context,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 import type { Site } from '../types'
 import { createClaimStore, noClaims, type ClaimStore } from './claims'
 
@@ -7,7 +15,9 @@ export type SeoContextValue = {
   claims: ClaimStore
 }
 
-export const SeoContext = createContext<SeoContextValue | null>(null)
+export const SeoContext: Context<SeoContextValue | null> = createContext<SeoContextValue | null>(
+  null,
+)
 
 export type SeoProviderProps = {
   site: Site
@@ -15,7 +25,7 @@ export type SeoProviderProps = {
 }
 
 /** Gives every `PageHead` and `RouteHead` below it the site from `defineSite`. */
-export function SeoProvider({ site, children }: SeoProviderProps) {
+export function SeoProvider({ site, children }: SeoProviderProps): ReactElement {
   const [claims] = useState(createClaimStore)
   const [value, setValue] = useState<SeoContextValue>(() => ({ site, claims }))
   if (value.site !== site) setValue({ site, claims })

@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type ReactElement } from 'react'
 import { Platform } from 'react-native'
 import { toHeadTags } from '../head'
 import { inPageSlot } from '../headSlots'
@@ -105,7 +105,7 @@ function erase(doc: Document, written: Written): void {
  * writes nothing into a static file. A build-time template takes
  * `headTagsHtml` from the core instead.
  */
-export function PageHead(props: PageHeadProps) {
+export function PageHead(props: PageHeadProps): ReactElement | null {
   if (Platform.OS !== 'web') return null
   return <WebPageHead {...props} />
 }

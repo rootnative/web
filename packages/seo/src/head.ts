@@ -7,12 +7,14 @@ type ResolvedShare = {
   url: string
   alternates: { hreflang: string; href: string }[]
   type: OpenGraphType
-  locale?: string
-  image?: {
-    url: string
-    size?: { width: number; height: number }
-    alt?: string
-  }
+  locale?: string | undefined
+  image?:
+    | {
+        url: string
+        size?: { width: number; height: number } | undefined
+        alt?: string | undefined
+      }
+    | undefined
   card: 'summary' | 'summary_large_image'
 }
 
@@ -25,7 +27,7 @@ type ResolvedHead = {
   tabTitle: string
   /** The page title with no site name, for the share card. */
   title: string
-  description?: string
+  description?: string | undefined
   noindex: boolean
   share?: ResolvedShare
 }

@@ -13,7 +13,7 @@ export type SitemapUrl = {
    * Every language version of the page, this page included, as
    * `xhtml:link` entries. A relative `url` is joined under `siteUrl`.
    */
-  alternates?: PageAlternate[]
+  alternates?: PageAlternate[] | undefined
 }
 
 export type SitemapOptions = {

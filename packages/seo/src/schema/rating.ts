@@ -1,4 +1,4 @@
-import { thing } from './compact'
+import { thing, type Compactable } from './compact'
 
 export type RatingInput = {
   ratingValue: number
@@ -14,7 +14,7 @@ export type RatingInput = {
  * An `AggregateRating`. Returns `undefined` without a value or without a count,
  * because a rating with no votes is not a rating a search engine shows.
  */
-export function aggregateRating(input: RatingInput | undefined) {
+export function aggregateRating(input: RatingInput | undefined): Compactable | undefined {
   if (!input) return undefined
   if (!Number.isFinite(input.ratingValue)) return undefined
   const count = input.ratingCount ?? input.reviewCount

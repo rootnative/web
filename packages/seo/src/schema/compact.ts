@@ -1,6 +1,6 @@
 import type { JsonLd } from '../types'
 
-type Compactable = Record<string, unknown>
+export type Compactable = Record<string, unknown>
 
 function isEmpty(value: unknown): boolean {
   if (value === undefined || value === null) return true

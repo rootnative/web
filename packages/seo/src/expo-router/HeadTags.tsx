@@ -1,5 +1,5 @@
 import Head from 'expo-router/head'
-import { useEffect } from 'react'
+import { useEffect, type ReactElement } from 'react'
 import { inPageSlot } from '../headSlots'
 import type { HeadTag } from '../types'
 
@@ -20,7 +20,7 @@ function keyOf(tag: HeadTag, index: number): string {
 }
 
 /** Turns one `HeadTag` record into the element `expo-router/head` expects. */
-export function renderHeadTag(tag: HeadTag, index: number) {
+export function renderHeadTag(tag: HeadTag, index: number): ReactElement {
   const key = keyOf(tag, index)
   switch (tag.tag) {
     case 'title':
@@ -83,7 +83,7 @@ function useServerTagSweep(active: boolean, tags: HeadTag[]) {
  * tag, and `Metadata` has no field for JSON-LD. A script with no `src` is not
  * hoisted by React, so it hydrates where the server wrote it.
  */
-export function HeadTags({ tags, active }: { tags: HeadTag[]; active: boolean }) {
+export function HeadTags({ tags, active }: { tags: HeadTag[]; active: boolean }): ReactElement {
   useServerTagSweep(active, tags)
   const scripts = active ? tags.filter((tag) => tag.tag === 'script') : []
   return (

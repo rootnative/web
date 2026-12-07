@@ -1,4 +1,5 @@
 import { useIsFocused, usePathname } from 'expo-router'
+import type { ReactElement } from 'react'
 import { Platform } from 'react-native'
 import { toHeadTags } from '../head'
 import { pageLang } from '../lang'
@@ -24,7 +25,7 @@ export type PageHeadProps = PageMeta & {
  * `toMetadata(site, meta)` there with the same `meta`. This component still
  * writes the JSON-LD on every SDK, and the head after a client navigation.
  */
-export function PageHead(props: PageHeadProps) {
+export function PageHead(props: PageHeadProps): ReactElement | null {
   if (Platform.OS !== 'web') return null
   return <WebPageHead {...props} />
 }

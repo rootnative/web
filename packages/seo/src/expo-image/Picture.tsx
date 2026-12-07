@@ -1,5 +1,5 @@
 import { Image, type ImageContentFit } from 'expo-image'
-import { useContext, type CSSProperties } from 'react'
+import { useContext, type CSSProperties, type ReactElement } from 'react'
 import { Platform, StyleSheet, type ImageStyle, type StyleProp } from 'react-native'
 import { SeoContext } from '../react/SeoProvider'
 import { resolveUrl } from '../site'
@@ -117,7 +117,7 @@ function webSource(source: string, site: Site | undefined): string {
  * side takes a React Native style, flattened: the keys an image uses are
  * CSS keys.
  */
-export function Picture(props: PictureProps) {
+export function Picture(props: PictureProps): ReactElement {
   const fromContext = useContext(SeoContext)?.site
   const site = props.site ?? fromContext
   const { source, alt, width, height, contentFit = 'cover', style } = props
@@ -159,6 +159,7 @@ export function Picture(props: PictureProps) {
     width: file.width,
     height: Math.round((file.width * height) / width),
   }))
+  const priority = nativePriority(props.fetchPriority)
 
   return (
     <Image
@@ -167,7 +168,7 @@ export function Picture(props: PictureProps) {
       accessibilityLabel={alt}
       accessible={alt !== ''}
       contentFit={contentFit}
-      priority={nativePriority(props.fetchPriority)}
+      {...(priority === undefined ? {} : { priority })}
       style={[{ width, height }, style]}
       testID={props.testID}
     />
