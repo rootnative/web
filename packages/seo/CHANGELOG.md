@@ -4,4 +4,17 @@ All notable changes to `@rootnative/seo` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Changed
+
+- **The package releases with `@rootnative/web`, at the same version.** The version before this one is `0.0.6`. The docs are at [rootnative.org/web/seo/why](https://rootnative.org/web/seo/why), and the `repository`, `homepage`, and `bugs` fields of the package point to the new place. The package still works on react-native-web.
+- **Breaking: the `rootnative-seo` command fails on a flag that its command doesn't take.** Before, it ignored the flag: `rootnative-seo audit dist --settle 100` ran with no `--settle`. Now it stops and names the commands that take the flag. Remove the flag, or move it to its command.
+- **Each optional field accepts `undefined`.** An app with `exactOptionalPropertyTypes` can pass a value that can be `undefined`, for example `basePath: process.env.EXPO_BASE_URL`. `PageMetadata` stays exact, because it must fit the `Metadata` type of Expo Router.
+- **A failed render and a bad `--params` file keep the first error.** The error of `renderServerExport` and of `rootnative-seo render` has it in `cause`.
+- **The package ships its `LICENSE` and this file.**
+
+### Fixed
+
+- **`shellTags` keeps an href that isn't a path of the site.** With `basePath`, a `//cdn.example.com` href and a `data:` href got the base path in front. Now each href with a scheme, or with `//` at the start, stays as it is.
+- **`sitemapXml` writes no `<priority>` for `NaN`.** Before, it wrote `<priority>NaN</priority>`.
+
 [unreleased]: https://github.com/rootnative/web/compare/web@0.0.14...HEAD
