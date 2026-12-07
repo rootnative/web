@@ -4,14 +4,14 @@ import { jsonLd, placeRef } from './compact'
 export type PersonInput = {
   name: string
   url: string
-  image?: string
-  description?: string
+  image?: string | undefined
+  description?: string | undefined
   /** ISO 8601 date. */
-  birthDate?: string
-  deathDate?: string
-  birthPlace?: string
-  jobTitle?: string
-  sameAs?: string[]
+  birthDate?: string | undefined
+  deathDate?: string | undefined
+  birthPlace?: string | undefined
+  jobTitle?: string | undefined
+  sameAs?: string[] | undefined
 }
 
 export function person(input: PersonInput): JsonLd {

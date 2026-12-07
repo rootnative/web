@@ -46,7 +46,7 @@ export type WriteSeoFilesOptions = {
    * `writeRobots`; its `sitemapUrl` replaces the default,
    * `<siteUrl>/sitemap.xml`.
    */
-  robots?: boolean | Partial<RobotsOptions>
+  robots?: boolean | Partial<RobotsOptions> | undefined
   /**
    * `false` leaves the `lang` of `<html>` as the shell wrote it. The default
    * sets it in each page whose own language, from its `hreflang` link to
@@ -54,7 +54,7 @@ export type WriteSeoFilesOptions = {
    * server export is not changed: the server renders each page at request
    * time, and the page sets its `lang` after hydration.
    */
-  lang?: boolean
+  lang?: boolean | undefined
 }
 
 export type SeoFilesResult = {

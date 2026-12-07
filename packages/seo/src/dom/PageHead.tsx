@@ -9,13 +9,13 @@ import type { HeadTag, PageMeta, Site } from '../types'
 
 export type PageHeadProps = PageMeta & {
   /** Wins over the site from `SeoProvider`. */
-  site?: Site
+  site?: Site | undefined
   /**
    * `false` takes the head out again, for a screen that stays mounted
    * behind another. A React Navigation screen passes `useIsFocused()`.
    * @default true
    */
-  active?: boolean
+  active?: boolean | undefined
 }
 
 const OWNER = 'data-rootnative-seo'

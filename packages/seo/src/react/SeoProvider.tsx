@@ -21,7 +21,7 @@ export const SeoContext: Context<SeoContextValue | null> = createContext<SeoCont
 
 export type SeoProviderProps = {
   site: Site
-  children?: ReactNode
+  children?: ReactNode | undefined
 }
 
 /** Gives every `PageHead` and `RouteHead` below it the site from `defineSite`. */

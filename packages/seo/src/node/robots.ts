@@ -4,17 +4,17 @@ export type RobotsOptions = {
   /** One or more absolute sitemap URLs. */
   sitemapUrl: string | string[]
   /** Paths a crawler must not fetch. The default is none. */
-  disallow?: string[]
+  disallow?: string[] | undefined
   /** Paths a crawler may fetch inside a disallowed one. */
-  allow?: string[]
+  allow?: string[] | undefined
   /** The default is `*`. */
-  userAgent?: string
+  userAgent?: string | undefined
 }
 
 export type WriteRobotsOptions = RobotsOptions & {
   outDir: string
   /** The default is `robots.txt`. */
-  fileName?: string
+  fileName?: string | undefined
 }
 
 const WHY_NO_OVERLAY_DISALLOW = [

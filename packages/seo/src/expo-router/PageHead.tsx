@@ -10,7 +10,7 @@ import { HeadTags } from './HeadTags'
 
 export type PageHeadProps = PageMeta & {
   /** Wins over the site from `SeoProvider`. */
-  site?: Site
+  site?: Site | undefined
 }
 
 /**

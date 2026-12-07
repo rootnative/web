@@ -2,12 +2,12 @@ import { thing, type Compactable } from './compact'
 
 export type RatingInput = {
   ratingValue: number
-  ratingCount?: number
-  reviewCount?: number
+  ratingCount?: number | undefined
+  reviewCount?: number | undefined
   /** The default is 5. */
-  bestRating?: number
+  bestRating?: number | undefined
   /** The default is 1. */
-  worstRating?: number
+  worstRating?: number | undefined
 }
 
 /**

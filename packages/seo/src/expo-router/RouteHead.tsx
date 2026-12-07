@@ -14,7 +14,7 @@ export type RouteDefaults = (pathname: string) => PageMeta | undefined
 export type RouteHeadProps = {
   defaults: RouteDefaults
   /** Wins over the site from `SeoProvider`. */
-  site?: Site
+  site?: Site | undefined
 }
 
 /**

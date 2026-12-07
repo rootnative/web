@@ -22,7 +22,7 @@ export type PictureProps = {
   width: number
   height: number
   /** How the image fills the box. The values are the CSS `object-fit` values. @default 'cover' */
-  contentFit?: ImageContentFit
+  contentFit?: ImageContentFit | undefined
   /**
    * More files of the same image, each with its width in pixels. The web
    * writes them as `srcset`, and the browser picks the smallest file that
@@ -32,16 +32,16 @@ export type PictureProps = {
    * `expo-image` picks one by the view size and the screen scale. A path
    * resolves as `source` does.
    */
-  srcSet?: ReadonlyArray<{ source: string; width: number }>
+  srcSet?: ReadonlyArray<{ source: string; width: number }> | undefined
   /**
    * The width the image shows at, as the HTML `sizes` attribute, for example
    * `'160px'` or `'(min-width: 600px) 50vw, 100vw'`. Without it the browser
    * takes `100vw`, the full window, and picks a file too large for a small
    * image. Web only, and only with `srcSet`.
    */
-  sizes?: string
+  sizes?: string | undefined
   /** `lazy` defers an image below the fold. Web only. @default 'lazy' */
-  loading?: 'lazy' | 'eager'
+  loading?: 'lazy' | 'eager' | undefined
   /**
    * How soon the browser starts the download, next to the other requests
    * of the page. `high` for the one image the page is built around, the
@@ -50,17 +50,17 @@ export type PictureProps = {
    * writes `fetchpriority`; native gives `expo-image` the same value as
    * `priority`, with `auto` as its default.
    */
-  fetchPriority?: 'high' | 'low' | 'auto'
+  fetchPriority?: 'high' | 'low' | 'auto' | undefined
   /** Wins over the site from `SeoProvider`. A relative `source` needs one. */
-  site?: Site
+  site?: Site | undefined
   /**
    * A React Native image style. It comes after the `width` and `height` box,
    * so a size in `style` wins. To let `flex` or `aspectRatio` set a side, set
    * that side to `undefined`. The web lays out the `<img>` as a
    * react-native-web view, and flattens the style to CSS.
    */
-  style?: StyleProp<ImageStyle>
-  testID?: string
+  style?: StyleProp<ImageStyle> | undefined
+  testID?: string | undefined
 }
 
 /**

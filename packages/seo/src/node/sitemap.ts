@@ -5,10 +5,10 @@ export type SitemapUrl = {
   /** A path under `siteUrl`, or an absolute URL. */
   loc: string
   /** ISO 8601 date or date-time. */
-  lastmod?: string
-  changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never'
+  lastmod?: string | undefined
+  changefreq?: 'always' | 'hourly' | 'daily' | 'weekly' | 'monthly' | 'yearly' | 'never' | undefined
   /** Between 0 and 1. */
-  priority?: number
+  priority?: number | undefined
   /**
    * Every language version of the page, this page included, as
    * `xhtml:link` entries. A relative `url` is joined under `siteUrl`.
@@ -25,7 +25,7 @@ export type SitemapOptions = {
 export type WriteSitemapOptions = SitemapOptions & {
   outDir: string
   /** The default is `sitemap.xml`. */
-  fileName?: string
+  fileName?: string | undefined
 }
 
 function absolute(siteUrl: string, loc: string): string {

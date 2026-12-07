@@ -38,7 +38,7 @@ export type AuditExportOptions = {
    */
   siteUrl?: string | undefined
   /** Rules to skip. */
-  ignore?: AuditRule[]
+  ignore?: AuditRule[] | undefined
 }
 
 export type AuditResult = {

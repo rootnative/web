@@ -7,19 +7,20 @@ export type OfferInput = {
   /** ISO 4217 code, for example `USD`. */
   priceCurrency: string
   /** A schema.org `ItemAvailability` name, for example `InStock`. */
-  availability?: 'InStock' | 'OutOfStock' | 'PreOrder' | 'Discontinued' | 'LimitedAvailability'
-  url?: string
+  availability?:
+    'InStock' | 'OutOfStock' | 'PreOrder' | 'Discontinued' | 'LimitedAvailability' | undefined
+  url?: string | undefined
 }
 
 export type ProductInput = {
   name: string
   url: string
-  image?: string
-  description?: string
-  brand?: string
-  sku?: string
-  offers?: OfferInput
-  aggregateRating?: RatingInput
+  image?: string | undefined
+  description?: string | undefined
+  brand?: string | undefined
+  sku?: string | undefined
+  offers?: OfferInput | undefined
+  aggregateRating?: RatingInput | undefined
 }
 
 export function product(input: ProductInput): JsonLd {

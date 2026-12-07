@@ -28,7 +28,7 @@ export type BrowseExportOptions = {
   /** How long to keep listening after the load event, so hydration runs. The default is 750. */
   settleMs?: number | undefined
   /** The time one page gets to fire its load event. The default is 30000. */
-  timeoutMs?: number
+  timeoutMs?: number | undefined
 }
 
 export type BrowseResult = {
@@ -101,12 +101,12 @@ export function findChrome(explicit?: string): string | undefined {
 }
 
 type Message = {
-  id?: number
-  method?: string
-  params?: Record<string, unknown>
-  result?: Record<string, unknown>
-  error?: { message: string }
-  sessionId?: string
+  id?: number | undefined
+  method?: string | undefined
+  params?: Record<string, unknown> | undefined
+  result?: Record<string, unknown> | undefined
+  error?: { message: string } | undefined
+  sessionId?: string | undefined
 }
 
 /** One Chrome, driven over its debugging pipe. No package, no port. */
@@ -228,7 +228,7 @@ class Chrome {
 function text(value: unknown): string {
   if (typeof value === 'string') return value
   if (value && typeof value === 'object') {
-    const remote = value as { description?: string; value?: unknown }
+    const remote = value as { description?: string | undefined; value?: unknown }
     if (remote.description) return remote.description.split('\n')[0] ?? ''
     if (remote.value !== undefined) return String(remote.value)
   }
@@ -352,7 +352,7 @@ export async function browseExport(options: BrowseExportOptions): Promise<Browse
             break
           case 'Runtime.exceptionThrown': {
             const details = params.exceptionDetails as
-              { text?: string; exception?: unknown } | undefined
+              { text?: string | undefined; exception?: unknown } | undefined
             report(
               'exception',
               details?.exception ? text(details.exception) : (details?.text ?? ''),
@@ -367,7 +367,13 @@ export async function browseExport(options: BrowseExportOptions): Promise<Browse
           }
           case 'Log.entryAdded': {
             const entry = params.entry as
-              { level?: string; source?: string; text?: string; url?: string } | undefined
+              | {
+                  level?: string | undefined
+                  source?: string | undefined
+                  text?: string | undefined
+                  url?: string | undefined
+                }
+              | undefined
             if (entry?.level !== 'error') break
             if (entry.url === implicitFavicon) break
             report(

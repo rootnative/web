@@ -7,28 +7,28 @@ export type ShellTagsOptions = {
    * The base path of a subpath host, for example `/ui/demo`. Every relative
    * `href` in this list is prefixed with it. Pass `process.env.EXPO_BASE_URL`.
    */
-  basePath?: string
+  basePath?: string | undefined
   /**
    * The browser toolbar colour. The `{ light, dark }` form writes one
    * `theme-color` tag for each `prefers-color-scheme`. The tags follow the
    * system scheme, not a mode the user picks in the app. For that mode, call
    * `useBrowserThemeColor` from `@rootnative/seo/react` too.
    */
-  themeColor?: ThemeColor
+  themeColor?: ThemeColor | undefined
   /**
    * The icon of the site: an `.ico`, `.png` or `.svg` URL. With `web.favicon`
    * in `app.json`, the Expo export adds a link to its own `favicon.ico`, and
    * Chrome picks that file over an SVG.
    */
-  favicon?: string
+  favicon?: string | undefined
   /** A 180×180 PNG for iOS. */
-  appleTouchIcon?: string
+  appleTouchIcon?: string | undefined
   /** The web app manifest path. */
-  manifest?: string
+  manifest?: string | undefined
   /** Origins the first paint needs: the API, a CDN, a font host. */
-  preconnect?: Array<{ href: string; crossOrigin?: boolean }>
+  preconnect?: Array<{ href: string; crossOrigin?: boolean | undefined }> | undefined
   /** The default is `width=device-width, initial-scale=1, shrink-to-fit=no`. */
-  viewport?: string
+  viewport?: string | undefined
 }
 
 const DEFAULT_VIEWPORT = 'width=device-width, initial-scale=1, shrink-to-fit=no'

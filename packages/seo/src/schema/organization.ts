@@ -4,9 +4,9 @@ import { jsonLd } from './compact'
 export type OrganizationInput = {
   name: string
   url: string
-  logo?: string
+  logo?: string | undefined
   /** Profile URLs on other sites. */
-  sameAs?: string[]
+  sameAs?: string[] | undefined
 }
 
 export function organization(input: OrganizationInput): JsonLd {

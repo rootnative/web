@@ -6,30 +6,30 @@ export type ManifestIcon = {
   /** For example `180x180`. */
   sizes: string
   /** The default follows the file extension of `src`. */
-  type?: string
-  purpose?: 'any' | 'maskable' | 'monochrome' | 'any maskable'
+  type?: string | undefined
+  purpose?: 'any' | 'maskable' | 'monochrome' | 'any maskable' | undefined
 }
 
 export type ManifestOptions = {
   name: string
-  shortName?: string
-  description?: string
+  shortName?: string | undefined
+  description?: string | undefined
   /** Relative, so it works under a subpath host. The default is `./`. */
-  startUrl?: string
+  startUrl?: string | undefined
   /** The default is `./`. */
-  scope?: string
+  scope?: string | undefined
   /** The default is `standalone`. */
-  display?: 'fullscreen' | 'standalone' | 'minimal-ui' | 'browser'
-  themeColor?: string
-  backgroundColor?: string
-  lang?: string
-  icons?: ManifestIcon[]
+  display?: 'fullscreen' | 'standalone' | 'minimal-ui' | 'browser' | undefined
+  themeColor?: string | undefined
+  backgroundColor?: string | undefined
+  lang?: string | undefined
+  icons?: ManifestIcon[] | undefined
 }
 
 export type WriteManifestOptions = ManifestOptions & {
   outDir: string
   /** The default is `manifest.webmanifest`. */
-  fileName?: string
+  fileName?: string | undefined
 }
 
 const MIME_BY_EXTENSION: Record<string, string> = {

@@ -25,9 +25,9 @@ export type RenderServerExportOptions = {
    */
   origin?: string | undefined
   /** The folder that has `expo` installed. The default is the current folder. */
-  projectRoot?: string
+  projectRoot?: string | undefined
   /** How long to wait for `expo serve` to answer, in ms. The default is 60000. */
-  timeoutMs?: number
+  timeoutMs?: number | undefined
 }
 
 export type RenderedPage = {
@@ -57,8 +57,8 @@ export type RenderServerResult = {
 
 type ManifestRoute = { page: string }
 type RoutesManifest = {
-  htmlRoutes?: ManifestRoute[]
-  notFoundRoutes?: ManifestRoute[]
+  htmlRoutes?: ManifestRoute[] | undefined
+  notFoundRoutes?: ManifestRoute[] | undefined
 }
 type Target = { page: string; route: string; file: string; notFound: boolean }
 

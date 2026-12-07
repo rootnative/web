@@ -22,16 +22,16 @@ export type PageAlternate = {
 export type PageMeta = {
   /** The page title, without the site name. The template adds it. */
   title: string
-  description?: string
+  description?: string | undefined
   /** Absolute, or relative to the site URL. No `url` means no canonical link and no share card. */
-  url?: string
+  url?: string | undefined
   /** Absolute, or relative to the site URL. `null` means "this page has no image". */
-  image?: string | null
-  imageSize?: { width: number; height: number }
-  imageAlt?: string
-  type?: OpenGraphType
-  locale?: string
-  noindex?: boolean
+  image?: string | null | undefined
+  imageSize?: { width: number; height: number } | undefined
+  imageAlt?: string | undefined
+  type?: OpenGraphType | undefined
+  locale?: string | undefined
+  noindex?: boolean | undefined
   /**
    * Every language version of the page, this page included, in the same
    * order on each version. With no `x-default` entry, the first entry is
@@ -39,21 +39,21 @@ export type PageMeta = {
    */
   alternates?: PageAlternate[] | undefined
   /** Force the Twitter card type. The default follows the image. */
-  twitterCard?: 'summary' | 'summary_large_image'
-  jsonLd?: JsonLd[]
+  twitterCard?: 'summary' | 'summary_large_image' | undefined
+  jsonLd?: JsonLd[] | undefined
 }
 
 export type SiteConfig = {
   name: string
   /** The absolute origin and base path of the site, for example `https://example.com/app`. */
   url: string
-  locale?: string
+  locale?: string | undefined
   /** Turns a page title into the tab title. The default is `"<title> | <name>"`. */
-  titleTemplate?: (title: string) => string
+  titleTemplate?: ((title: string) => string) | undefined
   /** The `@handle` of the site on Twitter / X. */
-  twitterSite?: string
+  twitterSite?: string | undefined
   /** The maximum length of a description. The default is 160. */
-  descriptionLimit?: number
+  descriptionLimit?: number | undefined
 }
 
 /** A resolved `SiteConfig`. Every optional field has its default. */
@@ -70,6 +70,9 @@ export type Site = {
  * The head of one page as the `Metadata` object of an Expo Router
  * `generateMetadata` export. It is a subset of that type, so the package
  * needs no `expo-server` import. `toMetadata` returns it.
+ *
+ * Its optional fields don't take `undefined`, the same as in `Metadata`. So an
+ * app with `exactOptionalPropertyTypes` can return it as a `Metadata`.
  */
 export type PageMetadata = {
   /** The tab title, from the site template. */
@@ -108,5 +111,5 @@ export type HeadTag =
   | { tag: 'title'; text: string }
   | { tag: 'meta'; name: string; content: string }
   | { tag: 'meta'; property: string; content: string }
-  | { tag: 'link'; rel: string; href: string; hreflang?: string }
+  | { tag: 'link'; rel: string; href: string; hreflang?: string | undefined }
   | { tag: 'script'; type: 'application/ld+json'; text: string }

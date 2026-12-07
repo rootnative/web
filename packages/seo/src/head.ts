@@ -29,7 +29,7 @@ type ResolvedHead = {
   title: string
   description?: string | undefined
   noindex: boolean
-  share?: ResolvedShare
+  share?: ResolvedShare | undefined
 }
 
 function resolveHead(site: Site, meta: PageMeta): ResolvedHead {

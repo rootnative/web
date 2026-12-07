@@ -51,7 +51,7 @@ export function thing(type: string, fields: Compactable): Compactable {
 
 /** A `Person`, from a plain name or an object. Returns `undefined` for an empty input. */
 export function personRef(
-  input: string | { name: string; url?: string } | undefined,
+  input: string | { name: string; url?: string | undefined } | undefined,
 ): Compactable | undefined {
   if (!input) return undefined
   if (typeof input === 'string') {
@@ -62,7 +62,7 @@ export function personRef(
 
 /** A `Place`, from a plain name or an object. Returns `undefined` for an empty input. */
 export function placeRef(
-  input: string | { name: string; address?: string } | undefined,
+  input: string | { name: string; address?: string | undefined } | undefined,
 ): Compactable | undefined {
   if (!input) return undefined
   if (typeof input === 'string') {

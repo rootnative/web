@@ -6,10 +6,10 @@ export type EventInput = {
   url: string
   /** ISO 8601 date or date-time. */
   startDate: string
-  endDate?: string
-  location?: string | { name: string; address?: string }
-  image?: string
-  description?: string
+  endDate?: string | undefined
+  location?: string | { name: string; address?: string | undefined } | undefined
+  image?: string | undefined
+  description?: string | undefined
 }
 
 export function event(input: EventInput): JsonLd {

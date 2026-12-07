@@ -6,16 +6,16 @@ import { aggregateRating, type RatingInput } from './rating'
 export type MovieInput = {
   name: string
   url: string
-  image?: string
-  description?: string
+  image?: string | undefined
+  description?: string | undefined
   /** ISO 8601 date. */
-  datePublished?: string
-  genre?: string | string[]
+  datePublished?: string | undefined
+  genre?: string | string[] | undefined
   /** Converted to an ISO 8601 duration. `0` writes no duration. */
-  durationMinutes?: number
-  actors?: Array<string | { name: string; url?: string }>
-  director?: string | { name: string; url?: string }
-  rating?: RatingInput
+  durationMinutes?: number | undefined
+  actors?: Array<string | { name: string; url?: string | undefined }> | undefined
+  director?: string | { name: string; url?: string | undefined } | undefined
+  rating?: RatingInput | undefined
 }
 
 export function movie(input: MovieInput): JsonLd {

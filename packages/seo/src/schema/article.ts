@@ -4,12 +4,12 @@ import { jsonLd, personRef } from './compact'
 export type ArticleInput = {
   headline: string
   url: string
-  image?: string
-  description?: string
+  image?: string | undefined
+  description?: string | undefined
   /** ISO 8601 date or date-time. */
-  datePublished?: string
-  dateModified?: string
-  author?: string | { name: string; url?: string }
+  datePublished?: string | undefined
+  dateModified?: string | undefined
+  author?: string | { name: string; url?: string | undefined } | undefined
 }
 
 export function article(input: ArticleInput): JsonLd {

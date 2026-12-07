@@ -5,7 +5,7 @@ export type WebSiteInput = {
   name: string
   url: string
   /** A URL template with `{search_term_string}`, for example `https://example.com/search?q={search_term_string}`. */
-  searchUrlTemplate?: string
+  searchUrlTemplate?: string | undefined
 }
 
 export function webSite(input: WebSiteInput): JsonLd {

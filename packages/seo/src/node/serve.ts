@@ -12,7 +12,7 @@ export type ServeExportOptions = {
    */
   basePath?: string | undefined
   /** The default is a free port. */
-  port?: number
+  port?: number | undefined
 }
 
 export type ExportServer = {

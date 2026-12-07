@@ -15,7 +15,7 @@ export type HeadingProps<P extends TextProps = TextProps> = Omit<
    * The text component to render. The default is the React Native `Text`.
    * Pass `Typography` from `@rootnative/components` to keep the type scale.
    */
-  as?: ComponentType<P>
+  as?: ComponentType<P> | undefined
 }
 
 /**
