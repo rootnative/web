@@ -5,7 +5,6 @@ packages:
 
 allowBuilds:
   core-js: false
-  esbuild: false
 
 minimumReleaseAgeExclude:
   - '@rootnative/inertia@0.0.29'
@@ -30,16 +29,12 @@ overrides:
   '@react-native-vector-icons/common>expo-font': '-'
   '@react-native-vector-icons/material-design-icons>expo-font': '-'
   '@react-native-vector-icons/material-design-icons>@expo/config-plugins': '-'
-  # The test and build tools of packages/seo fill optional peers of the other projects in the
-  # same way. These entries keep each other project as it was. expo-router also wants version 14
-  # of the testing library, and seo uses 13.
+  # The test tools of packages/seo fill optional peers of the other projects in the same way.
+  # These entries keep each other project as it was. expo-router also wants version 14 of the
+  # testing library, and seo uses 13.
   'expo>react-native-web': '-'
   'expo-router>react-native-web': '-'
   'expo-system-ui>react-native-web': '-'
   'expo-router>@testing-library/react-native': '-'
   '@rootnative/inertia>@testing-library/react-native': '-'
-  'vite>esbuild': '-'
-  'css-minimizer-webpack-plugin>esbuild': '-'
-  'minimizer-webpack-plugin>esbuild': '-'
-  'terser-webpack-plugin>esbuild': '-'
   'vitest>jsdom': '-'

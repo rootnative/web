@@ -102,7 +102,7 @@
     "sitemap"
   ],
   "scripts": {
-    "build": "tsup",
+    "build": "tsdown",
     "typecheck": "tsc --noEmit",
     "test": "jest --passWithNoTests"
   },
@@ -145,7 +145,7 @@
     "react-native": "0.88.1",
     "react-native-web": "^0.21.4",
     "react-test-renderer": "19.3.0",
-    "tsup": "^8.0.0",
+    "tsdown": "0.23.4",
     "typescript": "^5.0.0"
   }
 }
