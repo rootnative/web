@@ -30,7 +30,9 @@ body:
   - type: input
     id: versions
     attributes:
-      label: Versions
+      # Not "Versions": the triage bot checks that field for an old version,
+      # and a report doesn't need that check.
+      label: Versions you tested
       description: The version of @rootnative/web, and of Expo or React Native.
       placeholder: '@rootnative/web 0.0.12, Expo SDK 58'
     validations:
