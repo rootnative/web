@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.1.1`.** An app starts in Safari and iOS Safari 15.1 to 15.3. Before, the screen stayed blank there. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ## [0.1.0] - 2026-12-07
 
 ### Changed

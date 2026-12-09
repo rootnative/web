@@ -4,6 +4,10 @@ All notable changes to `@rootnative/seo` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
+No change in this package. It releases with `@rootnative/web`, at the same version.
+
 ## [0.1.0] - 2026-12-07
 
 ### Changed

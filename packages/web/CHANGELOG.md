@@ -4,6 +4,8 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-09
+
 ### Fixed
 
 - **An app starts in Safari and iOS Safari 15.1 to 15.3.** The style code called `Array.prototype.at` and `Object.hasOwn`, and these versions don't have them. The first render threw, React removed the page, and the screen stayed blank. Now the style code uses functions that each supported browser has. See [Browser support](https://rootnative.org/web/installation#browser-support).
