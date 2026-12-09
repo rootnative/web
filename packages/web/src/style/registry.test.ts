@@ -37,6 +37,19 @@ const follows = (first: Node, second: Node): boolean =>
 // The order of the classes in an attribute has no effect on the style.
 const classSet = (classes: string): Set<string> => new Set(classes.split(' '))
 
+// Runs `run` with `name` removed from `owner`, as in a browser that doesn't have it. Keep `run`
+// synchronous, so no other code runs without the function.
+const without = (owner: object, name: string, run: () => void): void => {
+  const descriptor = Object.getOwnPropertyDescriptor(owner, name)
+  if (descriptor === undefined) throw new Error(`The browser of the test has no ${name}.`)
+  Reflect.deleteProperty(owner, name)
+  try {
+    run()
+  } finally {
+    Object.defineProperty(owner, name, descriptor)
+  }
+}
+
 const pairRules = [
   ['.rn-pair:where(:not(.rn-pair)>*)', { color: 'black' }],
   ['.rn-pair:where(.rn-pair>*)', { color: 'inherit' }],
@@ -157,6 +170,18 @@ describe('StyleRegistry', () => {
     expect(Array.from(last.sheet?.cssRules ?? []).map((r) => r.cssText)).toContain(
       `.${third} { opacity: 0.5; }`,
     )
+  })
+
+  test('starts in a browser with no `at()` on arrays, as Safari before 15.4', () => {
+    const last = serverGroup(LONGHAND_PRECEDENCE, '')
+    let opacity = ''
+    without(Array.prototype, 'at', () => {
+      opacity = getStyleRegistry().classFor('opacity', '0.5')
+    })
+    expect(groupElements(LONGHAND_PRECEDENCE)).toEqual([last])
+    expect(groupRules(LONGHAND_PRECEDENCE)).toEqual([`.${opacity} { opacity: 0.5; }`])
+    expect(groupElements(RESET_PRECEDENCE)).toHaveLength(1)
+    expect(groupElements(SHORTHAND_PRECEDENCE)).toHaveLength(1)
   })
 
   test('longhand wins over shorthand in the DOM, whatever the insertion order', () => {
@@ -443,6 +468,16 @@ describe('compileStyle with an object that is not frozen', () => {
     expect(classSet(before)).toEqual(classSet(compileStyle(frozen, new StyleRegistry())))
     expect(classSet(after)).toEqual(
       classSet(compileStyle({ width: 10, color: 'blue' }, new StyleRegistry())),
+    )
+  })
+
+  test('compiles in a browser with no `Object.hasOwn`, as Safari before 15.4', () => {
+    let classes = ''
+    without(Object, 'hasOwn', () => {
+      classes = compileStyle({ height: 4, color: 'green' }, new StyleRegistry())
+    })
+    expect(classSet(classes)).toEqual(
+      classSet(compileStyle(Object.freeze({ height: 4, color: 'green' }), new StyleRegistry())),
     )
   })
 

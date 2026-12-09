@@ -109,7 +109,7 @@ const walk = (style: StyleProp<object>, node: CacheNode): CacheNode | undefined 
 
   let current = node
   for (const name in style) {
-    if (!Object.hasOwn(style, name)) continue
+    if (!Object.prototype.hasOwnProperty.call(style, name)) continue
     const value = (style as FlatStyle)[name]
     const type = typeof value
     if ((type === 'object' && value !== null) || type === 'function') return undefined

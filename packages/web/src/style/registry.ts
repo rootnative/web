@@ -276,7 +276,7 @@ const domRegistry = (): StyleRegistry => {
   const groups = PRECEDENCE_ORDER.map(groupElements)
   const targets: HTMLStyleElement[] = []
   for (const [index, precedence] of PRECEDENCE_ORDER.entries()) {
-    let target = groups[index]?.at(-1)
+    let target = groups[index]?.slice(-1)[0]
     if (target === undefined) {
       target = document.createElement('style')
       target.dataset['precedence'] = precedence
