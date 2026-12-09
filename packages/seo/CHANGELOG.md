@@ -2,6 +2,8 @@
 
 All notable changes to `@rootnative/seo` are in this file. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow modified semver: a breaking change bumps the middle digit (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`).
 
+The package releases with `@rootnative/web`, at the version of that release. A release with no change in this package skips it, so a version can be missing here. A breaking release of `@rootnative/web` always includes it.
+
 ## [Unreleased]
 
 ## [0.1.1] - 2026-12-09

@@ -4,25 +4,28 @@ name: Release (manual)
 # to the exact `owner/repo` and workflow filename. After a rename, the run fails at the publish
 # step with a 404 on `PUT /@rootnative%2fweb`, after every gate passed.
 #
-# One run releases four packages at one version: @rootnative/web, @rootnative/web-expo,
-# @rootnative/web-metro, and @rootnative/seo. Before the first run of a package, register this file as a trusted
-# publisher of it on npmjs.com: repository `rootnative/web`, workflow `release-manual.yml`,
-# stage-only. npm takes a trusted publisher only for a package that exists, so a new package needs
-# a first version by hand.
+# One run releases @rootnative/web, @rootnative/web-expo, and @rootnative/web-metro at one
+# version, and @rootnative/seo at the same version when scripts/release-plan.mjs puts it in the
+# run: the release is breaking, seo changed since its last release, or its CHANGELOG has a section
+# for the version. Else seo keeps its version, and no seo publish is staged. Before the first run
+# of a package, register this file as a trusted publisher of it on npmjs.com: repository
+# `rootnative/web`, workflow `release-manual.yml`, stage-only. npm takes a trusted publisher only
+# for a package that exists, so a new package needs a first version by hand.
 #
 # To release:
-# 1. Write the `## [<version>] - <date>` section in the CHANGELOG of each package
-#    (packages/web, packages/web-expo, packages/web-metro, packages/seo), with the entries from
-#    Unreleased.
+# 1. Write the `## [<version>] - <date>` section in the CHANGELOG of packages/web,
+#    packages/web-expo, and packages/web-metro, with the entries from Unreleased. Write it in
+#    packages/seo too when seo changed or the release is breaking: the run fails without it.
 #    Commit them to main.
 # 2. Dispatch this workflow from main with that version.
-# 3. Approve the four staged versions with 2FA on npmjs.com (Staged Packages), or with
+# 3. Approve the staged versions with 2FA on npmjs.com (Staged Packages), or with
 #    `npm stage approve`: @rootnative/web first, because web-expo and web-metro depend on its
 #    exact version.
 #
-# The workflow sets the version of the four packages, fixes the version references, rebuilds the
-# llms files, and runs every gate on the result. Then it commits `release: web@<version>`, tags
-# it, pushes both, stages the four publishes, creates the GitHub Release, and deploys the docs.
+# The workflow sets the version of the packages in the run, fixes the version references,
+# rebuilds the llms files, and runs every gate on the result. Then it commits
+# `release: web@<version>`, tags it, pushes both, stages the publishes, creates the GitHub
+# Release, and deploys the docs.
 #
 # When a run fails after the push, keep the release commit. Delete the tag
 # (`git push --delete origin web@<version>`) and dispatch again with the same version. A package
@@ -123,8 +126,22 @@ jobs:
           npm version "$VERSION" --no-git-tag-version --allow-same-version
           (cd ../web-expo && npm version "$VERSION" --no-git-tag-version --allow-same-version)
           (cd ../web-metro && npm version "$VERSION" --no-git-tag-version --allow-same-version)
-          (cd ../seo && npm version "$VERSION" --no-git-tag-version --allow-same-version)
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+      # Writes `releases=true` or `releases=false`, and fails when seo releases with no CHANGELOG
+      # section. It reads the `web@` tags, so the checkout needs `fetch-depth: 0`.
+      - name: Plan the release of @rootnative/seo
+        id: seo
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: node scripts/release-plan.mjs --version "$VERSION"
+
+      - name: Set the version of @rootnative/seo
+        if: ${{ steps.seo.outputs.releases == 'true' }}
+        working-directory: packages/seo
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: npm version "$VERSION" --no-git-tag-version --allow-same-version
 
       - name: Check the release
         env:
@@ -186,7 +203,7 @@ jobs:
       # publish` uploads the tarball with provenance and holds it until a maintainer approves it
       # with 2FA. The dist-tag is set here, and approval can't change it.
       # A version that's already on npm is skipped, so a run that failed after this step can run
-      # again for the other three.
+      # again for the others.
       - name: Stage the publish of @rootnative/web on npm
         if: ${{ !inputs.dry_run }}
         working-directory: packages/web
@@ -203,12 +220,16 @@ jobs:
       # npm packs package.json as it is, and no install can resolve pnpm's `workspace:*`. The pin
       # comes after the release commit, so it's never committed. A dry run runs it too, and packs
       # each package with no publish, so the dry run checks them. web-expo and web-metro depend on
-      # @rootnative/web. seo has it as a dev dependency only, for its browser tests.
+      # @rootnative/web. seo has it as a dev dependency only, for its browser tests, and is pinned
+      # only when it's in the run.
       - name: Pin the version of @rootnative/web in web-expo, web-metro, and seo
         env:
           VERSION: ${{ steps.version.outputs.version }}
+          SEO_RELEASES: ${{ steps.seo.outputs.releases }}
         run: |
-          for name in web-expo web-metro seo; do
+          names="web-expo web-metro"
+          if [ "$SEO_RELEASES" = true ]; then names="$names seo"; fi
+          for name in $names; do
             node scripts/pin-workspace-deps.mjs "packages/$name"
             field=dependencies
             if [ "$name" = seo ]; then field=devDependencies; fi
@@ -247,7 +268,7 @@ jobs:
           npm stage publish --provenance --access public --tag "$DIST_TAG"
 
       - name: Stage the publish of @rootnative/seo on npm
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && steps.seo.outputs.releases == 'true' }}
         working-directory: packages/seo
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -296,7 +317,12 @@ jobs:
           DIST_TAG: ${{ inputs.tag }}
           DRY_RUN: ${{ inputs.dry_run }}
           JOB_STATUS: ${{ job.status }}
+          SEO_RELEASES: ${{ steps.seo.outputs.releases }}
         run: |
+          staged="\`@rootnative/web@$VERSION\`, \`@rootnative/web-expo@$VERSION\`, and \`@rootnative/web-metro@$VERSION\` are"
+          if [ "$SEO_RELEASES" = true ]; then
+            staged="\`@rootnative/web@$VERSION\`, \`@rootnative/web-expo@$VERSION\`, \`@rootnative/web-metro@$VERSION\`, and \`@rootnative/seo@$VERSION\` are"
+          fi
           {
             if [ "$JOB_STATUS" != "success" ]; then
               echo "### Release \`${VERSION:-?}\` failed"
@@ -313,7 +339,10 @@ jobs:
             else
               echo "### \`$VERSION\` is staged, not live yet"
               echo ""
-              echo "- npm: \`@rootnative/web@$VERSION\`, \`@rootnative/web-expo@$VERSION\`, \`@rootnative/web-metro@$VERSION\`, and \`@rootnative/seo@$VERSION\` are staged for the dist-tag \`$DIST_TAG\`. Approve them with 2FA on npmjs.com (Staged Packages), or with \`npm stage approve\`: \`@rootnative/web\` first. Nothing installs until then."
+              echo "- npm: $staged staged for the dist-tag \`$DIST_TAG\`. Approve them with 2FA on npmjs.com (Staged Packages), or with \`npm stage approve\`: \`@rootnative/web\` first. Nothing installs until then."
+              if [ "$SEO_RELEASES" != true ]; then
+                echo "- seo: not in this run. It has no change since its last release, and this release isn't breaking."
+              fi
               echo "- Commit: \`release: web@$VERSION\` on main"
               echo "- Tag: \`web@$VERSION\`"
               echo "- Docs: deploy started"

@@ -4,9 +4,9 @@
 //   node scripts/check-release.mjs --version 0.0.0-alpha.1 --dist-tag latest
 //
 // - npm is new enough for `npm stage publish` with trusted publishing.
-// - packages/web, packages/web-expo, packages/web-metro, and packages/seo have the version asked
-//   for, and the last three aren't private.
-// - The CHANGELOGs of web-expo, web-metro, and seo have a dated section for it. check-versions.mjs lets
+// - packages/web, packages/web-expo, and packages/web-metro have the version asked for, and so has
+//   packages/seo when release-plan.mjs puts it in the run. Each of them but web isn't private.
+// - The CHANGELOGs of the packages in the run have a dated section for it. check-versions.mjs lets
 //   them have only Unreleased before their first release, so this is where a missing note stops.
 // - The tag web@<version> doesn't exist yet. A CI checkout needs `fetch-depth: 0` for this.
 // - A prerelease on `latest` doesn't replace a stable release there.
@@ -15,6 +15,8 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+
+import { hasSection, planSeo } from './release-plan.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const packageName = '@rootnative/web'
@@ -62,13 +64,12 @@ if (version !== requested) {
   problems.push(`You asked for ${requested}, but packages/web/package.json has ${version}.`)
 }
 
-// @rootnative/web-expo, @rootnative/web-metro, and @rootnative/seo release in the same run, at
-// the same version.
-const section = new RegExp(
-  `^## \\[${requested.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\] - \\d{4}-\\d{2}-\\d{2}$`,
-  'm',
-)
-for (const name of ['web-expo', 'web-metro', 'seo']) {
+// @rootnative/web-expo and @rootnative/web-metro release in each run, at the same version as
+// @rootnative/web. @rootnative/seo releases when the plan says so.
+const seo = planSeo(requested)
+if (seo.problem !== undefined) problems.push(seo.problem)
+const inRun = ['web-expo', 'web-metro', ...(seo.releases ? ['seo'] : [])]
+for (const name of inRun) {
   const manifest = JSON.parse(read(`packages/${name}/package.json`))
   if (manifest.version !== requested) {
     problems.push(
@@ -78,7 +79,7 @@ for (const name of ['web-expo', 'web-metro', 'seo']) {
   if (manifest.private === true) {
     problems.push(`packages/${name}/package.json is private, so npm won't publish it.`)
   }
-  if (!section.test(read(`packages/${name}/CHANGELOG.md`))) {
+  if (!hasSection(read(`packages/${name}/CHANGELOG.md`), requested)) {
     problems.push(
       `packages/${name}/CHANGELOG.md has no "## [${requested}] - <date>" section. It ships in this release, so write its note too.`,
     )
@@ -150,3 +151,6 @@ for (const message of problems) console.error(`${inActions ? '::error::' : 'Erro
 
 if (problems.length > 0) process.exit(1)
 console.log(`Ready to release ${version} as ${tag} on \`${distTag}\`, with npm ${npmVersion}.`)
+if (seo.reason !== undefined) {
+  console.log(`@rootnative/seo ${seo.releases ? 'releases' : 'skips this release'}: ${seo.reason}`)
+}
