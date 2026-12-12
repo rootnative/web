@@ -26,6 +26,7 @@
   "sideEffects": false,
   "files": [
     "dist",
+    "types",
     "llms.txt",
     "LICENSE",
     "CHANGELOG.md"
@@ -35,6 +36,7 @@
     "./assets-registry": "./dist/assets-registry/index.js",
     "./dom": "./dist/dom/index.js",
     "./style": "./dist/style/index.js",
+    "./unstable-min-width": "./types/unstable-min-width.js",
     "./vite": "./dist/vite/index.js",
     "./internal/*.js": "./dist/*.js",
     "./package.json": "./package.json"

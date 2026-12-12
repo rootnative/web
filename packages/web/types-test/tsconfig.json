@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "outDir": ".tsbuild",
+    "tsBuildInfoFile": ".tsbuild/tsconfig.tsbuildinfo",
+    "emitDeclarationOnly": true,
+    "types": []
+  },
+  "include": [".", "../types/unstable-min-width.d.ts"],
+  "exclude": [".tsbuild"]
+}

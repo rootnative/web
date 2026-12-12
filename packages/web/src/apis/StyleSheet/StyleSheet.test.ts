@@ -72,6 +72,10 @@ describe('StyleSheet', () => {
     expect(Object.isFrozen(StyleSheet.absoluteFill)).toBe(true)
   })
 
+  test('unstable_supportsMinWidth tells a library that a style can have unstable_minWidth', () => {
+    expect(StyleSheet.unstable_supportsMinWidth).toBe(true)
+  })
+
   test('hairlineWidth is one pixel', () => {
     expect(StyleSheet.hairlineWidth).toBe(1)
   })

@@ -26,6 +26,15 @@ const applyInline = (declarations: Record<string, string>): CSSStyleDeclaration 
 }
 
 describe('createReactDOMStyle', () => {
+  test('has no width values: an inline style applies at each width', () => {
+    expect(
+      createReactDOMStyle([
+        { width: 40, unstable_minWidth: { 600: { width: 80 } } },
+        { unstable_minWidth: { 840: { opacity: 0.5 } } },
+      ]),
+    ).toEqual({ width: '40px' })
+  })
+
   test('resolves React Native values to CSS values', () => {
     expect(
       createReactDOMStyle({

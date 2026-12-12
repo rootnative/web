@@ -52,6 +52,12 @@ export const StyleSheet: {
   readonly create: typeof create
   readonly flatten: typeof flatten
   readonly compose: typeof compose
+  /**
+   * `true` on this runtime: a style can have `unstable_minWidth`. React Native and other web
+   * runtimes don't have this member. A library reads it to choose between the style key and a
+   * window width that it reads in JavaScript.
+   */
+  readonly unstable_supportsMinWidth: true
 } = Object.freeze({
   absoluteFill: Object.freeze(absoluteFillObject),
   absoluteFillObject,
@@ -60,4 +66,5 @@ export const StyleSheet: {
   create,
   flatten,
   compose,
+  unstable_supportsMinWidth: true,
 })
