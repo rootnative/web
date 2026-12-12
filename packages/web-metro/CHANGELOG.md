@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.2.1`.** The new `unstable_minWidth` style key gives a static export the layout of each window width before any script runs, so a wide screen no longer shows the narrow layout first. To add the key to the style types of your app, add `@rootnative/web` to its dependencies and import `@rootnative/web/unstable-min-width`. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ## [0.2.0] - 2026-12-12
 
 ### Changed

@@ -6,6 +6,8 @@ The package releases with `@rootnative/web`, at the version of that release. A r
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
 ### Added
 
 - **`rootnative-seo audit --external <path>` names a path that another deploy serves on the same domain.** When a site shares its domain with other deploys, such as `/docs`, the export has no page at their paths, so each link to them got a `links` warning. `--ignore links` stopped those warnings, but it also stopped the check of the site's own links. Now the `links` rule skips a link to an `--external` path or below it. Repeat the flag for more paths. In code, pass `external: ['/docs']` to `auditExport`. A path starts with `/`, from the root of the domain, as the warning prints it. See [Check the result](https://rootnative.org/web/seo/checklist#check-the-result).

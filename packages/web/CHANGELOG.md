@@ -4,6 +4,14 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-12
+
+### Added
+
+- **The `unstable_minWidth` style key gives a server render the layout of each window width.** React Native has no media queries, so a layout that changes with the window reads the width in JavaScript. A server render and a static export have a width of 0 there, so a wide screen showed the layout of the narrowest window until the script ran, and then the page jumped. Now a style can hold the values of a wider window: `{ gap: 16, unstable_minWidth: { 600: { gap: 24 }, 840: { flexDirection: 'row' } } }`. Each key is a window width in CSS pixels, and its style applies from that width up. The values become atomic classes in media queries, so the HTML is correct at each width before any script runs, and hydration changes nothing. The key works only on this runtime, and its name can change before 1.0. See [Window width](https://rootnative.org/web/styles#window-width).
+- **`StyleSheet.unstable_supportsMinWidth` is `true`.** A library reads it to choose between the style key and a window width that it reads in JavaScript, because React Native doesn't have the key. See [`StyleSheet`](https://rootnative.org/web/stylesheet).
+- **The entry `@rootnative/web/unstable-min-width` adds the key to the style types of `react-native`.** It is for an app that type-checks against `react-native`, as an Expo app does: `import type {} from '@rootnative/web/unstable-min-width'`. An app that maps the types of `react-native` to this package has the key with no import. See [Types](https://rootnative.org/web/styles#types).
+
 ## [0.2.0] - 2026-12-12
 
 ### Changed
