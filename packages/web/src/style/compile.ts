@@ -1,4 +1,5 @@
 import { getLeftAndRightSwap } from './direction'
+import { assignWithMinWidth, hasMinWidth } from './minWidth'
 import { getStyleRegistry, type StyleRegistry } from './registry'
 import { resolveStyle } from './resolveStyle'
 import type { CSSDeclarations, FlatStyle, StyleProp } from './types'
@@ -11,7 +12,13 @@ export const flattenStyle = <T extends object>(style: StyleProp<T>): T | undefin
   for (const entry of style as ReadonlyArray<StyleProp<T>>) {
     const flat = flattenStyle(entry)
     if (flat === undefined) continue
-    result = result === undefined ? { ...flat } : Object.assign(result, flat)
+    if (result === undefined) {
+      result = { ...flat }
+    } else if (hasMinWidth(result as FlatStyle) || hasMinWidth(flat as FlatStyle)) {
+      assignWithMinWidth(result as Record<string, unknown>, flat as FlatStyle)
+    } else {
+      Object.assign(result, flat)
+    }
   }
   return result as T | undefined
 }

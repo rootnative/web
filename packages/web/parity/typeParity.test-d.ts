@@ -176,7 +176,7 @@ type TextInputGaps =
 // `transform` takes no `Animated` node here.
 type StyleGaps = 'transform'
 // The keys that React Native doesn't have. Each one needs a row in the Styles docs.
-type WebOnlyStyleKeys = 'touchAction'
+type WebOnlyStyleKeys = 'touchAction' | 'unstable_minWidth'
 
 type StyleValueMismatches =
   | Mismatch<'BoxShadowValue', Native.BoxShadowValue, Web.BoxShadowValue>

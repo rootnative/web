@@ -7,6 +7,7 @@ import {
 import { toCSSColor } from './color'
 import { getLeftAndRightSwap, swappedProperties } from './direction'
 import { fontScaleOf, scaledLength } from './fontScale'
+import { MIN_WIDTH_KEY } from './minWidth'
 import { legacyBoxShadow, toCSSBoxShadow, toCSSFilter, toCSSTextShadow } from './shadow'
 import { toCSSTransform, toCSSTransformOrigin } from './transform'
 import type { CSSDeclarations, FlatStyle } from './types'
@@ -72,6 +73,8 @@ const backgroundProperties = new Map<string, readonly [property: string, toCSS: 
 ])
 
 const ignoredProperties = new Set([
+  // The compiler splits a style by its width values before it resolves each part.
+  MIN_WIDTH_KEY,
   'borderCurve',
   'elevation',
   'includeFontPadding',

@@ -1,6 +1,7 @@
 // The style types of React Native 0.88, so a style that type-checks on native type-checks here.
 // `parity/typeParity.test-d.ts` compares them with the React Native types in both directions.
-// The differences: `transform` takes no `Animated` node, and `touchAction` is a web-only key.
+// The differences: `transform` takes no `Animated` node, and `touchAction` and
+// `unstable_minWidth` are web-only keys.
 
 import type { CSSProperties } from 'react'
 
@@ -306,8 +307,18 @@ type WebOnlyViewStyle = Readonly<{
   touchAction?: CSSProperties['touchAction'] | undefined
 }>
 
+/**
+ * The values of a style for a wider window. Each key is a window width in CSS pixels, and its
+ * style applies from that width up. A larger width wins over a smaller one, and each wins over
+ * the plain values of the style.
+ */
+type MinWidthStyles<S> = Readonly<Record<number, Omit<S, 'unstable_minWidth'>>>
+
 export interface ViewStyle
-  extends LayoutStyle, ShadowStyle, TransformsStyle, ViewStyleBase, WebOnlyViewStyle {}
+  extends LayoutStyle, ShadowStyle, TransformsStyle, ViewStyleBase, WebOnlyViewStyle {
+  /** Web only. See `MinWidthStyles`. */
+  readonly unstable_minWidth?: MinWidthStyles<ViewStyle> | undefined
+}
 
 type FontWeight =
   | 'normal'
@@ -401,7 +412,9 @@ type TextStyleBase = Readonly<{
   writingDirection?: 'auto' | 'ltr' | 'rtl' | undefined
 }>
 
-export interface TextStyle extends ViewStyle, TextStyleBase {}
+export interface TextStyle extends ViewStyle, TextStyleBase {
+  readonly unstable_minWidth?: MinWidthStyles<TextStyle> | undefined
+}
 
 type ImageStyleBase = Readonly<{
   resizeMode?: ImageResizeMode | undefined
@@ -410,11 +423,17 @@ type ImageStyleBase = Readonly<{
   overlayColor?: ColorValue | undefined
 }>
 
-export interface ImageStyle extends Omit<ViewStyle, 'overflow'>, ImageStyleBase {
+export interface ImageStyle
+  extends Omit<ViewStyle, 'overflow' | 'unstable_minWidth'>, ImageStyleBase {
   readonly overflow?: 'visible' | 'hidden' | undefined
+  readonly unstable_minWidth?: MinWidthStyles<ImageStyle> | undefined
 }
 
+type AnyPlainStyle = Omit<TextStyle, keyof ImageStyleBase | 'unstable_minWidth'> & ImageStyleBase
+
 /** Every style key of every component, the type that `StyleSheet.create` checks. */
-type AnyStyle = Omit<TextStyle, keyof ImageStyleBase> & ImageStyleBase
+type AnyStyle = AnyPlainStyle & {
+  readonly unstable_minWidth?: Readonly<Record<number, AnyPlainStyle>> | undefined
+}
 
 export type NamedStyles = { readonly [name: string]: Partial<AnyStyle> }
