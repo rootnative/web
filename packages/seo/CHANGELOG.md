@@ -6,6 +6,8 @@ The package releases with `@rootnative/web`, at the version of that release. A r
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
 ### Added
 
 - **`rootnative-seo audit` prints warnings for the description, duplicate titles, the share image, and internal links.** A description that `clipDescription` cut at `descriptionLimit` ends in the middle of a sentence in the search result, and before, the audit passed it with no signal. Four new rules report on each indexable page, which has no `noindex` and isn't a special route or a route template: `description` (no description, or one that ends with the `…` of `clipDescription`), `duplicate` (a title or a description that another page has, except language versions that name each other with `hreflang` links), `image` (no `og:image`, or a relative one), and `links` (an `<a href>` to a path of the site with no page or file in the export). They are warnings: the audit prints them and still passes. `--strict` makes them fail it, and `--ignore` skips each one. `auditExport` returns them in a new `warnings` list, so `problems` doesn't change. See [Check the result](https://rootnative.org/web/seo/checklist#check-the-result).

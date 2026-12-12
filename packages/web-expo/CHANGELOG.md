@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-12
+
+### Changed
+
+- **Breaking: depends on `@rootnative/web` `0.2.0`.** The type `GestureResponderHandlers` has the 12 responder props of a view, each one optional, as in React Native. So each `react-native-svg` element type-checks. Where you typed `panHandlers` as `GestureResponderHandlers`, use `PanResponderInstance['panHandlers']`. A finger drag on a `ScrollView` calls the drag events, and a server-rendered page with a styled `react-native-svg` `Text` hydrates. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ## [0.1.1] - 2026-12-09
 
 ### Changed
