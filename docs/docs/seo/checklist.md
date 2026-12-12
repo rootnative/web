@@ -708,10 +708,28 @@ exported page and fails on:
 - a `sitemap.xml` entry that no page declares as its canonical link, or a page
   that must be in the sitemap and is not.
 
+It also prints warnings, which don't fail it:
+
+- `description`: an indexable page with no description, or with one that
+  ends with the `…` of `clipDescription`, so the search result stops where
+  the limit cut it;
+- `duplicate`: two indexable pages with the same title, or the same
+  description. Language versions that name each other with `hreflang` links
+  may share them;
+- `image`: an indexable page with no `og:image`, or with a relative one, so a
+  link preview has no picture;
+- `links`: an `<a href>` to a path of the site with no page or file in the
+  export. A link to a dynamic route needs a page for that value, because a
+  static host has no other file for it. In a server export the route
+  template answers each value.
+
+An indexable page has no `noindex` and isn't a special route or a route
+template. `--strict` makes a warning fail the audit too.
+
 Run it after `rootnative-seo dist`, so the sitemap exists. It prints each
-problem with its file and the rule, and writes nothing. A rule that does not
-apply to your site is skipped with `--ignore <rule>`. From a script, call
-`auditExport({ outDir })` and read `problems`.
+problem and warning with its file and the rule, and writes nothing. A rule
+that does not apply to your site is skipped with `--ignore <rule>`. From a
+script, call `auditExport({ outDir })` and read `problems` and `warnings`.
 
 The audit reads the file. It can't see what happens when the script runs:
 a hydration mismatch (React error #418), a component that reads the browser

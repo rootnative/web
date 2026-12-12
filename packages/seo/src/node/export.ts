@@ -291,6 +291,16 @@ export function absoluteSiteUrl(url: string, caller: string): string {
   return trimmed
 }
 
+/** True for the file of a special route or of a dynamic route template. */
+export function isSpecialOrTemplate(file: string): boolean {
+  return SPECIAL_ROUTE.test(file) || ROUTE_TEMPLATE.test(file)
+}
+
+/** True for the file of a dynamic route template, such as `movies/[id].html`. */
+export function isRouteTemplate(file: string): boolean {
+  return ROUTE_TEMPLATE.test(file)
+}
+
 export function isUnder(siteUrl: string, url: string): boolean {
   return url === siteUrl || url.startsWith(`${siteUrl}/`) || url.startsWith(`${siteUrl}?`)
 }

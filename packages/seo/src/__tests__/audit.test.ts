@@ -53,7 +53,7 @@ describe('auditExport', () => {
   it('passes a clean export', async () => {
     await writeCleanExport()
     const result = await auditExport({ outDir })
-    expect(result).toEqual({ pages: 4, problems: [] })
+    expect(result).toMatchObject({ pages: 4, problems: [] })
   })
 
   it('reports the title rules', async () => {
@@ -288,7 +288,7 @@ describe('auditExport', () => {
       'client/_expo/static/js/web/entry.js': 'console.log(1)',
     })
     await writeSeoFiles({ outDir, robots: false })
-    expect(await auditExport({ outDir })).toEqual({ pages: 3, problems: [] })
+    expect(await auditExport({ outDir })).toMatchObject({ pages: 3, problems: [] })
 
     await rm(join(outDir, 'client', 'sitemap.xml'))
     await writePages({ 'sitemap.xml': '<urlset/>' })
@@ -335,6 +335,178 @@ async function hreflangProblems(pages: Record<string, string>) {
     .map(({ file, message }) => `${file}: ${message}`)
 }
 
+const description = (text: string) => `<meta data-rh="true" name="description" content="${text}"/>`
+const ogImage = (url: string) => `<meta data-rh="true" property="og:image" content="${url}"/>`
+
+/** An indexable page with its own title, description and share image. */
+function indexable(path: string, title: string, text: string, head = '', body?: string): string {
+  return page(
+    `${canonical(`${SITE}/${path}`)}${description(text)}${ogImage(`${SITE}/share.png`)}${head}`,
+    body,
+  ).replace('<title data-rh="true">Page</title>', `<title data-rh="true">${title}</title>`)
+}
+
+const withLinks = (...hrefs: string[]) =>
+  `<main><h1 aria-level="1" role="heading">Title</h1>${hrefs.map((href) => `<a href="${href}">Go</a>`).join('')}</main>`
+
+const advice = (kind: string) =>
+  `Give each page its own ${kind}, so a search result shows the right page.`
+
+const landsNowhere = (path: string) => ({
+  file: 'index.html',
+  rule: 'links',
+  message: `links to ${path}, and the export has no page or file there`,
+})
+
+describe('auditExport warnings', () => {
+  it('has no warning for pages with their own title, description and image, and links that land', async () => {
+    await writePages({
+      'index.html': indexable(
+        '',
+        'Home',
+        'The home page.',
+        '',
+        `${withLinks('/app/blog', 'blog/', '/app/?q=1', '#top', 'mailto:a@b.c', 'https://other.example/x')}<script>const html = '<a href="/app/nowhere">'</script>`,
+      ),
+      'blog/index.html': indexable('blog', 'Blog', 'The blog.'),
+      'search.html': page('<meta name="robots" content="noindex"/>'),
+      '+not-found.html': page('<meta name="robots" content="noindex"/>'),
+    })
+    await writeSeoFiles({ outDir, robots: false })
+    expect(await auditExport({ outDir })).toEqual({ pages: 4, problems: [], warnings: [] })
+  })
+
+  it('warns on an indexable page with no description or a clipped one, and with no or a relative og:image', async () => {
+    await writePages({
+      'index.html': indexable('', 'Home', 'The home page.'),
+      'none.html': page(canonical(`${SITE}/none`)),
+      'cut.html': page(
+        `${canonical(`${SITE}/cut`)}${description('A text that clipDescription cut…')}${ogImage('/cut.png')}`,
+      ),
+      'draft.html': page('<meta name="robots" content="noindex"/>'),
+    })
+    const { problems, warnings } = await auditExport({ outDir, ignore: ['sitemap', 'duplicate'] })
+    expect(problems).toEqual([])
+    expect(warnings).toEqual([
+      {
+        file: 'cut.html',
+        rule: 'description',
+        message: expect.stringMatching(/^the description ends with "…" after 32 characters/),
+      },
+      {
+        file: 'cut.html',
+        rule: 'image',
+        message: 'og:image "/cut.png" is not absolute, so a link preview can\'t load it',
+      },
+      { file: 'none.html', rule: 'description', message: expect.stringMatching(/^no description/) },
+      { file: 'none.html', rule: 'image', message: expect.stringMatching(/^no og:image/) },
+    ])
+  })
+
+  it('warns on a title or description two pages share, but not on language versions or a noindex page', async () => {
+    const versions = `${link('en', `${SITE}/en`)}${link('de', `${SITE}/de`)}`
+    await writePages({
+      'index.html': indexable('', 'Home', 'The home page.'),
+      'a.html': indexable('a', 'Same', 'Shared text.'),
+      'b.html': indexable('b', 'Same', 'Shared text.'),
+      'c.html': indexable('c', 'Other', 'Own text.'),
+      'en.html': indexable('en', 'Brand', 'English text.', versions),
+      'de.html': indexable('de', 'Brand', 'Deutscher Text.', versions),
+      'draft.html': page('<meta name="robots" content="noindex"/>').replace(
+        '<title data-rh="true">Page</title>',
+        '<title data-rh="true">Same</title>',
+      ),
+    })
+    const { warnings } = await auditExport({ outDir, ignore: ['sitemap'] })
+    expect(warnings).toEqual([
+      {
+        file: 'a.html',
+        rule: 'duplicate',
+        message: `the title "Same" is also the title of b.html. ${advice('title')}`,
+      },
+      {
+        file: 'a.html',
+        rule: 'duplicate',
+        message: `the description "Shared text." is also the description of b.html. ${advice('description')}`,
+      },
+      {
+        file: 'b.html',
+        rule: 'duplicate',
+        message: `the title "Same" is also the title of a.html. ${advice('title')}`,
+      },
+      {
+        file: 'b.html',
+        rule: 'duplicate',
+        message: `the description "Shared text." is also the description of a.html. ${advice('description')}`,
+      },
+    ])
+  })
+
+  it('warns once per page on a link to a path of the site with no page or file', async () => {
+    await writePages({
+      'index.html': indexable(
+        '',
+        'Home',
+        'The home page.',
+        '',
+        withLinks(
+          '/app/blog',
+          '/app/missing',
+          '/app/missing/',
+          '/app/movies/3',
+          '/app/movies/1',
+          '/app/logo.png',
+          '/app/gone.pdf',
+          '/elsewhere',
+        ),
+      ),
+      'blog/index.html': indexable('blog', 'Blog', 'The blog.'),
+      'movies/1.html': indexable('movies/1', 'Film one', 'The first film.'),
+      'movies/[id].html': page('<meta name="robots" content="noindex"/>'),
+      'logo.png': 'png',
+    })
+    const { warnings } = await auditExport({ outDir, ignore: ['sitemap'] })
+    // A static host answers /movies/3 only with a page of its own.
+    expect(warnings).toEqual([
+      landsNowhere('/app/missing'),
+      landsNowhere('/app/movies/3'),
+      landsNowhere('/app/gone.pdf'),
+    ])
+  })
+
+  it('counts a link to a route template as found in a server export', async () => {
+    await writePages({
+      'server/_expo/routes.json': '{"htmlRoutes":[]}',
+      'server/index.html': indexable(
+        '',
+        'Home',
+        'The home page.',
+        '',
+        withLinks('/app/movies/3', '/app/logo.png', '/app/gone.png'),
+      ),
+      'server/movies/[id].html': page('<meta name="robots" content="noindex"/>'),
+      'client/logo.png': 'png',
+    })
+    const { warnings } = await auditExport({ outDir, ignore: ['sitemap'] })
+    expect(warnings).toEqual([
+      {
+        file: 'index.html',
+        rule: 'links',
+        message: 'links to /app/gone.png, and the export has no page or file there',
+      },
+    ])
+  })
+
+  it('skips an ignored warning rule', async () => {
+    await writePages({ 'index.html': page(canonical(`${SITE}/`), withLinks('/app/missing')) })
+    const { warnings } = await auditExport({
+      outDir,
+      ignore: ['sitemap', 'description', 'duplicate', 'image', 'links'],
+    })
+    expect(warnings).toEqual([])
+  })
+})
+
 describe('auditExport hreflang', () => {
   const pair: [string, string][] = [
     ['en', '/a'],
@@ -349,7 +521,7 @@ describe('auditExport hreflang', () => {
       'de/a.html': page(version('/de/a', ...pair)),
     })
     await writeSeoFiles({ outDir, robots: false })
-    expect(await auditExport({ outDir })).toEqual({ pages: 3, problems: [] })
+    expect(await auditExport({ outDir })).toMatchObject({ pages: 3, problems: [] })
   })
 
   it('reports a code that is not a language, en-UK, a relative link, and a code twice', async () => {
@@ -515,6 +687,27 @@ describe('rootnative-seo audit', () => {
     expect(await main(['audit', join(outDir, 'no')], missing.output)).toBe(1)
     expect(missing.errors.join('\n')).toContain('not a folder')
   })
+
+  it('prints the warnings and passes, and fails on them with --strict', async () => {
+    await writeCleanExport()
+    const loose = capture()
+    expect(await main(['audit', outDir], loose.output)).toBe(0)
+    const text = loose.lines.join('\n')
+    expect(text).toContain('4 pages pass')
+    expect(text).toContain("warnings. They don't fail the audit; --strict makes them fail it.")
+    expect(text).toContain('index.html (description): no description')
+    expect(loose.errors).toEqual([])
+
+    const strict = capture()
+    expect(await main(['audit', outDir, '--strict'], strict.output)).toBe(1)
+    expect(strict.errors.join('\n')).toContain('in 4 pages in')
+    expect(strict.errors.join('\n')).toContain('and --strict fails on them')
+    expect(strict.errors.join('\n')).toContain('blog/index.html (image): no og:image')
+
+    const outside = capture()
+    expect(await main([outDir, '--strict'], outside.output)).toBe(1)
+    expect(outside.errors.join('\n')).toContain('--strict applies to audit only')
+  })
 })
 
 describe('auditExport lang', () => {
@@ -537,7 +730,7 @@ describe('auditExport lang', () => {
       },
     ])
     await writeSeoFiles({ outDir, robots: false })
-    expect(await auditExport({ outDir })).toEqual({ pages: 4, problems: [] })
+    expect(await auditExport({ outDir })).toMatchObject({ pages: 4, problems: [] })
   })
 
   it('reports no mismatch in a server export, which no file can fix', async () => {
@@ -548,6 +741,6 @@ describe('auditExport lang', () => {
       'client/_expo/static/js/web/entry.js': 'console.log(1)',
     })
     await writeSeoFiles({ outDir, robots: false })
-    expect(await auditExport({ outDir })).toEqual({ pages: 2, problems: [] })
+    expect(await auditExport({ outDir })).toMatchObject({ pages: 2, problems: [] })
   })
 })

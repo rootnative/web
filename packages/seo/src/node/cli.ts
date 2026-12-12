@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
-import { auditExport, type AuditRule } from './audit'
+import { AUDIT_RULES, auditExport, type AuditRule } from './audit'
 import { browseExport } from './browse'
 import { writeSeoFiles, type SkipReason, type WriteSeoFilesOptions } from './export'
 import { renderServerExport, type RenderSkip, type RouteParams } from './render'
@@ -44,12 +44,17 @@ audit reads every exported page and fails when a page has no title, no
 canonical link and no noindex, not exactly one <h1> or <main>, no lang on
 <html> or a lang that is not the language of the page, an <img> with no alt,
 or hreflang links that the other language versions do not match, and when
-sitemap.xml and the pages disagree. It writes nothing.
+sitemap.xml and the pages disagree. It also prints warnings, which do not
+fail it: an indexable page with no description or a clipped one, or with no
+absolute og:image, two indexable pages with the same title or description,
+and a link to a path of the site with no page or file. It writes nothing.
 
 Audit options:
   --site-url <url>  The site URL, as above.
   --ignore <rule>   Skip a rule: title, canonical, h1, main, lang, alt,
-                    hreflang, or sitemap. Repeat it.
+                    hreflang, sitemap, or the warning rules description,
+                    duplicate, image, and links. Repeat it.
+  --strict          Fail on a warning too.
 
 browse serves the export and loads every page in headless Chrome. It fails on
 an uncaught exception, a console.error, or a failed request, which is where a
@@ -61,17 +66,6 @@ Browse options:
   --base-path <path> The path the site lives under, for example /ui/demo. The
                      default is the path of the canonical link of index.html.
   --settle <ms>      How long to listen after the load event. The default is 750.`
-
-const RULES: AuditRule[] = [
-  'title',
-  'canonical',
-  'h1',
-  'main',
-  'lang',
-  'alt',
-  'hreflang',
-  'sitemap',
-]
 
 const REASONS: Record<SkipReason, string> = {
   'special-route': 'a special route (+, _, or the host 404 page)',
@@ -94,7 +88,7 @@ type Command = 'write' | 'render' | 'audit' | 'browse'
 const FLAGS: Record<Command, readonly string[]> = {
   write: ['site-url', 'sitemap', 'no-robots', 'no-lang'],
   render: ['params', 'origin'],
-  audit: ['site-url', 'ignore'],
+  audit: ['site-url', 'ignore', 'strict'],
   browse: ['chrome', 'base-path', 'settle'],
 }
 
@@ -244,10 +238,10 @@ async function runAudit(
   output: Output,
 ): Promise<number> {
   const ignore = values.ignore ?? []
-  const unknown = ignore.filter((rule) => !RULES.includes(rule as AuditRule))
+  const unknown = ignore.filter((rule) => !AUDIT_RULES.includes(rule as AuditRule))
   if (unknown.length) {
     output.error(
-      `Unknown rule ${unknown.map((rule) => `"${rule}"`).join(', ')}. The rules are ${RULES.join(', ')}.\n\n${USAGE}`,
+      `Unknown rule ${unknown.map((rule) => `"${rule}"`).join(', ')}. The rules are ${AUDIT_RULES.join(', ')}.\n\n${USAGE}`,
     )
     return 1
   }
@@ -257,17 +251,29 @@ async function runAudit(
       siteUrl: values['site-url'],
       ignore: ignore as AuditRule[],
     })
-    if (result.problems.length === 0) {
+    const { problems, warnings } = result
+    const fails = problems.length > 0 || (values.strict === true && warnings.length > 0)
+    if (!fails) {
       output.log(`[rootnative-seo] audit: ${pages(result.pages)} pass in ${outDir}`)
-      return 0
+    } else if (problems.length > 0) {
+      output.error(
+        `[rootnative-seo] audit: ${problems.length} ${problems.length === 1 ? 'problem' : 'problems'} in ${pages(result.pages)} in ${outDir}`,
+      )
+      for (const { file, rule, message } of problems) {
+        output.error(`  ${file} (${rule}): ${message}`)
+      }
     }
-    output.error(
-      `[rootnative-seo] audit: ${result.problems.length} ${result.problems.length === 1 ? 'problem' : 'problems'} in ${pages(result.pages)} in ${outDir}`,
-    )
-    for (const { file, rule, message } of result.problems) {
-      output.error(`  ${file} (${rule}): ${message}`)
+    if (warnings.length > 0) {
+      const print = fails ? output.error : output.log
+      const count = `${warnings.length} ${warnings.length === 1 ? 'warning' : 'warnings'}`
+      print(
+        values.strict === true
+          ? `[rootnative-seo] audit: ${count} in ${pages(result.pages)} in ${outDir}, and --strict fails on them`
+          : `[rootnative-seo] audit: ${count}. They don't fail the audit; --strict makes them fail it.`,
+      )
+      for (const { file, rule, message } of warnings) print(`  ${file} (${rule}): ${message}`)
     }
-    return 1
+    return fails ? 1 : 0
   } catch (error) {
     output.error(`[rootnative-seo] ${(error as Error).message}`)
     return 1
@@ -324,6 +330,7 @@ function parse(argv: string[]) {
       'no-robots': { type: 'boolean' },
       'no-lang': { type: 'boolean' },
       ignore: { type: 'string', multiple: true },
+      strict: { type: 'boolean' },
       chrome: { type: 'string' },
       'base-path': { type: 'string' },
       settle: { type: 'string' },
