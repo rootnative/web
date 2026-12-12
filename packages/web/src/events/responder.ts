@@ -41,7 +41,7 @@ export type ResponderTracker = {
 type Handler = (event: ReactPointerEvent<HTMLElement>) => void
 
 // Pointer handlers. Spread them on a View.
-export type GestureResponderHandlers = {
+export type PointerHandlers = {
   onPointerDownCapture: Handler
   onPointerDown: Handler
   onPointerMoveCapture: Handler
@@ -363,7 +363,7 @@ const negotiate = (
   return true
 }
 
-const createHandlers = (responder: Responder): GestureResponderHandlers => {
+const createHandlers = (responder: Responder): PointerHandlers => {
   const down = (event: ReactPointerEvent<HTMLElement>, capture: boolean): void => {
     const pointer = pointerOf(event)
     const first = responder.pointers.size === 0
@@ -457,7 +457,7 @@ const createHandlers = (responder: Responder): GestureResponderHandlers => {
 export const createResponder = (
   config: ResponderConfig,
   tracker?: ResponderTracker,
-): GestureResponderHandlers => {
+): PointerHandlers => {
   const responder: Responder = {
     config,
     tracker,

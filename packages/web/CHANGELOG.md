@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking: the type `GestureResponderHandlers` is the type of React Native: the 12 responder props of a view, such as `onResponderGrant`, each one optional.** Before, it was the type of `panHandlers`: 6 pointer handlers, each one required. A type that extends `GestureResponderHandlers`, as the props of each `react-native-svg` element do, then asked for those 6 handlers, so no `react-native-svg` element type-checked in an app that maps the types of `react-native` to this package. `panHandlers` still have the 6 pointer handlers, and you can still give them to a value of type `GestureResponderHandlers`. To update your code: where you typed the pointer handlers of `panHandlers` as `GestureResponderHandlers`, use `PanResponderInstance['panHandlers']`. Only types change. See [`PanResponder`](https://rootnative.org/web/panresponder).
+
 ### Fixed
 
 - **A finger drag on a `ScrollView` calls `onScrollBeginDrag` and `onScrollEndDrag`, and `keyboardDismissMode="on-drag"` blurs the focused field.** A browser sends `pointercancel` when it takes a touch for its own pan, before the first scroll event. Before, the `ScrollView` ended the drag on that event, so it reported each finger drag as momentum: `onMomentumScrollBegin` came while the finger still moved, the drag events never came, and the keyboard stayed up. Now the drag lasts until the touch ends, also when the element under the finger leaves the page during the drag. The scroll after the lift is momentum, as on native. See [Scroll events](https://rootnative.org/web/scrollview#scroll-events).

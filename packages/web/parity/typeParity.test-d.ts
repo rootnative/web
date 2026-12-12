@@ -352,6 +352,21 @@ export type AnimatedParity = [
 export type TypeParity = [
   None<Diff<keyof typeof Native, keyof typeof Web, ExportGaps>>,
   None<PropDiff<Native.ViewProps, Web.ViewProps, ViewGaps>>,
+  // Libraries such as `react-native-svg` extend this type, so it has React Native's members, and
+  // each one is optional.
+  None<PropDiff<Native.GestureResponderHandlers, Web.GestureResponderHandlers, never>>,
+  None<PropDiff<Web.GestureResponderHandlers, Native.GestureResponderHandlers, never>>,
+  None<
+    Record<never, never> extends Web.GestureResponderHandlers
+      ? never
+      : 'GestureResponderHandlers has a required member'
+  >,
+  // As on native, an app can give `panHandlers` to a value of this type.
+  None<
+    Web.PanResponderInstance['panHandlers'] extends Web.GestureResponderHandlers
+      ? never
+      : 'panHandlers do not fit GestureResponderHandlers'
+  >,
   None<PropDiff<Native.TextProps, Web.TextProps, TextGaps>>,
   None<PropDiff<Native.ImageProps, Web.ImageProps, ImageGaps>>,
   None<Diff<keyof typeof Native.Image, keyof typeof Web.Image, never>>,

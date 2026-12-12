@@ -2,7 +2,7 @@ import { useInsertionEffect, useState } from 'react'
 
 import { warnOnce } from '../utils/warn'
 import { isPanHandler } from './panTouch'
-import { createResponder, type GestureResponderHandlers, type ResponderConfig } from './responder'
+import { createResponder, type PointerHandlers, type ResponderConfig } from './responder'
 
 type ResponderPropName = keyof ResponderConfig
 
@@ -31,7 +31,7 @@ const pickConfig = (props: Record<string, unknown>): ResponderConfig | null => {
 }
 
 type Instance = {
-  handlers: GestureResponderHandlers
+  handlers: PointerHandlers
   configure: (config: ResponderConfig | null) => void
 }
 
@@ -48,7 +48,7 @@ const createInstance = (config: ResponderConfig): Instance => {
 
 // React Native's responder props on a host element. With no responder prop, it does nothing.
 // Once a prop comes, the responder stays until unmount, and its handlers keep their identity.
-export const useResponder = (props: Record<string, unknown>): GestureResponderHandlers | null => {
+export const useResponder = (props: Record<string, unknown>): PointerHandlers | null => {
   let config = pickConfig(props)
   // On native, the handlers of a PanResponder are the same props, so the later ones win. Here they
   // would be two responders on one element.
@@ -75,7 +75,7 @@ export const useResponder = (props: Record<string, unknown>): GestureResponderHa
 // Adds the handlers of a responder to the DOM props. A handler of the app runs first.
 export const attachResponder = (
   domProps: Record<string, unknown>,
-  handlers: GestureResponderHandlers,
+  handlers: PointerHandlers,
 ): void => {
   for (const [name, own] of Object.entries(handlers)) {
     const app = domProps[name]

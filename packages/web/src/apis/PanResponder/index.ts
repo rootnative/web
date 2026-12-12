@@ -1,12 +1,17 @@
+import type { ResponderProps } from '../../components/View/types'
 import {
   createResponder,
   resetResponders,
-  type GestureResponderHandlers,
   type Pointer,
+  type PointerHandlers,
 } from '../../events/responder'
 import type { GestureResponderEvent } from '../../events/types'
 
-export type { GestureResponderHandlers } from '../../events/responder'
+/**
+ * React Native's type of the responder props of a view, each one optional. Here `panHandlers`
+ * are pointer handlers, and their type also has this one, so they fit a value of this type.
+ */
+export type GestureResponderHandlers = ResponderProps
 
 export type PanResponderGestureState = {
   stateID: number
@@ -42,7 +47,7 @@ export type PanResponderCallbacks = {
 }
 
 export type PanResponderInstance = {
-  panHandlers: GestureResponderHandlers
+  panHandlers: GestureResponderHandlers & PointerHandlers
   getInteractionHandle: () => number | null
 }
 

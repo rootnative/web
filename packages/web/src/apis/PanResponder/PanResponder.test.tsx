@@ -12,6 +12,7 @@ import { canTouch, sendTouch } from '../../test/touch'
 import {
   PanResponder,
   resetPanResponder,
+  type GestureResponderHandlers,
   type PanResponderCallbacks,
   type PanResponderGestureState,
 } from './index'
@@ -178,6 +179,13 @@ describe('PanResponder', () => {
       ]),
     )
     expect(responder.getInteractionHandle()).toBeNull()
+  })
+
+  // The type check is the test: on native, `panHandlers` fit this type.
+  test('panHandlers fit a value of type GestureResponderHandlers', () => {
+    const { panHandlers } = PanResponder.create({})
+    const handlers: GestureResponderHandlers = panHandlers
+    expect(handlers).toBe(panHandlers)
   })
 
   test('a start that should not set gets no gesture', () => {

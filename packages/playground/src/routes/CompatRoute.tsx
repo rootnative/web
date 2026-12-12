@@ -1,11 +1,4 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-  type ComponentType,
-  type ReactElement,
-  type ReactNode,
-} from 'react'
+import { useEffect, useRef, useState, type ReactElement } from 'react'
 import {
   findNodeHandle,
   StyleSheet,
@@ -15,15 +8,7 @@ import {
   type HostInstance,
 } from 'react-native'
 import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import * as SvgLibrary from 'react-native-svg'
-
-// The types of `react-native-svg` read style and event types from `react-native` that this
-// package doesn't export yet, so its props don't resolve. The route checks the runtime.
-type Shape = ComponentType<Record<string, unknown> & { children?: ReactNode }>
-const { Circle, G, Path, Rect, Svg } = SvgLibrary as unknown as Record<
-  'Circle' | 'G' | 'Path' | 'Rect' | 'Svg',
-  Shape
->
+import { Circle, G, Path, Rect, Svg } from 'react-native-svg'
 
 function Insets(): ReactElement {
   const insets = useSafeAreaInsets()
