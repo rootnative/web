@@ -50,6 +50,19 @@ const toKebab = (name: string): string => name.replace(/[A-Z]/g, (c) => `-${c.to
 
 const leadingClass = /^\.([\w-]+)/
 
+// A width with a fraction, which a browser zoom can give, is below the next range by this much
+// at the most. The range syntax (`width < 600px`) has no such gap, but Safari has it only from
+// 16.4.
+const RANGE_GAP = 0.02
+
+const widthQuery = (from: number | undefined, below: number | undefined): string => {
+  const parts: string[] = []
+  if (from !== undefined) parts.push(`(min-width:${from}px)`)
+  if (below !== undefined)
+    parts.push(`(max-width:${Math.round((below - RANGE_GAP) * 100) / 100}px)`)
+  return parts.length === 0 ? 'all' : parts.join(' and ')
+}
+
 const hash = (input: string): string => {
   let h = 0x811c9dc5
   for (let i = 0; i < input.length; i++) {
@@ -127,6 +140,38 @@ export class StyleRegistry {
     this.classRules.set(className, { level: shorthand ? 1 : 2, css: rule })
 
     if (!adopted) {
+      const sheet = shorthand ? this.sheets.shorthand : this.sheets.longhand
+      sheet?.insertRule(rule, sheet.cssRules.length)
+    }
+    return className
+  }
+
+  // The atomic class of one declaration for a part of the window widths: from `from` up, and
+  // below `below`. Its rule is in the same group as the rule of `classFor`, inside a media
+  // query. The ranges of one property of a style never overlap, so the order of these rules in
+  // the sheet has no effect. There is no cap: a declaration in the `style` attribute applies at
+  // each width.
+  rangeClassFor(
+    property: string,
+    value: string,
+    from: number | undefined,
+    below: number | undefined,
+  ): string {
+    const query = widthQuery(from, below)
+    const key = `${query}{${property}:${value}}`
+    const known = this.classNames.get(key)
+    if (known !== undefined) return known
+
+    const className = `rn-${hash(key)}`
+    this.classNames.set(key, className)
+
+    const shorthand = isShorthandProperty(property)
+    const rule = `@media ${query}{.${className}{${toKebab(property)}:${value}}}`
+    const rules = shorthand ? this.shorthandRules : this.longhandRules
+    rules.push(rule)
+    this.classRules.set(className, { level: shorthand ? 1 : 2, css: rule })
+
+    if (!this.adopted.has(className)) {
       const sheet = shorthand ? this.sheets.shorthand : this.sheets.longhand
       sheet?.insertRule(rule, sheet.cssRules.length)
     }

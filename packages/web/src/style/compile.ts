@@ -1,5 +1,5 @@
 import { getLeftAndRightSwap } from './direction'
-import { assignWithMinWidth, hasMinWidth } from './minWidth'
+import { assignWithMinWidth, hasMinWidth, splitByWidth } from './minWidth'
 import { getStyleRegistry, type StyleRegistry } from './registry'
 import { resolveStyle } from './resolveStyle'
 import type { CSSDeclarations, FlatStyle, StyleProp } from './types'
@@ -137,11 +137,26 @@ const walk = (style: StyleProp<object>, node: CacheNode): CacheNode | undefined 
   return current
 }
 
+// The classes of the declarations of a flat style. A declaration of a width range never goes
+// into `inline`, because the `style` attribute applies at each width.
+const classesOf = (flat: FlatStyle, registry: StyleRegistry, inline?: CSSDeclarations): string => {
+  if (!hasMinWidth(flat)) return registry.classesFor(resolveStyle(flat), inline)
+
+  const { base, ranges } = splitByWidth(flat, resolveStyle)
+  const names: string[] = [registry.classesFor(base, inline)]
+  for (const { from, below, declarations } of ranges) {
+    for (const property in declarations) {
+      names.push(registry.rangeClassFor(property, declarations[property] as string, from, below))
+    }
+  }
+  return joinClassNames(...names)
+}
+
 const compileFlat = (flat: FlatStyle | undefined, registry: StyleRegistry): string =>
   flat === undefined
     ? ''
     : joinClassNames(
-        registry.classesFor(resolveStyle(flat)),
+        classesOf(flat, registry),
         boxPointerEventsClass(flat['pointerEvents'], registry),
       )
 
@@ -152,7 +167,7 @@ const compileFlatWithStyle = (
   if (flat === undefined) return NO_STYLE
   const inline: CSSDeclarations = {}
   const className = joinClassNames(
-    registry.classesFor(resolveStyle(flat), inline),
+    classesOf(flat, registry, inline),
     boxPointerEventsClass(flat['pointerEvents'], registry),
   )
   let hasInline = false
