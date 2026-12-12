@@ -12,6 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactElement,
   type ReactNode,
+  type TouchEvent as ReactTouchEvent,
   type UIEvent,
   type WheelEvent as ReactWheelEvent,
 } from 'react'
@@ -143,6 +144,8 @@ const setScrollFlow = (scroller: HTMLElement, axis: FlowAxis, offset: number): v
 type Sequence = {
   phase: Phase
   pointerDown: boolean
+  // The identifiers of the touches that started in the scroller and haven't ended.
+  touches: Set<number>
   lastEvent: ScrollEvent | null
   lastOffset: number
   timer: ReturnType<typeof setTimeout> | undefined
@@ -160,6 +163,8 @@ type Sequence = {
 // scroller with no scroll event for SCROLL_END_DELAY counts as stopped.
 const isScrolling = (state: Sequence): boolean =>
   state.scrolling && performance.now() - state.lastScrollAt < SCROLL_END_DELAY
+
+const isHeld = (state: Sequence): boolean => state.pointerDown || state.touches.size > 0
 
 type SnapProps = {
   horizontal: boolean
@@ -286,6 +291,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     onScroll,
     onScrollBeginDrag,
     onScrollEndDrag,
+    onTouchStartCapture,
     onWheel,
     pagingEnabled,
     ref,
@@ -423,6 +429,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
   const sequence = useRef<Sequence>({
     phase: 'idle',
     pointerDown: false,
+    touches: new Set(),
     lastEvent: null,
     lastOffset: 0,
     timer: undefined,
@@ -513,7 +520,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     const state = sequence.current
     const element = scroller.current
     if (element === null) return
-    if (state.pointerDown && state.phase === 'drag') return
+    if (isHeld(state) && state.phase === 'drag') return
 
     if (state.phase === 'momentum') {
       const event = refreshEvent()
@@ -524,7 +531,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     if (state.snapLayer !== null) {
       // The browser snapped this scroll. A finger that is still down keeps its snap on.
       state.snapping = false
-      if (state.pointerDown) return
+      if (isHeld(state)) return
       stopBrowserSnap(element, state)
       // If the browser's snap stopped short of a snap offset, the snap below finishes it. On a
       // snap offset, it does nothing.
@@ -553,6 +560,25 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     if (state.wheelTimer === undefined) settle()
   }, [settle])
 
+  const release = useCallback((): void => {
+    const state = sequence.current
+    if (isHeld(state)) return
+    if (state.phase === 'drag') {
+      state.phase = 'released'
+      const scrollEvent = refreshEvent()
+      if (scrollEvent !== null) handlers.current.onScrollEndDrag?.(scrollEvent)
+    }
+    // After a press with no scroll, or a drag whose scroll ended while the pointer was down, no
+    // scrollend comes, so nothing else settles. The browser can still snap after a touch, so
+    // this waits.
+    setTimeout(() => {
+      const element = scroller.current
+      if (element === null || isHeld(state) || isScrolling(state)) return
+      if (state.phase === 'released') settle()
+      else if (state.phase === 'idle') stopBrowserSnap(element, state)
+    }, SCROLL_END_DELAY)
+  }, [refreshEvent, settle])
+
   const handleScroll = (event: UIEvent<HTMLElement>): void => {
     const element = event.currentTarget
     if (event.target !== element) return
@@ -570,7 +596,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     if (StickyHeaderComponent !== undefined && !config.horizontal) scrollValue.setValue(offset)
 
     if (state.phase === 'idle') {
-      if (state.pointerDown) {
+      if (isHeld(state)) {
         state.phase = 'drag'
         handlers.current.onScrollBeginDrag?.(scrollEvent)
         if (config.keyboardDismissMode === 'on-drag') {
@@ -639,26 +665,39 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
       startBrowserSnap(element, state, snap.current)
     }
 
-    const release = (): void => {
-      window.removeEventListener('pointerup', release)
-      window.removeEventListener('pointercancel', release)
+    const pointerUp = (): void => {
+      window.removeEventListener('pointerup', pointerUp)
+      window.removeEventListener('pointercancel', pointerUp)
       state.pointerDown = false
-      if (state.phase === 'drag') {
-        state.phase = 'released'
-        const scrollEvent = refreshEvent()
-        if (scrollEvent !== null) handlers.current.onScrollEndDrag?.(scrollEvent)
-      }
-      // After a press with no scroll, or a drag whose scroll ended while the pointer was down, no
-      // scrollend comes, so nothing else settles. The browser can still snap after a touch, so
-      // this waits.
-      setTimeout(() => {
-        if (element === null || state.pointerDown || isScrolling(state)) return
-        if (state.phase === 'released') settle()
-        else if (state.phase === 'idle') stopBrowserSnap(element, state)
-      }, SCROLL_END_DELAY)
+      release()
     }
-    window.addEventListener('pointerup', release)
-    window.addEventListener('pointercancel', release)
+    window.addEventListener('pointerup', pointerUp)
+    window.addEventListener('pointercancel', pointerUp)
+  }
+
+  // A browser sends pointercancel when it takes a touch for its own pan, before the first scroll
+  // event. So a finger stays down until its touch ends. The browser sends the end of a touch to
+  // the element where it started, also when that element has left the page, so the listener goes
+  // on that element.
+  const handleTouchStart = (event: ReactTouchEvent<HTMLElement>): void => {
+    onTouchStartCapture?.(event)
+    const { touches } = sequence.current
+    // A touch whose end never came here, for example because a listener stopped the event.
+    const active = new Set(Array.from(event.touches, (touch) => touch.identifier))
+    for (const identifier of touches) if (!active.has(identifier)) touches.delete(identifier)
+
+    for (const { identifier, target } of Array.from(event.changedTouches)) {
+      touches.add(identifier)
+      const touchEnd = (ended: Event): void => {
+        const { changedTouches } = ended as TouchEvent
+        if (!Array.from(changedTouches).some((touch) => touch.identifier === identifier)) return
+        target.removeEventListener('touchend', touchEnd)
+        target.removeEventListener('touchcancel', touchEnd)
+        if (touches.delete(identifier) && touches.size === 0) release()
+      }
+      target.addEventListener('touchend', touchEnd)
+      target.addEventListener('touchcancel', touchEnd)
+    }
   }
 
   useEffect(() => {
@@ -791,6 +830,7 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
       onScroll: handleScroll,
       onScrollEnd: handleScrollEnd,
       onPointerDown: handlePointerDown,
+      onTouchStartCapture: handleTouchStart,
       onWheel: handleWheel,
       children: contentElement,
     },

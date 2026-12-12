@@ -15,6 +15,7 @@ import { nextFrame, stubKeyboard } from '../../test/keyboard'
 import { installFakeMatchMedia } from '../../test/matchMedia'
 import { mount, renderOutsideAct } from '../../test/mount'
 import { cleanup, render } from '../../test/render'
+import { canTouch, sendTouch } from '../../test/touch'
 import { FlatList } from '../FlatList'
 import { View } from '../View'
 import { ScrollView } from './index'
@@ -97,6 +98,11 @@ function RefreshWrapper(props: { children?: React.ReactNode }): React.ReactEleme
 
 const pointerUp = (): void => {
   window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'touch' }))
+}
+
+// A browser sends this when it takes the touch for its own pan, before the first scroll event.
+const pointerCancel = (target: HTMLElement): void => {
+  target.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerType: 'touch' }))
 }
 
 // snapToStart={false} keeps the browser's scroll snap off, so the ScrollView snaps after each
@@ -446,6 +452,67 @@ describe('ScrollView', () => {
       await waitFor(() => expect(document.activeElement).not.toBe(field))
       pointerUp()
     })
+
+    test.skipIf(!canTouch)(
+      'a touch drag lasts until the touch ends, after the pan cancels the pointer',
+      async () => {
+        const calls: string[] = []
+        const { container } = render(
+          <ScrollView
+            style={{ height: 100 }}
+            onScrollBeginDrag={() => calls.push('beginDrag')}
+            onScrollEndDrag={() => calls.push('endDrag')}
+            onMomentumScrollBegin={() => calls.push('momentumBegin')}
+            onMomentumScrollEnd={() => calls.push('momentumEnd')}
+          >
+            {tall()}
+          </ScrollView>,
+        )
+        const element = scroller(container)
+        const finger = content(container).firstElementChild as HTMLElement
+
+        pointerDown(finger)
+        sendTouch(finger, 'touchstart', 10, 10)
+        pointerCancel(finger)
+        element.scrollTop = 40
+        await waitFor(() => expect(calls).toEqual(['beginDrag']))
+        sendTouch(finger, 'touchend', 10, 10)
+        expect(calls).toEqual(['beginDrag', 'endDrag'])
+
+        element.scrollTop = 90
+        await waitFor(() =>
+          expect(calls).toEqual(['beginDrag', 'endDrag', 'momentumBegin', 'momentumEnd']),
+        )
+      },
+    )
+
+    test.skipIf(!canTouch)('a touch drag ends when the touched element left the page', async () => {
+      const calls: string[] = []
+      const list = (key: string): React.ReactElement => (
+        <ScrollView
+          style={{ height: 100 }}
+          onScrollBeginDrag={() => calls.push('beginDrag')}
+          onScrollEndDrag={() => calls.push('endDrag')}
+        >
+          <View key={key} style={{ height: 50 }} />
+          {tall()}
+        </ScrollView>
+      )
+      const { container, rerender } = render(list('a'))
+      const element = scroller(container)
+      const finger = content(container).firstElementChild as HTMLElement
+
+      pointerDown(finger)
+      sendTouch(finger, 'touchstart', 10, 10)
+      pointerCancel(finger)
+      element.scrollTop = 40
+      await waitFor(() => expect(calls).toEqual(['beginDrag']))
+      rerender(list('b'))
+      expect(finger.isConnected).toBe(false)
+      // The browser sends the end of a touch to the element where it started.
+      sendTouch(finger, 'touchend', 10, 10)
+      expect(calls).toEqual(['beginDrag', 'endDrag'])
+    })
   })
 
   describe('snap', () => {
@@ -791,6 +858,56 @@ describe('ScrollView', () => {
         expect(end, log).toBeGreaterThan(0)
         expect(end % 100, log).toBe(0)
         expect(element.style.scrollSnapType, log).toBe('')
+      })
+
+      test('a finger drag is a drag, and keyboardDismissMode="on-drag" blurs the field', async () => {
+        const calls: string[] = []
+        const { container } = render(
+          <ScrollView
+            style={{ height: 200, width: 100 }}
+            keyboardDismissMode="on-drag"
+            onScrollBeginDrag={() => calls.push('beginDrag')}
+            onScrollEndDrag={() => calls.push('endDrag')}
+            onMomentumScrollBegin={() => calls.push('momentumBegin')}
+          >
+            <input data-testid="field" />
+            {tall()}
+          </ScrollView>,
+        )
+        const field = container.querySelector('[data-testid="field"]') as HTMLInputElement
+        field.focus()
+        const element = scroller(container)
+        const rect = element.getBoundingClientRect()
+        // CDP takes the point in the page of the test runner, which holds this page in a frame.
+        const runner = window.frameElement?.getBoundingClientRect() ?? { left: 0, top: 0 }
+        const at = (y: number): { x: number; y: number } => ({
+          x: runner.left + rect.left + 50,
+          y: runner.top + rect.top + y,
+        })
+
+        const session: CDPSession = cdp()
+        let down = true
+        const lift = async (): Promise<void> => {
+          if (!down) return
+          down = false
+          await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+        }
+        // A finger left down if an assertion fails would break the next test.
+        onTestFinished(lift)
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchStart',
+          touchPoints: [at(180)],
+        })
+        for (let y = 165; y >= 60; y -= 15) {
+          await session.send('Input.dispatchTouchEvent', {
+            type: 'touchMove',
+            touchPoints: [at(y)],
+          })
+        }
+        await waitFor(() => expect(calls).toEqual(['beginDrag']))
+        expect(document.activeElement).not.toBe(field)
+        await lift()
+        await waitFor(() => expect(calls.slice(0, 2)).toEqual(['beginDrag', 'endDrag']))
       })
     })
 

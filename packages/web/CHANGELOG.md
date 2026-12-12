@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- **A finger drag on a `ScrollView` calls `onScrollBeginDrag` and `onScrollEndDrag`, and `keyboardDismissMode="on-drag"` blurs the focused field.** A browser sends `pointercancel` when it takes a touch for its own pan, before the first scroll event. Before, the `ScrollView` ended the drag on that event, so it reported each finger drag as momentum: `onMomentumScrollBegin` came while the finger still moved, the drag events never came, and the keyboard stayed up. Now the drag lasts until the touch ends, also when the element under the finger leaves the page during the drag. The scroll after the lift is momentum, as on native. See [Scroll events](https://rootnative.org/web/scrollview#scroll-events).
+
 ## [0.1.1] - 2026-12-09
 
 ### Fixed
