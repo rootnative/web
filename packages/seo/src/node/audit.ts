@@ -72,6 +72,12 @@ export type AuditExportOptions = {
   siteUrl?: string | undefined
   /** Rules to skip. */
   ignore?: AuditRule[] | undefined
+  /**
+   * Paths of the domain that another deploy serves, such as `/docs`, from the
+   * root of the domain as a `links` warning prints them. The `links` rule
+   * doesn't check a link to such a path or below it.
+   */
+  external?: string[] | undefined
 }
 
 export type AuditResult = {
@@ -551,15 +557,28 @@ function decodePath(path: string): string {
   }
 }
 
+/** The `external` paths with no trailing slash. Throws on a path with no `/` at the start. */
+function externalPaths(paths: string[] | undefined): string[] {
+  return (paths ?? []).map((path) => {
+    if (!path.startsWith('/')) {
+      throw new Error(`auditExport: each \`external\` path must start with "/", got "${path}".`)
+    }
+    return path.replace(/\/+$/, '')
+  })
+}
+
 /**
  * Each internal `<a href>` with no page or file in the export. A link to a
  * route template counts as found only in a server export: the server answers
- * every slug, and a static host answers only a slug with its own page.
+ * every slug, and a static host answers only a slug with its own page. A
+ * link to an `external` path or below it goes to another deploy, so it isn't
+ * checked.
  */
 async function linkWarnings(
   pages: AuditedPage[],
   layout: ExportLayout,
   siteUrl: string | undefined,
+  external: string[],
 ): Promise<AuditProblem[]> {
   const base = siteUrl ?? 'http://localhost'
   const basePath = new URL(`${base}/`).pathname
@@ -599,6 +618,10 @@ async function linkWarnings(
       }
       if (url.protocol !== 'http:' && url.protocol !== 'https:') continue
       if (!isUnder(base, `${url.origin}${url.pathname}`)) continue
+      const absolute = decodePath(url.pathname)
+      if (external.some((prefix) => absolute === prefix || absolute.startsWith(`${prefix}/`))) {
+        continue
+      }
       const path = decodePath(url.pathname.slice(basePath.length)).replace(/\/+$/, '')
       if (reported.has(path) || (await exists(path))) continue
       reported.add(path)
@@ -622,12 +645,14 @@ async function linkWarnings(
  * sitemap and is not. It also returns warnings, which don't fail the
  * export: an indexable page with no description or a clipped one, or with
  * no absolute `og:image`, two indexable pages with the same title or
- * description, and a link to a path of the site with no page or file. It
- * does not throw on a problem; the caller decides. It throws when the folder
- * does not exist or holds no HTML file.
+ * description, and a link to a path of the site with no page or file, except
+ * a path under `external`. It does not throw on a problem; the caller
+ * decides. It throws when the folder does not exist or holds no HTML file,
+ * and when an `external` path doesn't start with `/`.
  */
 export async function auditExport(options: AuditExportOptions): Promise<AuditResult> {
   const { outDir } = options
+  const external = externalPaths(options.external)
   const layout = await exportLayout(outDir)
   const { pagesDir, filesDir } = layout
   const files = await listHtmlFiles(pagesDir, 'auditExport')
@@ -648,7 +673,9 @@ export async function auditExport(options: AuditExportOptions): Promise<AuditRes
     const site = options.siteUrl ?? home
     siteUrl = site === undefined ? undefined : absoluteSiteUrl(site, 'auditExport')
   }
-  if (rules.has('links')) warnings.push(...(await linkWarnings(pages, layout, siteUrl)))
+  if (rules.has('links')) {
+    warnings.push(...(await linkWarnings(pages, layout, siteUrl, external)))
+  }
 
   if (rules.has('sitemap') || rules.has('hreflang')) {
     const xml = await readFile(join(filesDir, 'sitemap.xml'), 'utf8').catch(() => undefined)

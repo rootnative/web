@@ -55,6 +55,9 @@ Audit options:
                     hreflang, sitemap, or the warning rules description,
                     duplicate, image, and links. Repeat it.
   --strict          Fail on a warning too.
+  --external <path> A path of the domain that another deploy serves, such as
+                    /docs. The links rule skips a link to it or below it.
+                    Repeat it.
 
 browse serves the export and loads every page in headless Chrome. It fails on
 an uncaught exception, a console.error, or a failed request, which is where a
@@ -88,7 +91,7 @@ type Command = 'write' | 'render' | 'audit' | 'browse'
 const FLAGS: Record<Command, readonly string[]> = {
   write: ['site-url', 'sitemap', 'no-robots', 'no-lang'],
   render: ['params', 'origin'],
-  audit: ['site-url', 'ignore', 'strict'],
+  audit: ['site-url', 'ignore', 'strict', 'external'],
   browse: ['chrome', 'base-path', 'settle'],
 }
 
@@ -250,6 +253,7 @@ async function runAudit(
       outDir,
       siteUrl: values['site-url'],
       ignore: ignore as AuditRule[],
+      external: values.external,
     })
     const { problems, warnings } = result
     const fails = problems.length > 0 || (values.strict === true && warnings.length > 0)
@@ -331,6 +335,7 @@ function parse(argv: string[]) {
       'no-lang': { type: 'boolean' },
       ignore: { type: 'string', multiple: true },
       strict: { type: 'boolean' },
+      external: { type: 'string', multiple: true },
       chrome: { type: 'string' },
       'base-path': { type: 'string' },
       settle: { type: 'string' },

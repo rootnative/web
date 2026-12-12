@@ -721,7 +721,9 @@ It also prints warnings, which don't fail it:
 - `links`: an `<a href>` to a path of the site with no page or file in the
   export. A link to a dynamic route needs a page for that value, because a
   static host has no other file for it. In a server export the route
-  template answers each value.
+  template answers each value. When another deploy serves a path of your
+  domain, such as `/docs`, name it with `--external /docs`. The rule then
+  skips a link to that path or below it.
 
 An indexable page has no `noindex` and isn't a special route or a route
 template. `--strict` makes a warning fail the audit too.

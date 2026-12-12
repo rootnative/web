@@ -6,11 +6,15 @@ The package releases with `@rootnative/web`, at the version of that release. A r
 
 ## [Unreleased]
 
+### Added
+
+- **`rootnative-seo audit --external <path>` names a path that another deploy serves on the same domain.** When a site shares its domain with other deploys, such as `/docs`, the export has no page at their paths, so each link to them got a `links` warning. `--ignore links` stopped those warnings, but it also stopped the check of the site's own links. Now the `links` rule skips a link to an `--external` path or below it. Repeat the flag for more paths. In code, pass `external: ['/docs']` to `auditExport`. A path starts with `/`, from the root of the domain, as the warning prints it. See [Check the result](https://rootnative.org/web/seo/checklist#check-the-result).
+
 ## [0.2.0] - 2026-12-12
 
 ### Added
 
-- **`rootnative-seo audit` prints warnings for the description, duplicate titles, the share image, and internal links.** A description that `clipDescription` cut at `descriptionLimit` ends in the middle of a sentence in the search result, and before, the audit passed it with no signal. Four new rules report on each indexable page, which has no `noindex` and isn't a special route or a route template: `description` (no description, or one that ends with the `…` of `clipDescription`), `duplicate` (a title or a description that another page has, except language versions that name each other with `hreflang` links), `image` (no `og:image`, or a relative one), and `links` (an `<a href>` to a path of the site with no page or file in the export). They are warnings: the audit prints them and still passes. `--strict` makes them fail it, and `--ignore` skips each one. `auditExport` returns them in a new `warnings` list, so `problems` doesn't change. See [Check the result](https://rootnative.org/web/seo/checklist#check-the-result).
+- **`rootnative-seo audit` prints warnings for the description, duplicate titles, the share image, and internal links.** A description that `clipDescription` cut at `descriptionLimit` ends in the middle of a sentence in the search result, and before, the audit passed it with no signal. Three new rules report on each indexable page, which has no `noindex` and isn't a special route or a route template: `description` (no description, or one that ends with the `…` of `clipDescription`), `duplicate` (a title or a description that another page has, except language versions that name each other with `hreflang` links), and `image` (no `og:image`, or a relative one). A fourth rule, `links`, reports on every page: an `<a href>` to a path of the site with no page or file in the export. They are warnings: the audit prints them and still passes. `--strict` makes them fail it, and `--ignore` skips each one. `auditExport` returns them in a new `warnings` list, so `problems` doesn't change. See [Check the result](https://rootnative.org/web/seo/checklist#check-the-result).
 
 ## [0.1.1] - 2026-12-09
 

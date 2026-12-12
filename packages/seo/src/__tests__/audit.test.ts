@@ -474,6 +474,31 @@ describe('auditExport warnings', () => {
     ])
   })
 
+  it('skips a link to an external path or below it, but not a path that only starts with its name', async () => {
+    await writePages({
+      'index.html': indexable(
+        '',
+        'Home',
+        'The home page.',
+        '',
+        withLinks('/app/docs', '/app/docs/', '/app/docs/guide', '/app/docsite', '/app/missing'),
+      ),
+    })
+    const { warnings } = await auditExport({
+      outDir,
+      ignore: ['sitemap'],
+      external: ['/app/docs/'],
+    })
+    expect(warnings).toEqual([landsNowhere('/app/docsite'), landsNowhere('/app/missing')])
+  })
+
+  it('throws on an external path with no / at the start', async () => {
+    await writePages({ 'index.html': indexable('', 'Home', 'The home page.') })
+    await expect(auditExport({ outDir, external: ['docs'] })).rejects.toThrow(
+      'auditExport: each `external` path must start with "/", got "docs".',
+    )
+  })
+
   it('counts a link to a route template as found in a server export', async () => {
     await writePages({
       'server/_expo/routes.json': '{"htmlRoutes":[]}',
@@ -707,6 +732,41 @@ describe('rootnative-seo audit', () => {
     const outside = capture()
     expect(await main([outDir, '--strict'], outside.output)).toBe(1)
     expect(outside.errors.join('\n')).toContain('--strict applies to audit only')
+  })
+
+  it('skips the links under each --external path, and rejects a bad path and --external outside audit', async () => {
+    await writePages({
+      'index.html': indexable(
+        '',
+        'Home',
+        'The home page.',
+        '',
+        withLinks('/app/docs/', '/app/blog', '/app/missing'),
+      ),
+    })
+    const { lines, output } = capture()
+    const args = [
+      'audit',
+      outDir,
+      '--ignore',
+      'sitemap',
+      '--external',
+      '/app/docs',
+      '--external',
+      '/app/blog',
+    ]
+    expect(await main(args, output)).toBe(0)
+    const text = lines.join('\n')
+    expect(text).toContain('1 warning.')
+    expect(text).toContain('index.html (links): links to /app/missing')
+
+    const relative = capture()
+    expect(await main(['audit', outDir, '--external', 'docs'], relative.output)).toBe(1)
+    expect(relative.errors.join('\n')).toContain('each `external` path must start with "/"')
+
+    const outside = capture()
+    expect(await main([outDir, '--external', '/app/docs'], outside.output)).toBe(1)
+    expect(outside.errors.join('\n')).toContain('--external applies to audit only')
   })
 })
 
