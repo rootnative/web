@@ -168,6 +168,11 @@ async function checkPage(url) {
         problems.push(`The HTML from the server has no style group rootnative-${name}.`)
       }
     }
+    // React moves a style element to <head> only from HTML. One inside an <svg> stays there, and
+    // the client, which has no element there, doesn't hydrate the page.
+    if (/<svg\b(?:(?!<\/svg>)[\s\S])*<style\b/.test(html)) {
+      problems.push('The HTML from the server has a style element inside an svg.')
+    }
 
     const loaded = await page.goto(url, { timeout: 180_000 }).catch((error) => {
       problems.push(`The page at ${url} did not load: ${error.message.split('\n')[0]}`)
@@ -291,9 +296,17 @@ async function checkPage(url) {
       expectEqual('The components Slider after a drag from 30 to 70', await text('volume'), '70')
     }
     expectEqual(
-      'The count of svg elements (CircularProgress)',
+      'The count of svg elements (CircularProgress and the react-native-svg label)',
       String(await page.locator('svg').count()),
-      '1',
+      '2',
+    )
+    expectEqual(
+      'The font size of the react-native-svg Text',
+      await page
+        .getByTestId('svg-text')
+        .evaluate((label) => getComputedStyle(label).fontSize)
+        .catch((error) => `no text (${error.message.split('\n')[0]})`),
+      '16px',
     )
 
     // Expo Router: the tabs, and a stack in the second tab. A link pushes a screen, a press goes

@@ -3,6 +3,7 @@ import { hydrateRoot, type Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server.browser'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 
+import { unstable_createElement } from '../compat/createElement'
 import { Text } from '../components/Text'
 import { View } from '../components/View'
 import { MAX_VALUES_OF_PROPERTY, PRECEDENCE_ORDER, resetStyleRegistry } from '../style/registry'
@@ -143,5 +144,52 @@ describe('server render', () => {
     // In a page, the markup and its style elements sit in the element that the client hydrates.
     const parsed = new DOMParser().parseFromString(`<div id="root">${html}</div>`, 'text/html')
     expect(parsed.getElementById('root')?.innerHTML).toBe(html)
+  })
+
+  // React moves a style element to `<head>` only from HTML. Inside an `<svg>` the element stays
+  // where it is, and the client has no element there.
+  test('styled SVG elements of unstable_createElement hydrate, with their rules from the server', async () => {
+    const page = unstable_createElement('svg', {
+      testID: 'svg',
+      viewBox: '0 0 200 40',
+      style: { width: 200 },
+      children: [
+        unstable_createElement('text', {
+          key: 'label',
+          testID: 'label',
+          x: 0,
+          y: 15,
+          style: { fontSize: 13 },
+          children: 'Label',
+        }),
+        unstable_createElement('foreignObject', {
+          key: 'html',
+          testID: 'html',
+          width: 100,
+          height: 20,
+          style: { opacity: 0.5 },
+          children: <View testID="inside" style={{ width: 23 }} />,
+        }),
+      ],
+    })
+    const container = serverPage(page)
+    const svg = byTestId(container, 'svg')
+
+    expect(svg.querySelectorAll('style')).toHaveLength(0)
+    expect(getComputedStyle(svg).width).toBe('200px')
+    expect(getComputedStyle(byTestId(container, 'label')).fontSize).toBe('13px')
+    expect(getComputedStyle(byTestId(container, 'html')).opacity).toBe('0.5')
+    expect(getComputedStyle(byTestId(container, 'inside')).width).toBe('23px')
+
+    const errors: unknown[] = []
+    let root: Root | undefined
+    await act(async () => {
+      root = hydrateRoot(container, page, { onRecoverableError: (error) => errors.push(error) })
+    })
+    expect(errors).toEqual([])
+    expect(byTestId(container, 'svg')).toBe(svg)
+
+    act(() => root?.unmount())
+    container.remove()
   })
 })

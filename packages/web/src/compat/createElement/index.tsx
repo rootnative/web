@@ -1,7 +1,7 @@
 import { createElement, type ElementType, type Key, type ReactElement } from 'react'
 
 import { isNativeHandler, toDOMProps } from '../../render/domProps'
-import { withServerStyles } from '../../render/serverStyles'
+import { useServerStyles } from '../../render/serverStyles'
 import { compileStyleProps } from '../../style/compile'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
 import type { FlatStyle, StyleProp } from '../../style/types'
@@ -43,7 +43,7 @@ function Host({ type, props }: HostProps): ReactElement {
   if (classes.length > 0) domProps['className'] = classes.join(' ')
   if (compiled.style !== undefined) domProps['style'] = compiled.style
 
-  return withServerStyles(registry, createElement(type, domProps))
+  return useServerStyles(registry, createElement(type, domProps))
 }
 
 /**

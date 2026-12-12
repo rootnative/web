@@ -7,6 +7,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 ### Fixed
 
 - **A finger drag on a `ScrollView` calls `onScrollBeginDrag` and `onScrollEndDrag`, and `keyboardDismissMode="on-drag"` blurs the focused field.** A browser sends `pointercancel` when it takes a touch for its own pan, before the first scroll event. Before, the `ScrollView` ended the drag on that event, so it reported each finger drag as momentum: `onMomentumScrollBegin` came while the finger still moved, the drag events never came, and the keyboard stayed up. Now the drag lasts until the touch ends, also when the element under the finger leaves the page during the drag. The scroll after the lift is momentum, as on native. See [Scroll events](https://rootnative.org/web/scrollview#scroll-events).
+- **A server-rendered page with a styled `react-native-svg` `Text` hydrates.** In a server render, each styled element of `unstable_createElement` wrote its rules as `<style precedence>` elements before itself, and React moves those to `<head>`. Inside an `<svg>`, React leaves them in place, and the client has no element there. So the page logged React error #418, and React rendered it again on the client and threw away the server HTML. A `Text` or `TSpan` with a font prop did this, and so did any SVG element with a `style`. Now the outermost `<svg>` writes the rules of the elements inside it after itself, where React moves them to `<head>`. See [`unstable_createElement`](https://rootnative.org/web/compat#unstable_createelement).
 
 ## [0.1.1] - 2026-12-09
 

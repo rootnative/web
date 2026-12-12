@@ -5031,6 +5031,8 @@ unstable_createElement('path', { d: 'M0 0L10 10', style: { opacity: 0.5 } })
 
 The element gets no style reset. A `div` from this function is a plain `div`, not a `View`.
 
+In a server render, the rules of `style` go into `<head>`, as for `View`, so the server HTML has its styles before the script runs. React moves a style element to `<head>` only from HTML, so the outermost `<svg>` writes the rules of the elements inside it after itself.
+
 ## `findNodeHandle`
 
 On native, `findNodeHandle` returns the number of a view. On the web, it returns the DOM element.

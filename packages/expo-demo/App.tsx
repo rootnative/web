@@ -1,5 +1,5 @@
 import { Motion } from '@rootnative/inertia'
-import { useState, type ReactElement } from 'react'
+import { useState, type ComponentType, type ReactElement, type ReactNode } from 'react'
 import {
   Image,
   Platform,
@@ -12,9 +12,16 @@ import {
 } from 'react-native'
 import * as SystemUI from 'expo-system-ui'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
+import * as SvgLibrary from 'react-native-svg'
 
 import logo from './assets/logo.png'
 import { Gallery } from './Gallery'
+
+// The props of `react-native-svg` extend `GestureResponderHandlers` of `react-native`. In this
+// package that type has 6 pointer handlers, and they're required, so no element of
+// `react-native-svg` type-checks. The demo checks the runtime.
+type Shape = ComponentType<Record<string, unknown> & { children?: ReactNode }>
+const { Svg, Text: SvgText } = SvgLibrary as unknown as Record<'Svg' | 'Text', Shape>
 
 // The home tab of the demo. Expo's bundler rewrites each `react-native` import to a path of
 // react-native-web, and `withRootNative` sends that path to `@rootnative/web-expo`.
@@ -73,6 +80,11 @@ export default function App(): ReactElement {
       </Pressable>
       <Animated.View testID="reanimated" style={[styles.box, slide]} />
       <Gallery />
+      <Svg testID="svg-label" width={200} height={24}>
+        <SvgText testID="svg-text" x={0} y={18} fontSize={16} fill="#e11d48">
+          Text in an SVG
+        </SvgText>
+      </Svg>
       <Motion.View
         testID="inertia"
         animate={{ translateX: moved ? 160 : 0 }}
