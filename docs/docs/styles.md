@@ -105,6 +105,42 @@ The start and end props map to CSS logical properties, so the browser flips them
 - The named weights (`'thin'`, `'light'`, `'medium'`, `'semibold'`, `'heavy'`, `'black'`, and the others) become their numbers.
 - `fontVariant` takes the React Native array.
 
+## Window width
+
+React Native has no media queries, so a layout that changes with the window reads the width in JavaScript. On a server render, and in a static export, that width is 0. The HTML then has the layout of the narrowest window, and the page jumps when the script runs.
+
+The `unstable_minWidth` style key gives the browser the values for a wider window as CSS, so the HTML is correct at each width before any script runs. It works only on this runtime. The name can change before 1.0.
+
+```tsx
+const styles = StyleSheet.create({
+  intro: {
+    gap: 16,
+    unstable_minWidth: {
+      600: { gap: 24, paddingTop: 24 },
+      840: { flexDirection: 'row' },
+    },
+  },
+})
+```
+
+Each key is a window width in CSS pixels, and its style applies from that width up. The style at a width is the same as this style array: the plain values, then the style of each key up to the width, smallest first.
+
+- A larger width wins over a smaller one, and each wins over the plain values. The order of the keys in the source has no effect.
+- A longhand still wins over a shorthand: with `paddingTop: 4` as a plain value and `padding: 8` from 600, the top padding stays 4.
+- In a style array, the width values merge for each width and each property, and the later entry wins.
+- A later plain value removes the earlier width values of its property. So `[styles.intro, { gap: 8 }]` has a gap of 8 at each width.
+- The width is `window.innerWidth`, the same number that `useWindowDimensions()` gives.
+
+Each value becomes an atomic class inside a media query. The ranges of one property never overlap, so the result doesn't depend on the order of the rules.
+
+Limits:
+
+- Write the style with `StyleSheet.create`. An inline style object with the key compiles again on each render.
+- A value in the `style` attribute applies at each width. So [`Animated`](/animated) and libraries that write inline styles ignore the key.
+- `pointerEvents: 'box-none'` and `'box-only'` have no effect as a width value.
+- A style in a width has no `unstable_minWidth` of its own.
+- Other runtimes don't have the key. For code that also runs on native, read `StyleSheet.unstable_supportsMinWidth`, which is `true` only on this runtime, and use `useWindowDimensions()` when it's not.
+
 ## Native-only style props
 
 `elevation`, `borderCurve`, `includeFontPadding`, and `overlayColor` have no web effect. The package accepts them and ignores them.
@@ -113,12 +149,13 @@ The start and end props map to CSS logical properties, so the browser flips them
 
 The style props take the types of React Native 0.88: `ViewStyle`, `TextStyle`, and `ImageStyle`. A style that type-checks on native type-checks here, and `StyleSheet.create` checks each key and value, as on native.
 
-The types differ from native for two keys:
+The types differ from native for three keys:
 
-| Key           | On the web                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `touchAction` | Web only. Set it on an element that you drag along the axis of a scroll on a touch screen. See [`PanResponder`](/panresponder). |
-| `transform`   | Takes no `Animated` value, as a plain `View` can't animate it. Use [`Animated.View`](/animated).                                |
+| Key                 | On the web                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `touchAction`       | Web only. Set it on an element that you drag along the axis of a scroll on a touch screen. See [`PanResponder`](/panresponder). |
+| `transform`         | Takes no `Animated` value, as a plain `View` can't animate it. Use [`Animated.View`](/animated).                                |
+| `unstable_minWidth` | Web only. The values of the style for a wider window. See [Window width](#window-width).                                        |
 
 The package passes any other CSS property through to CSS, but the types don't have it. Cast the style:
 
@@ -130,3 +167,13 @@ const fade = { transition: 'opacity 200ms' } as ViewStyle
 // React Native's cursor is 'auto' or 'pointer', so another value needs `unknown` first.
 const grab = { cursor: 'grab' } as unknown as ViewStyle
 ```
+
+### The type of `unstable_minWidth` in an app
+
+An app with the declaration file of the [Vite setup](/installation#add-the-types) has the key in its style types. An app that type-checks against `react-native`, as an Expo app does, adds it with one line in a file that its `tsconfig.json` includes:
+
+```ts title="src/rootnative.d.ts"
+import type {} from '@rootnative/web/unstable-min-width'
+```
+
+The import needs `@rootnative/web` in the `dependencies` of the app. A strict package manager, such as pnpm, doesn't find it through `@rootnative/web-expo` or `@rootnative/web-metro`.

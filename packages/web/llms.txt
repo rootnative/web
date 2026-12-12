@@ -398,12 +398,30 @@ them. In development, a warning names the aria-* prop to use.
 - fontFamily 'System' is the browser's system font stack. Named font weights
   become numbers.
 - elevation, borderCurve, includeFontPadding, overlayColor: no web effect.
+- unstable_minWidth (web only, the name can change before 1.0): the values of
+  a style for a wider window, as CSS media queries, so a server render or a
+  static export has the correct layout at each width before any script runs.
+  { gap: 16, unstable_minWidth: { 600: { gap: 24 }, 840: { flexDirection:
+  'row' } } }. A key is a window width in CSS px (window.innerWidth), and its
+  style applies from that width up. The result at a width is the style array
+  of the plain values and of each key up to the width, smallest first: a
+  larger width wins, a longhand still wins over a shorthand, and the key
+  order has no effect. In a style array the width values merge for each
+  width and property, and a later plain value removes the earlier width
+  values of its property. Write it in StyleSheet.create (an inline object
+  compiles on each render). Inline styles (Animated, createReactDOMStyle)
+  ignore the key. pointerEvents box-none and box-only have no effect as a
+  width value. StyleSheet.unstable_supportsMinWidth is true on this runtime
+  only: a library reads it and falls back to useWindowDimensions() elsewhere.
+  An app that type-checks against react-native adds the key to its types
+  with: import type {} from '@rootnative/web/unstable-min-width' (needs
+  @rootnative/web in the app's dependencies).
 - Types: the style props take React Native 0.88's ViewStyle, TextStyle, and
-  ImageStyle, and StyleSheet.create checks each key and value. touchAction is
-  the one web-only key. transform takes no Animated value (animate it with
-  Animated.View). Any other CSS property passes through at runtime but needs a
-  cast: { transition: '...' } as ViewStyle, or as unknown as ViewStyle for a
-  value that React Native's type doesn't allow.
+  ImageStyle, and StyleSheet.create checks each key and value. touchAction
+  and unstable_minWidth are the web-only keys. transform takes no Animated
+  value (animate it with Animated.View). Any other CSS property passes
+  through at runtime but needs a cast: { transition: '...' } as ViewStyle, or
+  as unknown as ViewStyle for a value that React Native's type doesn't allow.
 
 ## Components
 
@@ -833,7 +851,8 @@ StatusBar
   Vite plugin puts 'web' in place of each Platform.OS read at build time.
   Platform.select keeps its code.
 - StyleSheet: create, flatten, compose, absoluteFill, absoluteFillObject.
-  hairlineWidth is 1.
+  hairlineWidth is 1. unstable_supportsMinWidth is true (web only, see
+  Styles).
 - Dimensions: window is innerWidth and innerHeight. screen is the display.
   scale is devicePixelRatio. fontScale is the root font size divided by 16.
   get('window' | 'screen'). addEventListener('change', fn) returns
@@ -1089,6 +1108,9 @@ On the server and during hydration, useWindowDimensions() returns
 'light'. The real values arrive after hydration. Dimensions.get() and
 Appearance.getColorScheme() return the real value in the browser at once, so
 don't read them in render: the first render won't match the server HTML.
+A layout that reads the window width renders its zero-width branch on the
+server. The unstable_minWidth style key (see Styles) gives the server HTML the
+layout of each width, with no hook.
 
 ## Head
 

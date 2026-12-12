@@ -1,7 +1,7 @@
 ---
 id: stylesheet
 title: StyleSheet
-description: StyleSheet.create, flatten, compose, absoluteFill, and hairlineWidth on the web.
+description: StyleSheet.create, flatten, compose, absoluteFill, hairlineWidth, and the unstable_supportsMinWidth flag on the web.
 ---
 
 # `StyleSheet`
@@ -17,11 +17,12 @@ const styles = StyleSheet.create({
 })
 ```
 
-| Member                          | On the web                                                                                                  |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `StyleSheet.create(styles)`     | Returns the same objects, frozen. A frozen style compiles to CSS once, so prefer it for every static style. |
-| `StyleSheet.flatten(style)`     | Merges a style array into one object. Later entries win.                                                    |
-| `StyleSheet.compose(a, b)`      | `[a, b]` when both are set, else the one that is set.                                                       |
-| `StyleSheet.absoluteFill`       | `{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }`, frozen.                                   |
-| `StyleSheet.absoluteFillObject` | The same object. Spread it into a style to add more properties.                                             |
-| `StyleSheet.hairlineWidth`      | `1`. The browser draws one CSS pixel at device resolution, so a thinner value isn't needed.                 |
+| Member                                 | On the web                                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `StyleSheet.create(styles)`            | Returns the same objects, frozen. A frozen style compiles to CSS once, so prefer it for every static style.                    |
+| `StyleSheet.flatten(style)`            | Merges a style array into one object. Later entries win.                                                                       |
+| `StyleSheet.compose(a, b)`             | `[a, b]` when both are set, else the one that is set.                                                                          |
+| `StyleSheet.absoluteFill`              | `{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }`, frozen.                                                      |
+| `StyleSheet.absoluteFillObject`        | The same object. Spread it into a style to add more properties.                                                                |
+| `StyleSheet.hairlineWidth`             | `1`. The browser draws one CSS pixel at device resolution, so a thinner value isn't needed.                                    |
+| `StyleSheet.unstable_supportsMinWidth` | `true`. Web only: a style can have the [`unstable_minWidth`](/styles#window-width) key. React Native doesn't have this member. |

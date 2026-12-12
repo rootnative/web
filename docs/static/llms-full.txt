@@ -1303,6 +1303,42 @@ The start and end props map to CSS logical properties, so the browser flips them
 - The named weights (`'thin'`, `'light'`, `'medium'`, `'semibold'`, `'heavy'`, `'black'`, and the others) become their numbers.
 - `fontVariant` takes the React Native array.
 
+## Window width
+
+React Native has no media queries, so a layout that changes with the window reads the width in JavaScript. On a server render, and in a static export, that width is 0. The HTML then has the layout of the narrowest window, and the page jumps when the script runs.
+
+The `unstable_minWidth` style key gives the browser the values for a wider window as CSS, so the HTML is correct at each width before any script runs. It works only on this runtime. The name can change before 1.0.
+
+```tsx
+const styles = StyleSheet.create({
+  intro: {
+    gap: 16,
+    unstable_minWidth: {
+      600: { gap: 24, paddingTop: 24 },
+      840: { flexDirection: 'row' },
+    },
+  },
+})
+```
+
+Each key is a window width in CSS pixels, and its style applies from that width up. The style at a width is the same as this style array: the plain values, then the style of each key up to the width, smallest first.
+
+- A larger width wins over a smaller one, and each wins over the plain values. The order of the keys in the source has no effect.
+- A longhand still wins over a shorthand: with `paddingTop: 4` as a plain value and `padding: 8` from 600, the top padding stays 4.
+- In a style array, the width values merge for each width and each property, and the later entry wins.
+- A later plain value removes the earlier width values of its property. So `[styles.intro, { gap: 8 }]` has a gap of 8 at each width.
+- The width is `window.innerWidth`, the same number that `useWindowDimensions()` gives.
+
+Each value becomes an atomic class inside a media query. The ranges of one property never overlap, so the result doesn't depend on the order of the rules.
+
+Limits:
+
+- Write the style with `StyleSheet.create`. An inline style object with the key compiles again on each render.
+- A value in the `style` attribute applies at each width. So [`Animated`](https://rootnative.org/web/animated) and libraries that write inline styles ignore the key.
+- `pointerEvents: 'box-none'` and `'box-only'` have no effect as a width value.
+- A style in a width has no `unstable_minWidth` of its own.
+- Other runtimes don't have the key. For code that also runs on native, read `StyleSheet.unstable_supportsMinWidth`, which is `true` only on this runtime, and use `useWindowDimensions()` when it's not.
+
 ## Native-only style props
 
 `elevation`, `borderCurve`, `includeFontPadding`, and `overlayColor` have no web effect. The package accepts them and ignores them.
@@ -1311,12 +1347,13 @@ The start and end props map to CSS logical properties, so the browser flips them
 
 The style props take the types of React Native 0.88: `ViewStyle`, `TextStyle`, and `ImageStyle`. A style that type-checks on native type-checks here, and `StyleSheet.create` checks each key and value, as on native.
 
-The types differ from native for two keys:
+The types differ from native for three keys:
 
-| Key           | On the web                                                                                                                      |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `touchAction` | Web only. Set it on an element that you drag along the axis of a scroll on a touch screen. See [`PanResponder`](https://rootnative.org/web/panresponder). |
-| `transform`   | Takes no `Animated` value, as a plain `View` can't animate it. Use [`Animated.View`](https://rootnative.org/web/animated).                                |
+| Key                 | On the web                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `touchAction`       | Web only. Set it on an element that you drag along the axis of a scroll on a touch screen. See [`PanResponder`](https://rootnative.org/web/panresponder). |
+| `transform`         | Takes no `Animated` value, as a plain `View` can't animate it. Use [`Animated.View`](https://rootnative.org/web/animated).                                |
+| `unstable_minWidth` | Web only. The values of the style for a wider window. See [Window width](#window-width).                                        |
 
 The package passes any other CSS property through to CSS, but the types don't have it. Cast the style:
 
@@ -1328,6 +1365,16 @@ const fade = { transition: 'opacity 200ms' } as ViewStyle
 // React Native's cursor is 'auto' or 'pointer', so another value needs `unknown` first.
 const grab = { cursor: 'grab' } as unknown as ViewStyle
 ```
+
+### The type of `unstable_minWidth` in an app
+
+An app with the declaration file of the [Vite setup](https://rootnative.org/web/installation#add-the-types) has the key in its style types. An app that type-checks against `react-native`, as an Expo app does, adds it with one line in a file that its `tsconfig.json` includes:
+
+```ts title="src/rootnative.d.ts"
+import type {} from '@rootnative/web/unstable-min-width'
+```
+
+The import needs `@rootnative/web` in the `dependencies` of the app. A strict package manager, such as pnpm, doesn't find it through `@rootnative/web-expo` or `@rootnative/web-metro`.
 
 ---
 
@@ -1394,7 +1441,7 @@ import { App } from './App'
 hydrateRoot(document.getElementById('root')!, <App />)
 ```
 
-The client finds the three groups of the server by their `data-precedence`: `rootnative-reset`, `rootnative-shorthand`, and `rootnative-longhand`. It adopts their rules, so it inserts no rule twice. A rule that the client needs later goes into the group of its kind, so the order holds. A page with no server render gets the three groups from the client.
+The client finds the three groups of the server by their `data-precedence`: `rootnative-reset`, `rootnative-shorthand`, and `rootnative-longhand`. It adopts their rules, so it inserts no rule twice. That includes the media rules of `unstable_minWidth`, which are in the shorthand and the longhand group. A rule that the client needs later goes into the group of its kind, so the order holds. A page with no server render gets the three groups from the client.
 
 A server render under a DOM emulation, such as jsdom, takes the browser path. Its HTML then has no style elements.
 
@@ -1409,7 +1456,7 @@ The server doesn't know the window or the user's settings. Two hooks return a fi
 
 In render, use these hooks, not `Dimensions.get()` or `Appearance.getColorScheme()`. The two getters return the fixed value on the server but the real value in the browser at once, so a render that reads them doesn't match the server HTML.
 
-A layout that depends on the window width renders its zero-width branch first. Use flex and percentages for the first paint, and refine after hydration.
+A layout that depends on the window width renders its zero-width branch first. To give the server HTML the layout of each width, put the values of a wider window in the [`unstable_minWidth`](https://rootnative.org/web/styles#window-width) style key: they become media queries, and no hook reads the width. For a layout that a style can't express, use flex and percentages for the first paint, and refine after hydration.
 
 A value that can't be the same, such as the current time, still differs. Set `suppressHydrationWarning` on the `Text` that shows it, and React reports no error. The text of the server stays until the next render of that `Text`, so update the value in an effect. The prop covers the text and the attributes of its own element only, not its children.
 
@@ -4112,14 +4159,15 @@ const styles = StyleSheet.create({
 })
 ```
 
-| Member                          | On the web                                                                                                  |
-| ------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `StyleSheet.create(styles)`     | Returns the same objects, frozen. A frozen style compiles to CSS once, so prefer it for every static style. |
-| `StyleSheet.flatten(style)`     | Merges a style array into one object. Later entries win.                                                    |
-| `StyleSheet.compose(a, b)`      | `[a, b]` when both are set, else the one that is set.                                                       |
-| `StyleSheet.absoluteFill`       | `{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }`, frozen.                                   |
-| `StyleSheet.absoluteFillObject` | The same object. Spread it into a style to add more properties.                                             |
-| `StyleSheet.hairlineWidth`      | `1`. The browser draws one CSS pixel at device resolution, so a thinner value isn't needed.                 |
+| Member                                 | On the web                                                                                                                     |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `StyleSheet.create(styles)`            | Returns the same objects, frozen. A frozen style compiles to CSS once, so prefer it for every static style.                    |
+| `StyleSheet.flatten(style)`            | Merges a style array into one object. Later entries win.                                                                       |
+| `StyleSheet.compose(a, b)`             | `[a, b]` when both are set, else the one that is set.                                                                          |
+| `StyleSheet.absoluteFill`              | `{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }`, frozen.                                                      |
+| `StyleSheet.absoluteFillObject`        | The same object. Spread it into a style to add more properties.                                                                |
+| `StyleSheet.hairlineWidth`             | `1`. The browser draws one CSS pixel at device resolution, so a thinner value isn't needed.                                    |
+| `StyleSheet.unstable_supportsMinWidth` | `true`. Web only: a style can have the [`unstable_minWidth`](https://rootnative.org/web/styles#window-width) key. React Native doesn't have this member. |
 
 ---
 

@@ -67,7 +67,7 @@ import { App } from './App'
 hydrateRoot(document.getElementById('root')!, <App />)
 ```
 
-The client finds the three groups of the server by their `data-precedence`: `rootnative-reset`, `rootnative-shorthand`, and `rootnative-longhand`. It adopts their rules, so it inserts no rule twice. A rule that the client needs later goes into the group of its kind, so the order holds. A page with no server render gets the three groups from the client.
+The client finds the three groups of the server by their `data-precedence`: `rootnative-reset`, `rootnative-shorthand`, and `rootnative-longhand`. It adopts their rules, so it inserts no rule twice. That includes the media rules of `unstable_minWidth`, which are in the shorthand and the longhand group. A rule that the client needs later goes into the group of its kind, so the order holds. A page with no server render gets the three groups from the client.
 
 A server render under a DOM emulation, such as jsdom, takes the browser path. Its HTML then has no style elements.
 
@@ -82,6 +82,6 @@ The server doesn't know the window or the user's settings. Two hooks return a fi
 
 In render, use these hooks, not `Dimensions.get()` or `Appearance.getColorScheme()`. The two getters return the fixed value on the server but the real value in the browser at once, so a render that reads them doesn't match the server HTML.
 
-A layout that depends on the window width renders its zero-width branch first. Use flex and percentages for the first paint, and refine after hydration.
+A layout that depends on the window width renders its zero-width branch first. To give the server HTML the layout of each width, put the values of a wider window in the [`unstable_minWidth`](/styles#window-width) style key: they become media queries, and no hook reads the width. For a layout that a style can't express, use flex and percentages for the first paint, and refine after hydration.
 
 A value that can't be the same, such as the current time, still differs. Set `suppressHydrationWarning` on the `Text` that shows it, and React reports no error. The text of the server stays until the next render of that `Text`, so update the value in an effect. The prop covers the text and the attributes of its own element only, not its children.
