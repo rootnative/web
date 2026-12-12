@@ -108,6 +108,30 @@ describe('server render', () => {
     expect(classNamesOf(html).filter((name) => !css.includes(`.${name}`))).toEqual([])
   })
 
+  test('a width value of a style has its media rule in the group of its property', () => {
+    const html = renderToString(
+      <View
+        style={{ paddingTop: 16, unstable_minWidth: { 600: { paddingTop: 24, padding: 8 } } }}
+      />,
+    )
+    const elements = styleElements(html)
+    const css = elements.map((element) => element.css).join('')
+    expect(classNamesOf(html).filter((name) => !css.includes(`.${name}`))).toEqual([])
+
+    // React joins the rules of one group into one element.
+    const [, shorthand, longhand] = PRECEDENCE_ORDER
+    const cssOf = (precedence: string): string =>
+      elements
+        .filter((element) => element.precedence === precedence)
+        .map((element) => element.css.replace(/\.rn-[\w-]+/g, '.rn'))
+        .join('')
+    expect(cssOf(shorthand)).toBe('@media (min-width:600px){.rn{padding:8px}}')
+    expect(cssOf(longhand)).toBe(
+      '@media (max-width:599.98px){.rn{padding-top:16px}}' +
+        '@media (min-width:600px){.rn{padding-top:24px}}',
+    )
+  })
+
   test('a closing tag in a value does not end the style element', () => {
     const html = renderToString(<Text style={{ fontFamily: '"</style><script>"' }}>Hello</Text>)
     expect(html).not.toContain('</style><script>')

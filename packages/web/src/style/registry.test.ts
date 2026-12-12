@@ -219,6 +219,25 @@ describe('StyleRegistry', () => {
     expect(groupRules(LONGHAND_PRECEDENCE)).toHaveLength(2)
   })
 
+  test('adopts the rule of a width range inside its media rule', () => {
+    const server = new StyleRegistry()
+    const shorthand = server.rangeClassFor('padding', '8px', 600, undefined)
+    const longhand = server.rangeClassFor('paddingTop', '4px', undefined, 600)
+    const css = server.cssText()
+    serverGroup(SHORTHAND_PRECEDENCE, css.shorthand)
+    serverGroup(LONGHAND_PRECEDENCE, css.longhand)
+
+    const client = getStyleRegistry()
+    expect(client.rangeClassFor('padding', '8px', 600, undefined)).toBe(shorthand)
+    expect(client.rangeClassFor('paddingTop', '4px', undefined, 600)).toBe(longhand)
+    expect(groupRules(SHORTHAND_PRECEDENCE)).toHaveLength(1)
+    expect(groupRules(LONGHAND_PRECEDENCE)).toHaveLength(1)
+
+    // The same declaration for another range is a new rule.
+    client.rangeClassFor('paddingTop', '4px', undefined, 840)
+    expect(groupRules(LONGHAND_PRECEDENCE)).toHaveLength(2)
+  })
+
   test('adopts a server rule by the class at the start of its selector', () => {
     const server = new StyleRegistry()
     const selectionRules = ['.rn-sel::selection{background-color:red}']

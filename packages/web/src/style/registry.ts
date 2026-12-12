@@ -267,9 +267,14 @@ export class StyleRegistry {
   // Remembers the class names the server already rendered, so the client does not insert them again.
   // The class of a rule is the class at the start of its selector, also for `.a::selection` or
   // `.a:where(.a>*)`.
-  private adopt(sheet: CSSStyleSheet | null): void {
+  // The rule of a width range is the one rule inside a media rule.
+  private adopt(sheet: CSSStyleSheet | CSSMediaRule | null): void {
     if (sheet === null) return
     for (const rule of Array.from(sheet.cssRules)) {
+      if (rule instanceof CSSMediaRule) {
+        this.adopt(rule)
+        continue
+      }
       if (!(rule instanceof CSSStyleRule)) continue
       const className = leadingClass.exec(rule.selectorText)?.[1]
       if (className !== undefined) this.adopted.add(className)

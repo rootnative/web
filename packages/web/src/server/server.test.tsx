@@ -2,6 +2,9 @@ import { act, type ReactElement } from 'react'
 import { hydrateRoot, type Root } from 'react-dom/client'
 import { renderToString } from 'react-dom/server.browser'
 import { afterEach, beforeEach, describe, expect, test } from 'vitest'
+import { page as browserPage } from 'vitest/browser'
+
+import { StyleSheet } from '../apis/StyleSheet'
 
 import { unstable_createElement } from '../compat/createElement'
 import { Text } from '../components/Text'
@@ -39,6 +42,23 @@ function Box({ wide }: { wide: boolean }): ReactElement {
   )
 }
 
+const responsive = StyleSheet.create({
+  box: {
+    paddingTop: 16,
+    unstable_minWidth: { 600: { paddingTop: 24 }, 840: { flexDirection: 'row' } },
+  },
+})
+
+function Responsive(): ReactElement {
+  return (
+    <View testID="box" style={responsive.box}>
+      <Text>Hello</Text>
+    </View>
+  )
+}
+
+const initialViewport = { width: window.innerWidth, height: window.innerHeight }
+
 describe('server render', () => {
   beforeEach(resetStyleRegistry)
   afterEach(resetStyleRegistry)
@@ -72,6 +92,44 @@ describe('server render', () => {
     expect(box.width).toBe('20px')
     expect(box.paddingTop).toBe('1px')
     expect(document.querySelectorAll('style[data-precedence]')).toHaveLength(elements)
+
+    act(() => root?.unmount())
+    container.remove()
+  })
+
+  test('the width values of the server HTML apply at each width before hydration', async () => {
+    const container = serverPage(<Responsive />)
+    const box = byTestId(container, 'box')
+    try {
+      await browserPage.viewport(500, 800)
+      expect(getComputedStyle(box).paddingTop).toBe('16px')
+      expect(getComputedStyle(box).flexDirection).toBe('column')
+      await browserPage.viewport(700, 800)
+      expect(getComputedStyle(box).paddingTop).toBe('24px')
+      expect(getComputedStyle(box).flexDirection).toBe('column')
+      await browserPage.viewport(900, 800)
+      expect(getComputedStyle(box).paddingTop).toBe('24px')
+      expect(getComputedStyle(box).flexDirection).toBe('row')
+    } finally {
+      await browserPage.viewport(initialViewport.width, initialViewport.height)
+      container.remove()
+    }
+  })
+
+  test('on hydration, the client adopts the media rules of the server and inserts no copy', async () => {
+    const container = serverPage(<Responsive />)
+    const before = groupRuleCounts()
+    const className = byTestId(container, 'box').className
+
+    let root: Root | undefined
+    await act(async () => {
+      root = hydrateRoot(container, <Responsive />)
+    })
+    expect(groupRuleCounts()).toEqual(before)
+    expect(byTestId(container, 'box').className).toBe(className)
+
+    await act(async () => root?.render(<Responsive />))
+    expect(groupRuleCounts()).toEqual(before)
 
     act(() => root?.unmount())
     container.remove()
