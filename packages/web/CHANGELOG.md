@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Changed
+
+- **A style that changes on each render compiles faster.** The lookup of an atomic class builds no key string, and a value past the cap of its property goes into the `style` attribute without a hash. In a test that updates the style of 243 elements on each render, an update takes 6 % less time. The class names and the output don't change.
+
 ### Fixed
 
 - **Reanimated 4.8 builds and animates.** Reanimated 4.8 imports `StyleSheet` from `react-native-web` by name and calls it as a function. The Vite plugin had no module for that name, so the build stopped with `failed to resolve import "react-native-web"`. The plugin now points `react-native-web` at this package, with a `StyleSheet` that is also a function and has `resolve`, as react-native-web 0.22 does. Reanimated 4.7 works as before. See [Compat exports](https://rootnative.org/web/compat#the-react-native-web-module-name).

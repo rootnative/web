@@ -85,6 +85,10 @@ export type ClassRules = { level: StyleLevel; css: string }
 
 export class StyleRegistry {
   private readonly classNames = new Map<string, string>()
+  // The atomic class of each value of each property. Two levels, so a lookup builds no
+  // `property:value` string: each declaration of each render looks up here.
+  private readonly atomic = new Map<string, Map<string, string>>()
+  private atomicCount = 0
   private readonly classRules = new Map<string, ClassRules>()
   private readonly adopted = new Set<string>()
   private readonly resetRules: string[] = []
@@ -117,22 +121,34 @@ export class StyleRegistry {
   classFor(property: string, value: string): string
   classFor(property: string, value: string, inline: CSSDeclarations | undefined): string | undefined
   classFor(property: string, value: string, inline?: CSSDeclarations): string | undefined {
-    const key = `${property}:${value}`
-    const known = this.classNames.get(key)
+    let byValue = this.atomic.get(property)
+    const known = byValue?.get(value)
     if (known !== undefined) return known
 
-    const className = `rn-${hash(key)}`
     const shorthand = isShorthandProperty(property)
+    const made = this.madeValues.get(property) ?? 0
+    const capped = inline !== undefined && !shorthand && made >= this.maxValuesOfProperty
+    // Only an adopted rule can still give a capped value a class. With none, the hash has no use.
+    if (capped && this.adopted.size === 0) {
+      inline[property] = value
+      return undefined
+    }
+
+    const className = `rn-${hash(`${property}:${value}`)}`
     const adopted = this.adopted.has(className)
     if (!adopted && !shorthand) {
-      const made = this.madeValues.get(property) ?? 0
-      if (inline !== undefined && made >= this.maxValuesOfProperty) {
+      if (capped) {
         inline[property] = value
         return undefined
       }
       this.madeValues.set(property, made + 1)
     }
-    this.classNames.set(key, className)
+    if (byValue === undefined) {
+      byValue = new Map()
+      this.atomic.set(property, byValue)
+    }
+    byValue.set(value, className)
+    this.atomicCount += 1
 
     const rule = `.${className}{${toKebab(property)}:${value}}`
     const rules = shorthand ? this.shorthandRules : this.longhandRules
@@ -248,7 +264,7 @@ export class StyleRegistry {
   }
 
   get size(): number {
-    return this.classNames.size
+    return this.classNames.size + this.atomicCount
   }
 
   // The rules of each sheet, for server rendering.

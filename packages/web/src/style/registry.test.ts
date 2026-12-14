@@ -70,6 +70,15 @@ describe('StyleRegistry', () => {
     expect(registry.ruleCount).toBe(2)
   })
 
+  test('counts each class in its size, atomic or not, once', () => {
+    const registry = new StyleRegistry()
+    registry.classFor('color', 'red')
+    registry.classFor('color', 'red')
+    registry.classFor('width', '1px')
+    registry.resetClass('rn-view', { display: 'flex' })
+    expect(registry.size).toBe(3)
+  })
+
   test('class names are stable across registries', () => {
     expect(new StyleRegistry().classFor('width', '10px')).toBe(
       new StyleRegistry().classFor('width', '10px'),
