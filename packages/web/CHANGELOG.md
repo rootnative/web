@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- **Reanimated 4.8 builds and animates.** Reanimated 4.8 imports `StyleSheet` from `react-native-web` by name and calls it as a function. The Vite plugin had no module for that name, so the build stopped with `failed to resolve import "react-native-web"`. The plugin now points `react-native-web` at this package, with a `StyleSheet` that is also a function and has `resolve`, as react-native-web 0.22 does. Reanimated 4.7 works as before. See [Compat exports](https://rootnative.org/web/compat#the-react-native-web-module-name).
+
 ## [0.2.1] - 2026-12-12
 
 ### Added

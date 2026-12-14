@@ -6,6 +6,8 @@ export default defineConfig({
     'src/assets-registry/index.ts',
     // No module imports it: the Vite plugin aliases `expo-font` to it through `internal/*`.
     'src/compat/expoFont/index.ts',
+    // No module imports it: the bundler plugins alias `react-native-web` to it through `internal/*`.
+    'src/compat/reactNativeWeb/index.ts',
     'src/dom/index.ts',
     'src/style/index.ts',
     'src/vite/index.ts',

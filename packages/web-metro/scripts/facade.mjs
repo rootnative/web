@@ -61,9 +61,18 @@ export const SUPPLIED = {
   AppRegistry: 'AppRegistry.js',
 }
 
+// The names that load from a compat module of the runtime, not from the module of the root
+// entry. react-native-web's `StyleSheet` is a function, and Reanimated 4.8 calls it.
+export const COMPAT = {
+  StyleSheet: '@rootnative/web/internal/compat/reactNativeWeb/StyleSheet.js',
+}
+
 const exportFile = (name, missing, modules) => {
   if (Object.hasOwn(SUPPLIED, name)) {
     return `export { ${name} as default } from '../../${SUPPLIED[name]}'\n`
+  }
+  if (Object.hasOwn(COMPAT, name)) {
+    return `export { ${name} as default } from '${COMPAT[name]}'\n`
   }
   if (missing.has(name)) {
     return `import { missing } from '../../missing.js'\n\nexport default missing('${name}')\n`
@@ -118,6 +127,7 @@ export const facadeFiles = ({ names, missing } = readExports(), modules = runtim
     `export * from '@rootnative/web'`,
     `export { unstable_createElement as createElement } from '@rootnative/web'`,
     ...Object.entries(SUPPLIED).map(([name, file]) => `export { ${name} } from './${file}'`),
+    ...Object.entries(COMPAT).map(([name, module]) => `export { ${name} } from '${module}'`),
     ...missing.map((name) => `export { default as ${name} } from './exports/${name}/index.js'`),
   ]
   files.set('index.js', `${index.join('\n')}\n`)

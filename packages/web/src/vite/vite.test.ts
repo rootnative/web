@@ -43,6 +43,10 @@ describe('rootnative() config', () => {
       firstAlias(config.resolve.alias, 'react-native-web/dist/cjs/exports/StyleSheet/preprocess.js')
         ?.replacement,
     ).toBe('@rootnative/web/style')
+    expect(firstAlias(config.resolve.alias, 'react-native-web')?.replacement).toBe(
+      '@rootnative/web/internal/compat/reactNativeWeb/index.js',
+    )
+    expect(firstAlias(config.resolve.alias, 'react-native-web/dist/index')).toBeUndefined()
     expect(firstAlias(config.resolve.alias, 'expo-font')?.replacement).toBe(
       '@rootnative/web/internal/compat/expoFont/index.js',
     )

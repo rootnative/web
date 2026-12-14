@@ -85,7 +85,7 @@ An entry with `registerAsset` and `getAssetByID`, the two functions of `@react-n
 
 ## `@rootnative/web/style`
 
-An entry with the style helpers that Reanimated 4 imports from two `react-native-web` internal files. The [Vite plugin](/vite-plugin) points both file names at this entry. Reanimated then animates `View`, `Text`, `Image`, and `ScrollView` from this package.
+An entry with the style helpers that Reanimated 4.7 and earlier import from two `react-native-web` internal files. The [Vite plugin](/vite-plugin) points both file names at this entry. Reanimated then animates `View`, `Text`, `Image`, and `ScrollView` from this package.
 
 | Export                            | Result                                                                                                                                             |
 | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -94,6 +94,20 @@ An entry with the style helpers that Reanimated 4 imports from two `react-native
 | `createTextShadowValue(style)`    | The CSS `text-shadow` value of `textShadowColor`, `textShadowOffset`, and `textShadowRadius`.                                                      |
 
 In `createReactDOMStyle`, shorthands such as `margin` come before longhands such as `marginLeft`. A library that writes the values one at a time then gets the longhand, as on native.
+
+## The `react-native-web` module name
+
+A library can import `react-native-web` by name. The [Vite plugin](/vite-plugin), [`@rootnative/web-expo`](/expo), and [`@rootnative/web-metro`](/react-native-cli) point that name at this package, so your app needs no react-native-web.
+
+Each export is the export of this package. One differs: `StyleSheet` is also a function, as in react-native-web. Reanimated 4.8 and later call it for each style that they write.
+
+| Call                                | Result                                                                               |
+| ----------------------------------- | ------------------------------------------------------------------------------------ |
+| `StyleSheet(style)`                 | `['', inlineStyle]`. The inline style is the result of `createReactDOMStyle(style)`. |
+| `StyleSheet.resolve(style)`         | The same result. react-native-web 0.22 has this name.                                |
+| `StyleSheet.create`, `flatten`, ... | The members of [`StyleSheet`](/stylesheet).                                          |
+
+The function gives no class names: each declaration is in the inline style. It ignores the `writingDirection` option of react-native-web, because a start or end style becomes a logical CSS property.
 
 Reanimated on the web needs its Worklets Babel plugin, or a dependency array on each hook. Without the plugin, list the shared values that a hook reads:
 

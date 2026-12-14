@@ -20,17 +20,17 @@ export default defineConfig({
 
 ## What it does
 
-| Part                  | What it does                                                                                                                                                                                                                             |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `react-native` alias  | Resolves the import name `react-native` to `@rootnative/web`. Only the exact name: a deep import such as `react-native/Libraries/Image` doesn't resolve.                                                                                 |
-| Assets registry alias | Resolves `@react-native/assets-registry/registry` to `@rootnative/web/assets-registry`. Libraries such as `react-native-svg` import that module on the web.                                                                              |
-| Reanimated aliases    | Resolves two `react-native-web` internal files, which Reanimated 4 reads its web style helpers from, to `@rootnative/web/style`. See [Compat exports](/compat).                                                                          |
-| `expo-font` alias     | Resolves `expo-font` to a module that throws, as a missing module does, so a project with Expo installed still builds. See [Expo modules](#expo-modules).                                                                                |
-| Icon fonts            | Adds the font of each icon set of `@react-native-vector-icons` to the page, which the package loads only through Expo. See [Icon fonts](#icon-fonts).                                                                                    |
-| `.web` files          | Resolves `Button.web.tsx` before `Button.tsx` for an import of `./Button`, as Metro does for the web. Each extension gets a `.web` variant in front. Pre-bundled dependencies get the same list, so a library loads its `.web.js` files. |
-| `__DEV__`             | Defines the React Native global: `true` on the dev server, `false` in a production build. It follows `NODE_ENV`, as React's development mode does. Pre-bundled dependencies get it too.                                                  |
-| `global`              | Defines React Native's name for the global object as `globalThis`. Reanimated and Worklets read it. Pre-bundled dependencies get it too.                                                                                                 |
-| `Platform.OS`         | Puts `'web'` in place of each `Platform.OS` read, so the minifier drops the code of the other platforms.                                                                                                                                 |
+| Part                  | What it does                                                                                                                                                                                                                                                  |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `react-native` alias  | Resolves the import name `react-native` to `@rootnative/web`. Only the exact name: a deep import such as `react-native/Libraries/Image` doesn't resolve.                                                                                                      |
+| Assets registry alias | Resolves `@react-native/assets-registry/registry` to `@rootnative/web/assets-registry`. Libraries such as `react-native-svg` import that module on the web.                                                                                                   |
+| Reanimated aliases    | Resolves the `react-native-web` module name, which Reanimated 4.8 imports, to this package. Resolves two `react-native-web` internal files, which Reanimated 4.7 reads its web style helpers from, to `@rootnative/web/style`. See [Compat exports](/compat). |
+| `expo-font` alias     | Resolves `expo-font` to a module that throws, as a missing module does, so a project with Expo installed still builds. See [Expo modules](#expo-modules).                                                                                                     |
+| Icon fonts            | Adds the font of each icon set of `@react-native-vector-icons` to the page, which the package loads only through Expo. See [Icon fonts](#icon-fonts).                                                                                                         |
+| `.web` files          | Resolves `Button.web.tsx` before `Button.tsx` for an import of `./Button`, as Metro does for the web. Each extension gets a `.web` variant in front. Pre-bundled dependencies get the same list, so a library loads its `.web.js` files.                      |
+| `__DEV__`             | Defines the React Native global: `true` on the dev server, `false` in a production build. It follows `NODE_ENV`, as React's development mode does. Pre-bundled dependencies get it too.                                                                       |
+| `global`              | Defines React Native's name for the global object as `globalThis`. Reanimated and Worklets read it. Pre-bundled dependencies get it too.                                                                                                                      |
+| `Platform.OS`         | Puts `'web'` in place of each `Platform.OS` read, so the minifier drops the code of the other platforms.                                                                                                                                                      |
 
 Your own config wins. A `react-native` or `expo-font` alias, or a `__DEV__` or `global` define in your config, keeps its value. A `resolve.extensions` list of your own gets the `.web` variants in front.
 
@@ -136,10 +136,11 @@ export default defineConfig({
 
 If your project has `expo-font` installed and uses an icon set, alias `expo-font` to a file of your own that throws an error. See [Expo modules](#expo-modules). Each icon set also needs its font from your app: see [Icon fonts](/libraries#icon-fonts).
 
-A library that needs a [compat entry](/compat) also needs its alias. The plugin adds these three:
+A library that needs a [compat entry](/compat) also needs its alias. The plugin adds these four:
 
-| Import name                                                                    | Alias to                          |
-| ------------------------------------------------------------------------------ | --------------------------------- |
-| `@react-native/assets-registry/registry`                                       | `@rootnative/web/assets-registry` |
-| `react-native-web/dist/cjs/exports/StyleSheet/compiler/createReactDOMStyle.js` | `@rootnative/web/style`           |
-| `react-native-web/dist/cjs/exports/StyleSheet/preprocess.js`                   | `@rootnative/web/style`           |
+| Import name                                                                    | Alias to                                                  |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| `@react-native/assets-registry/registry`                                       | `@rootnative/web/assets-registry`                         |
+| `react-native-web/dist/cjs/exports/StyleSheet/compiler/createReactDOMStyle.js` | `@rootnative/web/style`                                   |
+| `react-native-web/dist/cjs/exports/StyleSheet/preprocess.js`                   | `@rootnative/web/style`                                   |
+| `react-native-web`                                                             | `@rootnative/web/internal/compat/reactNativeWeb/index.js` |

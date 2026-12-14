@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm'
 import { describe, expect, test } from 'vitest'
 
 import {
+  COMPAT,
   facadeFiles,
   NORMALIZE_COLOR_FILE,
   readExports,
@@ -75,6 +76,13 @@ describe('the generated files', () => {
         `export { ${name} as default } from '@rootnative/web/internal/compat/${name}/index.js'\n`,
       )
     }
+  })
+
+  test('gives StyleSheet the callable shape of react-native-web, in its file and in the index', () => {
+    expect(files.get('exports/StyleSheet/index.js')).toBe(
+      `export { StyleSheet as default } from '${COMPAT.StyleSheet}'\n`,
+    )
+    expect(files.get('index.js')).toContain(`export { StyleSheet } from '${COMPAT.StyleSheet}'\n`)
   })
 
   // Metro has no tree shaking. One import of the root entry loads every component into the app.

@@ -6,6 +6,10 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Reanimated 4.8 animates.** Reanimated 4.8 calls the `StyleSheet` of `react-native-web` as a function. The `StyleSheet` of this package was an object, so the call failed. It is now also a function, and it has `resolve`, as react-native-web 0.22 does.
+
 ## [0.2.1] - 2026-12-12
 
 ### Changed
