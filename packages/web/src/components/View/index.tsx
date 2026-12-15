@@ -66,14 +66,14 @@ export function View(props: ViewProps): ReactElement {
 export function useViewElement(props: ViewProps, extraClassName?: string): ReactElement {
   const { children, onLayout, pointerEvents, ref, style, ...rest } = props
 
+  const { tag, role } = resolveTag(rest, 'div', children != null)
+
   const element = useRef<HTMLElement | null>(null)
   useImperativeHandle(ref, () => withHostMethods(element.current as HTMLElement), [])
-  useElementLayout(element, onLayout)
+  useElementLayout(element, onLayout, tag)
   const responder = useResponder(rest)
   usePanHost(element, responder?.onPointerDownCapture ?? rest.onPointerDownCapture)
   const registry = useStyleRegistry()
-
-  const { tag, role } = resolveTag(rest, 'div', children != null)
 
   const compiled = compileStyleProps(
     pointerEvents === undefined ? style : [style, pointerEventsStyle[pointerEvents]],

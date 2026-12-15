@@ -202,10 +202,12 @@ function ImageComponent(props: ImageProps): ReactElement {
     ...rest
   } = props
 
+  const { tag, role } = resolveTag(rest, 'div', true)
+
   const element = useRef<HTMLElement | null>(null)
   const img = useRef<ImgElement | null>(null)
   useImperativeHandle(ref, () => withHostMethods(element.current as HTMLElement), [])
-  useElementLayout(element, onLayout)
+  useElementLayout(element, onLayout, tag)
   const responder = useResponder(rest)
   usePanHost(element, responder?.onPointerDownCapture ?? rest.onPointerDownCapture)
   const registry = useStyleRegistry()
@@ -331,8 +333,6 @@ function ImageComponent(props: ImageProps): ReactElement {
 
   // No `src`: no source, or a request that is in flight or failed.
   const hidden = painted || currentSrc === undefined || failedSrc === currentSrc
-
-  const { tag, role } = resolveTag(rest, 'div', true)
 
   const sizeStyle = {
     width: userBoxStyle['width'] ?? width ?? resolved.width,

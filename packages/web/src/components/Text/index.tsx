@@ -150,16 +150,24 @@ export function Text(props: TextProps): ReactElement {
         : Object.freeze({ allow: allowScale, max: maxScale }),
     [allowScale, maxScale, inheritedScale],
   )
-  const element = useRef<HTMLElement | null>(null)
-  useImperativeHandle(ref, () => withHostMethods(element.current as HTMLElement), [])
-  useElementLayout(element, onLayout)
-  // As on native, a nested Text has no lines of its own: the outermost Text lays them out.
-  useTextLayout(element, nested ? undefined : onTextLayout, numberOfLines)
-  const registry = useStyleRegistry()
-
   // As in React Native, onPress or onLongPress makes a Text pressable. onPressIn and onPressOut
   // alone don't.
   const pressable = (onPress != null || onLongPress != null) && disabled !== true
+  // As in React Native, a pressable Text with no role is a link.
+  const roleProps =
+    pressable && rest.role === undefined && rest.accessibilityRole === undefined
+      ? { ...rest, role: 'link' as const }
+      : rest
+  // The outermost Text is a <div>, as on react-native-web. Chrome on Android merges sibling
+  // <span> elements into one accessibility node, with the frame of their container.
+  const { tag, role } = resolveTag(roleProps, nested ? 'span' : 'div', children != null)
+
+  const element = useRef<HTMLElement | null>(null)
+  useImperativeHandle(ref, () => withHostMethods(element.current as HTMLElement), [])
+  useElementLayout(element, onLayout, tag)
+  // As on native, a nested Text has no lines of its own: the outermost Text lays them out.
+  useTextLayout(element, nested ? undefined : onTextLayout, numberOfLines, tag)
+  const registry = useStyleRegistry()
   // The press responder owns the pointer of a pressable Text, so its responder props do nothing.
   const responder = useResponder(pressable ? noProps : rest)
   usePanHost(element, responder?.onPointerDownCapture ?? rest.onPointerDownCapture)
@@ -179,15 +187,6 @@ export function Text(props: TextProps): ReactElement {
     [pressable, pressRetentionOffset, onBlur, onFocus, onLongPress, onPress, onPressIn, onPressOut],
   )
   const handlers = usePressability(config)
-
-  // As in React Native, a pressable Text with no role is a link.
-  const roleProps =
-    pressable && rest.role === undefined && rest.accessibilityRole === undefined
-      ? { ...rest, role: 'link' as const }
-      : rest
-  // The outermost Text is a <div>, as on react-native-web. Chrome on Android merges sibling
-  // <span> elements into one accessibility node, with the frame of their container.
-  const { tag, role } = resolveTag(roleProps, nested ? 'span' : 'div', children != null)
 
   const lineStyle =
     numberOfLines === undefined || numberOfLines < 1

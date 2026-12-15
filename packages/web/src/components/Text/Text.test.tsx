@@ -544,6 +544,29 @@ describe('onTextLayout', () => {
     expect(warn).not.toHaveBeenCalled()
   })
 
+  test('follows a new element: `href` makes the Text an `<a>`', async () => {
+    const onTextLayout = vi.fn()
+    const box = (width: number, href?: string) => (
+      <View style={{ width, alignItems: 'flex-start' }}>
+        <Text href={href} onTextLayout={onTextLayout} style={font}>
+          {'one two three four five six'}
+        </Text>
+      </View>
+    )
+    const { container, rerender } = render(box(300))
+    await vi.waitFor(() => expect(onTextLayout).toHaveBeenCalledTimes(1))
+    expect(linesOf(onTextLayout, 0)).toHaveLength(1)
+
+    rerender(box(300, '#x'))
+    expect(container.querySelector('a')).not.toBeNull()
+    await vi.waitFor(() => expect(onTextLayout).toHaveBeenCalledTimes(2))
+
+    // A box too narrow for the text: the lines of the new element change.
+    rerender(box(60, '#x'))
+    await vi.waitFor(() => expect(onTextLayout).toHaveBeenCalledTimes(3))
+    expect(linesOf(onTextLayout, 2).length).toBeGreaterThan(1)
+  })
+
   // Without the shift to the content box, these sizes put each line 0.5 px too high.
   test.each([
     ['monospace', 11, 20],

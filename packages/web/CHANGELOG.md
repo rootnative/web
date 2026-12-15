@@ -11,6 +11,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Fixed
 
+- **`onLayout` and `onTextLayout` keep firing when a component renders another element.** A `View` or a `Text` that gets `href` becomes an `<a>`, and a `TextInput` that gets `multiline` becomes a `<textarea>`. React then replaces the element, but the size observer stayed on the old one: it reported a width of 0 once, and then no later change. Now the observer moves to the new element. See [`View` props](https://rootnative.org/web/view#props).
 - **Reanimated 4.8 builds and animates.** Reanimated 4.8 imports `StyleSheet` from `react-native-web` by name and calls it as a function. The Vite plugin had no module for that name, so the build stopped with `failed to resolve import "react-native-web"`. The plugin now points `react-native-web` at this package, with a `StyleSheet` that is also a function and has `resolve`, as react-native-web 0.22 does. Reanimated 4.7 works as before. See [Compat exports](https://rootnative.org/web/compat#the-react-native-web-module-name).
 
 ## [0.2.1] - 2026-12-12

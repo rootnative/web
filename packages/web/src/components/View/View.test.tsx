@@ -599,6 +599,24 @@ describe('View', () => {
       expect(onLayout.mock.calls[1]?.[0].nativeEvent.layout.width).toBe(70)
     })
 
+    test('follows a new element, and never reports the removed one', async () => {
+      const onLayout = vi.fn()
+      const { container, rerender } = render(
+        <View onLayout={onLayout} style={{ width: 50, height: 20 }} />,
+      )
+      await vi.waitFor(() => expect(onLayout).toHaveBeenCalledTimes(1))
+
+      // `href` makes the element an `<a>`, so React replaces it.
+      rerender(<View href="#x" onLayout={onLayout} style={{ width: 50, height: 20 }} />)
+      expect(container.querySelector('a')).not.toBeNull()
+      await vi.waitFor(() => expect(onLayout).toHaveBeenCalledTimes(2))
+
+      rerender(<View href="#x" onLayout={onLayout} style={{ width: 70, height: 20 }} />)
+      await vi.waitFor(() => expect(onLayout).toHaveBeenCalledTimes(3))
+      const widths = onLayout.mock.calls.map(([event]) => event.nativeEvent.layout.width)
+      expect(widths).toEqual([50, 50, 70])
+    })
+
     test('without ResizeObserver, as in jsdom, mounts and does not fire', async () => {
       vi.stubGlobal('ResizeObserver', undefined)
       onTestFinished(() => {

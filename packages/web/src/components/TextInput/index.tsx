@@ -233,7 +233,8 @@ function TextInputComponent(props: TextInputProps): ReactElement {
 
   const registry = useStyleRegistry()
   const field = useRef<Field | null>(null)
-  useElementLayout(field, onLayout)
+  // A multiline input is a `<textarea>`, the others an `<input>`.
+  useElementLayout(field, onLayout, multiline)
 
   // The event handlers read the latest props from here. The `_` props above
   // only stay out of `rest`.

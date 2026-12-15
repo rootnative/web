@@ -219,11 +219,12 @@ const sameLines = (a: readonly TextLayoutLine[], b: readonly TextLayoutLine[]): 
   })
 
 // Calls onTextLayout after mount, and after each change of the lines, as native does: a change of
-// size, of text, of style, or a font that loads.
+// size, of text, of style, or a font that loads. `elementKey` is as in `useElementLayout`.
 export const useTextLayout = (
   ref: RefObject<HTMLElement | null>,
   onTextLayout: ((event: TextLayoutEvent) => void) | undefined,
   numberOfLines: number | undefined,
+  elementKey?: unknown,
 ): void => {
   const latest = useRef(onTextLayout)
   useEffect(() => {
@@ -239,6 +240,7 @@ export const useTextLayout = (
 
     let last: TextLayoutLine[] | undefined
     const update = (): void => {
+      if (!element.isConnected) return
       const lines = measureLines(element, numberOfLines)
       if (last !== undefined && sameLines(last, lines)) return
       last = lines
@@ -261,5 +263,7 @@ export const useTextLayout = (
       mutations.disconnect()
       fonts?.removeEventListener('loadingdone', update)
     }
-  }, [ref, enabled, numberOfLines])
+    // A new `elementKey` means a new element in `ref`, so the effect runs on it.
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies
+  }, [ref, enabled, numberOfLines, elementKey])
 }
