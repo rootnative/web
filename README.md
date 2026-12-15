@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-E11D48" alt="MIT license" /></a>
 </p>
 
-`@rootnative/web` is a standalone web runtime for React Native apps. You write `react-native`. It runs in the browser as a real web app.
+A web runtime for React Native apps, in place of react-native-web. You write `react-native`, and `@rootnative/web` runs it in the browser as a real web app.
 
 [Status](https://rootnative.org/web/status) lists what ships today, and the [changelog](packages/web/CHANGELOG.md) lists the changes in each release.
 

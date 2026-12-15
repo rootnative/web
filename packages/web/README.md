@@ -3,7 +3,7 @@
 [![npm](https://img.shields.io/npm/v/@rootnative/web.svg)](https://www.npmjs.com/package/@rootnative/web)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rootnative/web/blob/main/LICENSE)
 
-A standalone web runtime for React Native apps. You write `react-native`. It runs in the browser as a real web app, with semantic HTML, atomic CSS, server rendering, and SEO tags.
+A web runtime for React Native apps, in place of react-native-web. You write `react-native`. It runs in the browser as a real web app, with semantic HTML, atomic CSS, server rendering, and SEO tags.
 
 [Status](https://rootnative.org/web/status) lists what ships today, and the [changelog](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) lists the changes in each release.
 
