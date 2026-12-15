@@ -4,6 +4,8 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-15
+
 ### Added
 
 - **`PlatformColor` returns a CSS system color.** Before, the export was missing, so shared code that called it threw. Now it returns the first name that is a CSS system color, such as `canvastext` or `accentcolor`, and the browser takes the color from the theme of the system. A native name, such as `systemBlue`, gives `undefined`, or the `fallback` of an options object as the last argument. See [`PlatformColor`](https://rootnative.org/web/platformcolor).

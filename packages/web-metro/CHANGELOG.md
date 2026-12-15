@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-15
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.2.2`.** In that version, a style that changes on each render compiles about 20 % faster. `PlatformColor` returns a CSS system color, and a style can use `currentColor` and `var(…)`. `onLayout` keeps firing when a component renders another element. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ### Fixed
 
 - **Reanimated 4.8 animates.** Reanimated 4.8 calls the `StyleSheet` of `react-native-web` as a function. The `StyleSheet` of the facade was an object, so the call failed. It is now also a function, and it has `resolve`, as react-native-web 0.22 does.
