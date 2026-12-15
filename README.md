@@ -14,6 +14,12 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-E11D48" alt="MIT license" /></a>
 </p>
 
+<p align="center">
+  <a href="https://rootnative.org/ui/demo/"><img src="assets/docs/demo-in-browser.gif" alt="A React Native app in a desktop browser on @rootnative/web: a search finds the Switch component, its page opens, the switches toggle, and the app turns dark and light again" width="100%" /></a>
+</p>
+
+<p align="center"><sub>A React Native app with 40 components, running in the browser on <code>@rootnative/web</code>. <a href="https://rootnative.org/ui/demo/">Open it live</a>.</sub></p>
+
 A web runtime for React Native apps, in place of react-native-web. You write `react-native`, and `@rootnative/web` runs it in the browser as a real web app.
 
 [Status](https://rootnative.org/web/status) lists what ships today, and the [changelog](packages/web/CHANGELOG.md) lists the changes in each release.
