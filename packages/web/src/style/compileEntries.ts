@@ -228,6 +228,23 @@ const cachedDeclaration = (
   return declarations
 }
 
+// Once a value of a property got no rule because of the cap, each value of it in an object that
+// isn't frozen goes into the `style` attribute, also a value that has a class. So an element whose value moves stays in the
+// attribute, and its `class` doesn't change on each render. A frozen entry keeps its classes.
+const plainDeclarations = (
+  declarations: readonly Declaration[],
+  registry: StyleRegistry,
+): readonly Declaration[] => {
+  let inline: Declaration[] | undefined
+  for (let index = 0; index < declarations.length; index += 1) {
+    const { property, value, className } = declarations[index] as Declaration
+    if (className === undefined || !registry.isPastCap(property)) continue
+    inline ??= declarations.slice()
+    inline[index] = { property, value, className: undefined }
+  }
+  return inline ?? declarations
+}
+
 const merge = (merged: Map<string, Declaration>, declarations: readonly Declaration[]): void => {
   for (const declaration of declarations) {
     if (declaration.value === undefined) merged.delete(declaration.property)
@@ -322,7 +339,7 @@ export const compileEntries = (
         }
       }
       declareAll(resolveEntry(entry, fontScale), registry, declarations)
-      parts.push(declarations)
+      parts.push(plainDeclarations(declarations, registry))
       continue
     }
     for (const name in entry) {
@@ -330,10 +347,12 @@ export const compileEntries = (
       const value = entry[name]
       const declarations = cachedDeclaration(name, value, fontScale, caches, registry)
       if (declarations === undefined) {
-        parts.push(compileDeclaration(name, value, fontScale, registry))
+        parts.push(
+          plainDeclarations(compileDeclaration(name, value, fontScale, registry), registry),
+        )
         cached = false
       } else {
-        parts.push(declarations)
+        parts.push(plainDeclarations(declarations, registry))
       }
     }
   }

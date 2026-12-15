@@ -634,12 +634,23 @@ describe('View with a style value past the cap of its property', () => {
     expect(getComputedStyle(element).position).toBe('absolute')
   })
 
-  test('a value that has its rule keeps the class, with no style attribute', () => {
+  test('a value that has its rule keeps the class in a StyleSheet style only', () => {
     fillTheCap()
-    const { container } = render(<View style={{ top: 2000 }} />)
-
+    // A value with no rule puts `top` past the cap.
+    render(<View style={{ top: 7778 }} />)
+    const styles = StyleSheet.create({ known: { top: 2000 } })
+    const { container } = render(<View style={styles.known} />)
     expect(first(container).getAttribute('style')).toBeNull()
     expect(getComputedStyle(first(container)).top).toBe('2000px')
+
+    // In an inline style object, the value goes into the attribute, so `class` stays the same.
+    const { container: moving, rerender } = render(<View style={{ top: 2000 }} />)
+    const element = first(moving)
+    const className = element.className
+    expect(element.style.top).toBe('2000px')
+    rerender(<View style={{ top: 7779 }} />)
+    expect(element.className).toBe(className)
+    expect(getComputedStyle(element).top).toBe('7779px')
   })
 
   test('the inline longhand beats a shorthand class, and a later render takes it out', () => {
@@ -652,11 +663,13 @@ describe('View with a style value past the cap of its property', () => {
     expect(getComputedStyle(element).marginTop).toBe('9999px')
     expect(getComputedStyle(element).marginBottom).toBe('4px')
 
+    // Past the cap, a value of an inline style object stays inline, also one with a rule.
     rerender(<View style={{ margin: 4, marginTop: 3000 }} />)
-    expect(element.style.marginTop).toBe('')
+    expect(element.style.marginTop).toBe('3000px')
     expect(getComputedStyle(element).marginTop).toBe('3000px')
 
     rerender(<View style={{ margin: 4 }} />)
+    expect(element.style.marginTop).toBe('')
     expect(getComputedStyle(element).marginTop).toBe('4px')
   })
 

@@ -20,11 +20,27 @@ const newNode = (): CacheNode => ({
   values: undefined,
 })
 
+// The cache of one registry, and the number of its properties past the cap when it started.
+type Root = { readonly node: CacheNode; readonly capped: number }
+
 // One cache for each value of the left and right swap, because the classes of a style differ.
-let caches: readonly [WeakMap<StyleRegistry, CacheNode>, WeakMap<StyleRegistry, CacheNode>] = [
+let caches: readonly [WeakMap<StyleRegistry, Root>, WeakMap<StyleRegistry, Root>] = [
   new WeakMap(),
   new WeakMap(),
 ]
+
+// When a property goes past the cap, a value of it in an object that isn't frozen goes into the
+// `style` attribute, also a value that has a class. The results from before have the class, so
+// the cache of the registry starts again.
+const rootOf = (registry: StyleRegistry, make: boolean): CacheNode | undefined => {
+  const cache = caches[getLeftAndRightSwap() ? 1 : 0]
+  const root = cache.get(registry)
+  if (root !== undefined && root.capped === registry.pastCapCount) return root.node
+  if (!make) return undefined
+  const node = newNode()
+  cache.set(registry, { node, capped: registry.pastCapCount })
+  return node
+}
 
 // A value that changes on each render, such as an animated width, makes a new node each time.
 // Past this number of such nodes, the cache starts again.
@@ -90,14 +106,7 @@ export const leafOf = (
     caches = [new WeakMap(), new WeakMap()]
     valueNodes = 0
   }
-
-  const cache = caches[getLeftAndRightSwap() ? 1 : 0]
-  let root = cache.get(registry)
-  if (root === undefined) {
-    root = newNode()
-    cache.set(registry, root)
-  }
-  return walk(style, root, true)
+  return walk(style, rootOf(registry, true) as CacheNode, true)
 }
 
 // As `leafOf`, but it makes no node: undefined for a style that the cache doesn't have yet.
@@ -105,6 +114,6 @@ export const foundLeaf = (
   style: StyleProp<object>,
   registry: StyleRegistry,
 ): CacheNode | undefined => {
-  const root = caches[getLeftAndRightSwap() ? 1 : 0].get(registry)
+  const root = rootOf(registry, false)
   return root === undefined ? undefined : walk(style, root, false)
 }

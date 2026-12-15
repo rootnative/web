@@ -97,6 +97,8 @@ export class StyleRegistry {
   private readonly sheets: StyleSheets
   private readonly madeValues = new Map<string, number>()
   private readonly maxValuesOfProperty: number
+  // The properties with a value that got no rule because of the cap.
+  private readonly pastCap = new Set<string>()
 
   // `adopted` are the sheets whose rules the page already has: by default, the three sheets.
   // `maxValuesOfProperty` is the cap of `classFor`. A registry has none by default, and a server
@@ -131,6 +133,7 @@ export class StyleRegistry {
     // Only an adopted rule can still give a capped value a class. With none, the hash has no use.
     if (capped && this.adopted.size === 0) {
       inline[property] = value
+      this.pastCap.add(property)
       return undefined
     }
 
@@ -139,6 +142,7 @@ export class StyleRegistry {
     if (!adopted && !shorthand) {
       if (capped) {
         inline[property] = value
+        this.pastCap.add(property)
         return undefined
       }
       this.madeValues.set(property, made + 1)
@@ -192,6 +196,17 @@ export class StyleRegistry {
       sheet?.insertRule(rule, sheet.cssRules.length)
     }
     return className
+  }
+
+  // True when a value of this property got no rule because of the cap, and went into the `style`
+  // attribute.
+  isPastCap(property: string): boolean {
+    return this.pastCap.has(property)
+  }
+
+  // The number of properties past the cap. A cache of compiled styles starts again when it changes.
+  get pastCapCount(): number {
+    return this.pastCap.size
   }
 
   classesFor(declarations: CSSDeclarations, inline?: CSSDeclarations): string {
@@ -309,8 +324,9 @@ export const MAX_SERVER_CLASSES = 20_000
 // In the browser, the rules that the registry makes for one longhand property. A style that
 // React state moves through many values, such as the position of a slider thumb, would add a
 // rule for each value, and no rule ever goes. Past this number, a new value goes into the
-// `style` attribute. A rule from the server doesn't count, and a known value keeps its class.
-// A shorthand has no cap: an inline shorthand would beat a longhand class of the same element.
+// `style` attribute. A rule from the server doesn't count. A known value keeps its class, except
+// a value of an object that isn't frozen (`compileEntries`). A shorthand has no cap: an inline
+// shorthand would beat a longhand class of the same element.
 export const MAX_VALUES_OF_PROPERTY = 64
 
 export const getStyleRegistry = (): StyleRegistry => {

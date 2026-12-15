@@ -244,6 +244,32 @@ describe('compileEntries', () => {
     expect(classFor).toHaveBeenCalledTimes(10)
   })
 
+  test('past the cap, puts each value of an object that is not frozen inline', () => {
+    const registry = new StyleRegistry(undefined, [], 3)
+    const frozen = Object.freeze({ top: 1 })
+    expect(compileStyleProps([frozen, { opacity: 0.5 }], registry).style).toBeUndefined()
+    expect(compileStyleProps({ top: 1 }, registry).style).toBeUndefined()
+    compileStyleProps({ top: 2 }, registry)
+    // The third value fills the cap, and still gets its class.
+    expect(compileStyleProps({ top: 3 }, registry).style).toBeUndefined()
+    expect(registry.isPastCap('top')).toBe(false)
+    // The first value with no rule puts the property past the cap.
+    expect(compileStyleProps({ top: 4 }, registry).style).toEqual({ top: '4px' })
+    expect(registry.isPastCap('top')).toBe(true)
+
+    // A value with a class goes inline too, so a moving value never changes the `class`.
+    for (const top of [1, 4, 2, 5, 3, 1]) {
+      expect(compileStyleProps({ top }, registry)).toEqual({
+        className: '',
+        style: { top: `${top}px` },
+      })
+    }
+    // A frozen entry keeps its class.
+    const { className, style } = compileStyleProps([frozen, { opacity: 0.5 }], registry)
+    expect(style).toBeUndefined()
+    expect(className.split(' ')).toHaveLength(2)
+  })
+
   test('compiles a value that is not a primitive on each call', () => {
     const registry = new StyleRegistry()
     const classFor = vi.spyOn(registry, 'classFor')
