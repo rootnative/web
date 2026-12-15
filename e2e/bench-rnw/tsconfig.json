@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".tsbuild",
+    "tsBuildInfoFile": ".tsbuild/tsconfig.tsbuildinfo",
+    "emitDeclarationOnly": true,
+    "isolatedDeclarations": false,
+    "types": ["vite/client"],
+    "paths": {
+      "react-native": ["../../packages/web/src/index.ts"]
+    }
+  },
+  "include": ["src", "upstream"],
+  "references": [{ "path": "../../packages/web" }]
+}

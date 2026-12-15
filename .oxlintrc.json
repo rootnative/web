@@ -87,5 +87,5 @@
       }
     }
   ],
-  "ignorePatterns": ["dist/", "coverage/", "node_modules/"]
+  "ignorePatterns": ["dist/", "coverage/", "node_modules/", "e2e/bench-rnw/upstream/"]
 }

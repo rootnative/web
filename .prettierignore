@@ -5,3 +5,5 @@ pnpm-lock.yaml
 .docusaurus/
 .expo/
 docs/build/
+# react-native-web's benchmark code, kept as it is upstream.
+e2e/bench-rnw/upstream/
