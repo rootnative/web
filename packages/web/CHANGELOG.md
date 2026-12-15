@@ -6,7 +6,8 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Changed
 
-- **A style that changes on each render compiles faster.** The lookup of an atomic class builds no key string, and a value past the cap of its property goes into the `style` attribute without a hash. In a test that updates the style of 243 elements on each render, an update takes 6 % less time. The class names and the output don't change.
+- **A style that changes on each render compiles faster.** In a style array with an inline style object, each entry now compiles on its own. A `StyleSheet.create` style compiles once, and each key and value of the inline object comes from a cache. Before, the runtime merged all the entries and resolved them again for each new value. The lookup of an atomic class also builds no key string. In a test that updates the style of 243 elements on each render, an update takes about 20 % less time than in 0.2.1. The class names don't change.
+- **Past the cap of 64 values, each value of an inline style object goes into the `style` attribute.** Before, a value with a class kept it, and a new value went into the attribute. So an element whose value moved changed its `class` on each render, and the browser matched its styles again. Now, once a value of a property gets no class, each value of that property in an inline style object goes into the attribute. A value from `StyleSheet.create` keeps its class. The result on the screen is the same. See [Styles](https://rootnative.org/web/styles).
 
 ### Fixed
 
