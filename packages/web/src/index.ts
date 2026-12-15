@@ -74,6 +74,8 @@ export type {
 export { PixelRatio } from './apis/PixelRatio'
 export { Platform } from './apis/Platform'
 export type { PlatformOSType, PlatformSelectSpec, PlatformType } from './apis/Platform'
+export { PlatformColor } from './apis/PlatformColor'
+export type { PlatformColorOptions } from './apis/PlatformColor'
 export { processColor } from './apis/processColor'
 export type { ProcessedColorValue } from './apis/processColor'
 export { Share } from './apis/Share'

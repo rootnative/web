@@ -69,6 +69,22 @@ describe('resolveStyle', () => {
       expect(resolveStyle({ color: '#ff000080' })).toEqual({ color: 'rgba(255,0,0,0.502)' })
     })
 
+    test('passes a color that only the browser resolves, as it is', () => {
+      expect(
+        resolveStyle({
+          color: 'currentColor',
+          backgroundColor: 'var(--brand, red)',
+          borderColor: 'CanvasText',
+          outlineColor: 'inherit',
+        }),
+      ).toEqual({
+        color: 'currentColor',
+        backgroundColor: 'var(--brand, red)',
+        borderColor: 'CanvasText',
+        outlineColor: 'inherit',
+      })
+    })
+
     test('drops an invalid color', () => {
       expect(resolveStyle({ color: 'not-a-color' })).toEqual({})
     })

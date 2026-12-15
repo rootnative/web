@@ -30,7 +30,7 @@ Any style of yours wins over a default, as on native. For example, `flex: 1` bea
 
 - **Numbers get `px`.** `padding: 16` is `16px`, and `lineHeight: 20` is `20px`, as on native. `flex`, `flexGrow`, `flexShrink`, `opacity`, `zIndex`, `aspectRatio`, and `fontWeight` stay unitless.
 - **Strings pass through.** `'50%'` and `'auto'` work as they do on native.
-- **Colors use the React Native parser.** Named colors, hex, `rgb()`, `hsl()`, and `hwb()` all work. A color that React Native can't parse is dropped.
+- **Colors use the React Native parser.** Named colors, hex, `rgb()`, `hsl()`, and `hwb()` all work. A CSS system color (see [`PlatformColor`](/platformcolor)), `currentColor`, `inherit`, and `var(…)` go to the browser as they are. Any other color that React Native can't parse is dropped.
 
 ## Flex
 

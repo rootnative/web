@@ -17,7 +17,7 @@ import { withHostMethods } from '../../render/hostMethods'
 import { resolveTag } from '../../render/resolveTag'
 import { withServerStyles } from '../../render/serverStyles'
 import { useElementLayout } from '../../render/useElementLayout'
-import { toCSSColor } from '../../style/color'
+import { colorSuffix, toCSSColor } from '../../style/color'
 import {
   compileResetRules,
   compileStyleProps,
@@ -106,7 +106,7 @@ const notSelectableStyle = Object.freeze({ userSelect: 'none' })
 const selectionClass = (registry: StyleRegistry, color: string): string | undefined => {
   const css = toCSSColor(color)
   if (css === undefined) return undefined
-  const name = `rn-sel-${css.replace(/[^a-z0-9]/g, '')}`
+  const name = `rn-sel-${colorSuffix(css)}`
   return registry.staticClass(name, [`.${name}::selection{background-color:${css}}`])
 }
 

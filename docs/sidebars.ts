@@ -75,6 +75,7 @@ const sidebars: SidebarsConfig = {
         'backhandler',
         'pixelratio',
         'processcolor',
+        'platformcolor',
         'panresponder',
         'animated',
         'easing',

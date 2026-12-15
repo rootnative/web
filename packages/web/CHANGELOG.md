@@ -4,6 +4,11 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- **`PlatformColor` returns a CSS system color.** Before, the export was missing, so shared code that called it threw. Now it returns the first name that is a CSS system color, such as `canvastext` or `accentcolor`, and the browser takes the color from the theme of the system. A native name, such as `systemBlue`, gives `undefined`, or the `fallback` of an options object as the last argument. See [`PlatformColor`](https://rootnative.org/web/platformcolor).
+- **A CSS system color, `currentColor`, `inherit`, and `var(…)` work in a style and in a color prop.** Before, the runtime dropped each color that React Native's parser rejects, with no warning. Now these values go to the browser as they are. See [Styles](https://rootnative.org/web/styles).
+
 ### Changed
 
 - **A style that changes on each render compiles faster.** In a style array with an inline style object, each entry now compiles on its own. A `StyleSheet.create` style compiles once, and each key and value of the inline object comes from a cache. Before, the runtime merged all the entries and resolved them again for each new value. The lookup of an atomic class also builds no key string. In a test that updates the style of 243 elements on each render, an update takes about 20 % less time than in 0.2.1. The class names don't change.

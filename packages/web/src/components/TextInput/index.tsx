@@ -24,7 +24,7 @@ import { applyNativeProps, withHostMethods } from '../../render/hostMethods'
 import { resolveRole } from '../../render/resolveTag'
 import { withServerStyles } from '../../render/serverStyles'
 import { useElementLayout } from '../../render/useElementLayout'
-import { toCSSColor } from '../../style/color'
+import { colorSuffix, toCSSColor } from '../../style/color'
 import { compileReset, compileStyleProps, flattenStyle, joinClassNames } from '../../style/compile'
 import { fontScaleStyle, scaledDefault } from '../../style/fontScale'
 import type { StyleRegistry } from '../../style/registry'
@@ -105,24 +105,17 @@ const textareaStyle = Object.freeze({
 const supportsFieldSizing =
   hasDOM() && typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content')
 
-// A short stable class suffix for a color.
-const hash = (value: string): string => {
-  let h = 5381
-  for (let i = 0; i < value.length; i++) h = (h * 33) ^ value.charCodeAt(i)
-  return (h >>> 0).toString(36)
-}
-
 const placeholderClass = (registry: StyleRegistry, color: unknown): string | undefined => {
   const css = toCSSColor(color)
   if (css === undefined) return undefined
-  const name = `rn-ph-${hash(css)}`
+  const name = `rn-ph-${colorSuffix(css)}`
   return registry.staticClass(name, [`.${name}::placeholder{color:${css};opacity:1}`])
 }
 
 const selectionClass = (registry: StyleRegistry, color: unknown): string | undefined => {
   const css = toCSSColor(color)
   if (css === undefined) return undefined
-  const name = `rn-sel-${hash(css)}`
+  const name = `rn-sel-${colorSuffix(css)}`
   return registry.staticClass(name, [`.${name}::selection{background-color:${css}}`])
 }
 

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-import { toCSSColor } from '../../style/color'
+import { toRGBColor } from '../../style/color'
 import { hasDOM } from '../../utils/env'
 
 export type StatusBarStyle = 'default' | 'light-content' | 'dark-content'
@@ -53,7 +53,8 @@ const apply = (): void => {
   const meta = themeColorMeta()
   if (meta === null) return
   if (originalThemeColor === undefined) originalThemeColor = meta.getAttribute('content')
-  const color = toCSSColor(merged().backgroundColor)
+  // The meta tag takes a color value only, not a CSS keyword or a custom property.
+  const color = toRGBColor(merged().backgroundColor)
   if (color !== undefined) meta.setAttribute('content', color)
   else if (originalThemeColor === null) meta.removeAttribute('content')
   else meta.setAttribute('content', originalThemeColor)

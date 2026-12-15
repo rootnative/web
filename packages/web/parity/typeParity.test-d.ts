@@ -51,7 +51,6 @@ type ExportGaps =
   | 'NativeComponentRegistry'
   | 'Networking'
   | 'PermissionsAndroid'
-  | 'PlatformColor'
   | 'ProgressBarAndroid'
   | 'PushNotificationIOS'
   | 'ReactNativeVersion'

@@ -2,6 +2,7 @@ import { createRef } from 'react'
 import { afterEach, describe, expect, onTestFinished, test, vi } from 'vitest'
 
 import { I18nManager, resetI18nManager } from '../../apis/I18nManager'
+import { PlatformColor } from '../../apis/PlatformColor'
 import { StyleSheet } from '../../apis/StyleSheet'
 import { domEventHandlers } from '../../render/domProps'
 import { Button } from '../Button'
@@ -640,6 +641,36 @@ const fillTheCap = (): void => {
 
 const ruleCount = (): number =>
   Array.from(document.styleSheets).reduce((total, sheet) => total + sheet.cssRules.length, 0)
+
+describe('View with a color that only the browser resolves', () => {
+  test('applies a system color from PlatformColor, a custom property, and currentColor', () => {
+    const { container } = render(
+      <View>
+        <View
+          style={{
+            width: 4,
+            height: 4,
+            backgroundColor: PlatformColor('systemBlue', 'canvastext'),
+          }}
+        />
+        <View style={{ width: 4, height: 4, backgroundColor: 'var(--missing, rgb(255, 0, 0))' }} />
+        <View style={{ width: 4, height: 4, backgroundColor: 'currentColor' }} />
+      </View>,
+    )
+    // `currentColor` is the inherited text color.
+    first(container).style.color = 'rgb(0, 0, 255)'
+    const [system, variable, current] = Array.from(first(container).children).map(
+      (element) => getComputedStyle(element).backgroundColor,
+    )
+    const canvasText = document.createElement('div')
+    canvasText.style.backgroundColor = 'canvastext'
+    document.body.appendChild(canvasText)
+    onTestFinished(() => canvasText.remove())
+    expect(system).toBe(getComputedStyle(canvasText).backgroundColor)
+    expect(variable).toBe('rgb(255, 0, 0)')
+    expect(current).toBe('rgb(0, 0, 255)')
+  })
+})
 
 describe('View with a style value past the cap of its property', () => {
   test('writes the value into the style attribute, and the element has it', () => {

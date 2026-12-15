@@ -232,6 +232,20 @@ describe('Text', () => {
       ).flatMap((element) => Array.from(element.sheet?.cssRules ?? []).map((r) => r.cssText))
       expect(rules).toContain(`.${className}::selection { background-color: rgb(255, 0, 0); }`)
     })
+
+    test('two custom properties as selection colors get two classes', () => {
+      const { container } = render(
+        <>
+          <Text selectionColor="var(--a-1)">One</Text>
+          <Text selectionColor="var(--a1)">Two</Text>
+        </>,
+      )
+      const classes = Array.from(container.children).map((element) =>
+        Array.from(element.classList).find((c) => c.startsWith('rn-sel-')),
+      )
+      expect(classes[0]).toBeDefined()
+      expect(classes[0]).not.toBe(classes[1])
+    })
   })
 
   describe('press', () => {
