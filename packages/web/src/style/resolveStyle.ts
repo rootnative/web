@@ -6,7 +6,7 @@ import {
 } from './background'
 import { toCSSColor } from './color'
 import { getLeftAndRightSwap, swappedProperties } from './direction'
-import { fontScaleOf, scaledLength } from './fontScale'
+import { type FontScale, fontScaleOf, scaledLength } from './fontScale'
 import { MIN_WIDTH_KEY } from './minWidth'
 import { legacyBoxShadow, toCSSBoxShadow, toCSSFilter, toCSSTextShadow } from './shadow'
 import { toCSSTransform, toCSSTransformOrigin } from './transform'
@@ -72,6 +72,9 @@ const backgroundProperties = new Map<string, readonly [property: string, toCSS: 
   ['experimental_backgroundRepeat', ['backgroundRepeat', toCSSBackgroundRepeat]],
 ])
 
+const legacyShadowKeys = new Set(['shadowColor', 'shadowOffset', 'shadowOpacity', 'shadowRadius'])
+const textShadowKeys = new Set(['textShadowColor', 'textShadowOffset', 'textShadowRadius'])
+
 const ignoredProperties = new Set([
   // The compiler splits a style by its width values before it resolves each part.
   MIN_WIDTH_KEY,
@@ -79,13 +82,8 @@ const ignoredProperties = new Set([
   'elevation',
   'includeFontPadding',
   'overlayColor',
-  'shadowColor',
-  'shadowOffset',
-  'shadowOpacity',
-  'shadowRadius',
-  'textShadowColor',
-  'textShadowOffset',
-  'textShadowRadius',
+  ...legacyShadowKeys,
+  ...textShadowKeys,
   'tintColor',
 ])
 
@@ -121,13 +119,57 @@ const textAlignVerticalToVerticalAlign: Record<string, string> = {
   bottom: 'bottom',
 }
 
-export const resolveStyle = (style: FlatStyle): CSSDeclarations => {
+export const resolveStyle = (style: FlatStyle): CSSDeclarations =>
+  resolveWith(style, fontScaleOf(style), true)
+
+// One entry of a style array, with the font scale of the whole array. The default font size of
+// the scale comes after all the entries, so it isn't here.
+export const resolveEntry = (style: FlatStyle, fontScale: FontScale | undefined): CSSDeclarations =>
+  resolveWith(style, fontScale, false)
+
+// The same as `resolveEntry` of a style with only this declaration, with no new style object.
+export const resolveDeclaration = (
+  name: string,
+  value: unknown,
+  fontScale: FontScale | undefined,
+  out: CSSDeclarations,
+): void => {
+  if (value === undefined || value === null) return
+  // These keys write their CSS from the whole style.
+  if (legacyShadowKeys.has(name) || textShadowKeys.has(name)) {
+    Object.assign(out, resolveEntry({ [name]: value }, fontScale))
+    return
+  }
+  if (ignoredProperties.has(name)) return
+  if (
+    fontScale !== undefined &&
+    typeof value === 'number' &&
+    (name === 'fontSize' || name === 'lineHeight')
+  ) {
+    out[name] = scaledLength(value, fontScale)
+    return
+  }
+  if (!getLeftAndRightSwap() || !isPhysical(name)) {
+    resolveProperty(name, value, out)
+    return
+  }
+  const swapped: CSSDeclarations = {}
+  resolveProperty(name, value, swapped)
+  for (const property in swapped) {
+    out[swappedProperties[property] ?? property] = swapped[property] as string
+  }
+}
+
+const resolveWith = (
+  style: FlatStyle,
+  fontScale: FontScale | undefined,
+  withBase: boolean,
+): CSSDeclarations => {
   const out: CSSDeclarations = {}
   const swap = getLeftAndRightSwap()
   // A swapped left or right style and a start or end style can name the same CSS property.
   // The start or end style wins in any key order, as Yoga reads the start edge first.
   let swapped: CSSDeclarations | undefined
-  const fontScale = fontScaleOf(style)
 
   for (const [name, value] of Object.entries(style)) {
     if (value === undefined || value === null || ignoredProperties.has(name)) continue
@@ -153,7 +195,7 @@ export const resolveStyle = (style: FlatStyle): CSSDeclarations => {
     }
   }
 
-  if (fontScale?.base !== undefined && out['fontSize'] === undefined) {
+  if (withBase && fontScale?.base !== undefined && out['fontSize'] === undefined) {
     out['fontSize'] = scaledLength(fontScale.base, fontScale)
   }
   if (out['boxShadow'] === undefined && hasLegacyShadow(style)) {

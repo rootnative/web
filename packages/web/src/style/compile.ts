@@ -1,8 +1,9 @@
-import { getLeftAndRightSwap } from './direction'
+import { boxPointerEventsClass, compileEntries, NO_STYLE } from './compileEntries'
 import { assignWithMinWidth, hasMinWidth, splitByWidth } from './minWidth'
 import { getStyleRegistry, type StyleRegistry } from './registry'
 import { resolveStyle } from './resolveStyle'
-import type { CSSDeclarations, FlatStyle, StyleProp } from './types'
+import { foundLeaf, leafOf } from './styleCache'
+import type { CompiledStyle, CSSDeclarations, FlatStyle, StyleProp } from './types'
 
 export const flattenStyle = <T extends object>(style: StyleProp<T>): T | undefined => {
   if (style === null || style === undefined || style === false || style === '') return undefined
@@ -23,24 +24,6 @@ export const flattenStyle = <T extends object>(style: StyleProp<T>): T | undefin
   return result as T | undefined
 }
 
-// A child selector can't be an atomic class. The child rule of `box-none` has no specificity, so
-// a child with its own `pointerEvents` keeps it. The children of `box-only` are never a target.
-const boxPointerEventsClass = (value: unknown, registry: StyleRegistry): string | undefined => {
-  if (value === 'box-none') {
-    return registry.staticClass('rn-pe-box-none', [
-      '.rn-pe-box-none{pointer-events:none}',
-      ':where(.rn-pe-box-none)>*{pointer-events:auto}',
-    ])
-  }
-  if (value === 'box-only') {
-    return registry.staticClass('rn-pe-box-only', [
-      '.rn-pe-box-only{pointer-events:auto}',
-      '.rn-pe-box-only>*{pointer-events:none!important}',
-    ])
-  }
-  return undefined
-}
-
 // The `pointerEvents` prop as a style. The prop wins over the same key of `style`.
 export const pointerEventsStyle: Readonly<
   Record<'auto' | 'none' | 'box-none' | 'box-only', FlatStyle>
@@ -51,91 +34,8 @@ export const pointerEventsStyle: Readonly<
   'box-only': Object.freeze({ pointerEvents: 'box-only' }),
 })
 
-// A path through the cache. A frozen object, as from StyleSheet.create, is one step by identity.
-// Any other object is one step for each of its declarations, by name and value: a component
-// that makes a new style object on each render still makes the same declarations. The classes
-// of a node are the classes of the steps on its path, flattened in that order.
-// The classes of a style, and the declarations that go into the `style` attribute because the
-// registry has no rule for them. See `MAX_VALUES_OF_PROPERTY`.
-export type CompiledStyle = {
-  readonly className: string
-  readonly style: Readonly<CSSDeclarations> | undefined
-}
-
-const NO_STYLE: CompiledStyle = Object.freeze({ className: '', style: undefined })
-
-type CacheNode = {
-  classes: string | undefined
-  compiled: CompiledStyle | undefined
-  frozen: WeakMap<FlatStyle, CacheNode> | undefined
-  values: Map<string, Map<unknown, CacheNode>> | undefined
-}
-
-const newNode = (): CacheNode => ({
-  classes: undefined,
-  compiled: undefined,
-  frozen: undefined,
-  values: undefined,
-})
-
-// One cache for each value of the left and right swap, because the classes of a style differ.
-let caches: readonly [WeakMap<StyleRegistry, CacheNode>, WeakMap<StyleRegistry, CacheNode>] = [
-  new WeakMap(),
-  new WeakMap(),
-]
-
-// A value that changes on each render, such as an animated width, makes a new node each time.
-// Past this number of such nodes, the cache starts again.
-export const MAX_VALUE_NODES = 10_000
-let valueNodes = 0
-
-// The node at the end of the path of `style`, from `node`. Undefined for a style with no path:
-// a value that isn't a primitive, such as a transform, or an entry that isn't an object.
-const walk = (style: StyleProp<object>, node: CacheNode): CacheNode | undefined => {
-  if (style === null || style === undefined || style === false || style === '') return node
-  if (Array.isArray(style)) {
-    let current: CacheNode | undefined = node
-    for (const entry of style as ReadonlyArray<StyleProp<object>>) {
-      current = walk(entry, current)
-      if (current === undefined) return undefined
-    }
-    return current
-  }
-  // `Object.isFrozen` is true for a number, and a WeakMap throws on it.
-  if (typeof style !== 'object') return undefined
-
-  if (Object.isFrozen(style)) {
-    const frozen = (node.frozen ??= new WeakMap())
-    let next = frozen.get(style as FlatStyle)
-    if (next === undefined) {
-      next = newNode()
-      frozen.set(style as FlatStyle, next)
-    }
-    return next
-  }
-
-  let current = node
-  for (const name in style) {
-    if (!Object.prototype.hasOwnProperty.call(style, name)) continue
-    const value = (style as FlatStyle)[name]
-    const type = typeof value
-    if ((type === 'object' && value !== null) || type === 'function') return undefined
-    const values = (current.values ??= new Map())
-    let byValue = values.get(name)
-    if (byValue === undefined) {
-      byValue = new Map()
-      values.set(name, byValue)
-    }
-    let next = byValue.get(value)
-    if (next === undefined) {
-      next = newNode()
-      byValue.set(value, next)
-      valueNodes += 1
-    }
-    current = next
-  }
-  return current
-}
+export { MAX_VALUE_NODES } from './styleCache'
+export type { CompiledStyle } from './types'
 
 // The classes of the declarations of a flat style. A declaration of a width range never goes
 // into `inline`, because the `style` attribute applies at each width.
@@ -178,21 +78,6 @@ const compileFlatWithStyle = (
   return Object.freeze({ className, style: hasInline ? Object.freeze(inline) : undefined })
 }
 
-const leafOf = (style: StyleProp<object>, registry: StyleRegistry): CacheNode | undefined => {
-  if (valueNodes > MAX_VALUE_NODES) {
-    caches = [new WeakMap(), new WeakMap()]
-    valueNodes = 0
-  }
-
-  const cache = caches[getLeftAndRightSwap() ? 1 : 0]
-  let root = cache.get(registry)
-  if (root === undefined) {
-    root = newNode()
-    cache.set(registry, root)
-  }
-  return walk(style, root)
-}
-
 const isNoStyle = (style: StyleProp<object>): boolean =>
   style === null || style === undefined || style === false || style === ''
 
@@ -212,10 +97,23 @@ export const compileStyle = (
 }
 
 // The `className` and the `style` of the element of a component. The result of one style is one
-// frozen object, so React sees the same `style` on each render.
+// frozen object while the cache has it, so React sees the same `style` on each render. A style
+// with an object that isn't frozen usually compiles each entry on its own (`compileEntries`).
 export const compileStyleProps = (
   style: StyleProp<object>,
   registry: StyleRegistry = getStyleRegistry(),
+): CompiledStyle => {
+  if (isNoStyle(style)) return NO_STYLE
+  const known = foundLeaf(style, registry)?.compiled
+  if (known !== undefined) return known
+  return compileEntries(style, registry) ?? compileFlattened(style, registry)
+}
+
+// The path of `compileStyleProps` for a style that `compileEntries` can't compile. Exported for
+// the test that compares the two paths.
+export const compileFlattened = (
+  style: StyleProp<object>,
+  registry: StyleRegistry,
 ): CompiledStyle => {
   if (isNoStyle(style)) return NO_STYLE
   const leaf = leafOf(style, registry)
