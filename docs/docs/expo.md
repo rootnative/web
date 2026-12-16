@@ -53,19 +53,9 @@ Keep `react-dom` in the `dependencies` of your `package.json`. Without it, Expo 
 react-native-web is not installed. Some React Native components may not work on web without it. Install it with: npx expo install react-native-web
 ```
 
-The warning doesn't stop the dev server or `expo export`. Don't install react-native-web: the bundle doesn't use it. With the install [without a Metro config](#without-a-metro-config), Expo doesn't warn.
+The warning doesn't stop the dev server or `expo export`. Don't install react-native-web: the bundle doesn't use it.
 
 Your code doesn't change, and TypeScript keeps the types of the `react-native` package. Some web-only code that you wrote for react-native-web isn't necessary now: see [From react-native-web](/from-react-native-web).
-
-### Without a Metro config
-
-You can also install the package under the name `react-native-web`, with an npm alias. Then the app needs no `withRootNative`:
-
-```bash npm2yarn
-npm install react-native-web@npm:@rootnative/web-expo
-```
-
-An Expo app with web support lists `react-native-web` already, and the alias takes its place.
 
 ### Versions
 
@@ -90,7 +80,7 @@ The props types of React Native are interfaces, so your props merge with them. K
 
 ## How it works
 
-On the web, Expo's bundler rewrites `import { View } from 'react-native'` to an import of `react-native-web/dist/exports/View`. `withRootNative`, or the alias, sends that path to the package. The package has a file at each of these paths, and each file loads only its own module of `@rootnative/web`.
+On the web, Expo's bundler rewrites `import { View } from 'react-native'` to an import of `react-native-web/dist/exports/View`. `withRootNative` sends that path to the package. The package has a file at each of these paths, and each file loads only its own module of `@rootnative/web`.
 
 These imports load the root of the package, and with it all of `@rootnative/web`:
 

@@ -40,7 +40,7 @@ npx expo start --clear
 
 Keep `react-dom` in the `dependencies` of your `package.json`, or Expo stops with an error. Expo still warns that react-native-web isn't installed, but the warning stops nothing.
 
-Your app code and its types don't change. [Expo](/expo) shows a setup with no Metro config, what works, and the Jest setup.
+Your app code and its types don't change. [Expo](/expo) shows what works, and the Jest setup.
 
 ## React Native CLI (Metro)
 

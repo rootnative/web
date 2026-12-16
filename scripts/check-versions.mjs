@@ -8,7 +8,6 @@
 // - Their CHANGELOGs have the section and the footer of their own version, from the first release
 //   of each package on. Before that release, a CHANGELOG has only Unreleased. check-release.mjs
 //   requires the section in a release.
-// - The install line of packages/web-expo/README.md names the version.
 // With --fix, it rebuilds the footers, the Status line, and the install line. It never writes a
 // release note, so a missing CHANGELOG section always fails. After a fix, run `pnpm build:llms`:
 // llms-full.txt copies the Status page.
@@ -99,26 +98,6 @@ if (compareVersions(seoVersion, version) > 0) {
   )
 }
 checkChangelog('packages/seo/CHANGELOG.md', seoVersion, { firstReleasePending: true })
-
-const readmePath = 'packages/web-expo/README.md'
-const readme = read(readmePath)
-const installLine = /("react-native-web": "npm:@rootnative\/web-expo@)([^"]+)(")/
-const installed = readme.match(installLine)
-
-if (installed === null) {
-  problems.push(
-    `${readmePath} has no "react-native-web": "npm:@rootnative/web-expo@x.y.z" line. Keep that shape, or change this script with it.`,
-  )
-} else if (installed[2] !== version) {
-  if (fix) {
-    write(readmePath, readme.replace(installLine, `$1${version}$3`))
-    fixes.push(`${readmePath}: ${installed[2]} → ${version}.`)
-  } else {
-    problems.push(
-      `${readmePath} installs ${installed[2]}, not ${version}. Run pnpm check:versions:fix.`,
-    )
-  }
-}
 
 const statusPath = 'docs/docs/status.md'
 const status = read(statusPath)

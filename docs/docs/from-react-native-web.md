@@ -85,8 +85,6 @@ Set `WEB_RUNTIME` in the shell, or in the settings of your build. You don't need
 | Run the web tests on `@rootnative/web`    | `WEB_RUNTIME=rootnative npx jest`                       |
 | Export the app on `@rootnative/web`       | `WEB_RUNTIME=rootnative npx expo export --platform web` |
 
-The switch needs `withRootNative`. The [npm alias](/expo#without-a-metro-config) takes the name of react-native-web, so with the alias you can't keep react-native-web.
-
 ### React Native CLI
 
 Keep the web bundler that you use with react-native-web, and add `@rootnative/web-metro` as [React Native CLI](/react-native-cli) shows. Your bundler builds the app on react-native-web, and Metro builds it on `@rootnative/web`. You deploy the build that you want, so you need no variable.

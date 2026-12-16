@@ -27,16 +27,6 @@ module.exports = withRootNative(getDefaultConfig(__dirname))
 
 Keep `react-dom` in the `dependencies` of your `package.json`. Expo then warns that react-native-web isn't installed, but the warning doesn't stop the dev server or `expo export`. Without `react-dom` there, Expo stops with an error.
 
-Or, with no Metro config, install this package under the name `react-native-web`:
-
-```json
-{
-  "dependencies": {
-    "react-native-web": "npm:@rootnative/web-expo@0.2.2"
-  }
-}
-```
-
 This package depends on the same version of `@rootnative/web`, and works only with that version. Don't add a different version of `@rootnative/web` to your app.
 
 ## Keep a way back
@@ -59,7 +49,7 @@ const config = getDefaultConfig(__dirname)
 module.exports = runtime === 'rootnative' ? withRootNative(config) : config
 ```
 
-With no variable, the app runs on react-native-web. Run `WEB_RUNTIME=rootnative npx expo start` to try this package. The switch needs `withRootNative`: the alias takes the name of react-native-web, so it can't keep react-native-web. [Switch between the runtimes](https://rootnative.org/web/from-react-native-web#switch-between-the-runtimes) shows the same switch for Jest, and the move in stages.
+With no variable, the app runs on react-native-web. Run `WEB_RUNTIME=rootnative npx expo start` to try this package. [Switch between the runtimes](https://rootnative.org/web/from-react-native-web#switch-between-the-runtimes) shows the same switch for Jest, and the move in stages.
 
 ## What works
 

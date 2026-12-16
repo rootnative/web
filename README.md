@@ -55,7 +55,7 @@ const { withRootNative } = require('@rootnative/web-expo/metro.cjs')
 module.exports = withRootNative(getDefaultConfig(__dirname))
 ```
 
-Your app code doesn't change. [Expo](https://rootnative.org/web/expo) shows a setup with no Metro config, and what works. To keep react-native-web as a way back, see [From react-native-web](#from-react-native-web).
+Your app code doesn't change. [Expo](https://rootnative.org/web/expo) shows what works. To keep react-native-web as a way back, see [From react-native-web](#from-react-native-web).
 
 ### React Native CLI (Metro)
 
