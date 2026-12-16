@@ -38,24 +38,27 @@ A web runtime for React Native apps, in place of react-native-web. You write `re
 
 ### Expo (Metro)
 
-Install `@rootnative/web-expo`, and remove react-native-web:
+Install `@rootnative/web-expo` under the name `react-native-web`:
 
 ```bash
-npm install @rootnative/web-expo
-npm uninstall react-native-web
+npm install react-native-web@npm:@rootnative/web-expo
 ```
 
-Wrap your Metro config with `withRootNative`:
+Add this key to `package.json`, so that Expo doesn't check the version of `react-native-web`:
 
-```js
-// metro.config.js
-const { getDefaultConfig } = require('expo/metro-config')
-const { withRootNative } = require('@rootnative/web-expo/metro.cjs')
-
-module.exports = withRootNative(getDefaultConfig(__dirname))
+```json
+{
+  "expo": {
+    "install": {
+      "exclude": ["react-native-web"]
+    }
+  }
+}
 ```
 
-Your app code doesn't change. [Expo](https://rootnative.org/web/expo) shows a setup with no Metro config, and what works. To keep react-native-web as a way back, see [From react-native-web](#from-react-native-web).
+Without the key, `npx expo install --fix` replaces the package with react-native-web, and your web build runs on react-native-web again.
+
+Your app code doesn't change, and you need no Metro config. [Expo](https://rootnative.org/web/expo) shows what works, and a setup with `withRootNative` in your Metro config. To keep react-native-web as a way back, see [From react-native-web](#from-react-native-web).
 
 ### React Native CLI (Metro)
 

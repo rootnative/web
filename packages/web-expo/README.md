@@ -6,14 +6,38 @@ Expo's web bundler rewrites each `react-native` import to a file of react-native
 
 ## Install
 
-Install this package, and remove react-native-web:
+Install this package under the name `react-native-web`:
+
+```sh
+npm install react-native-web@npm:@rootnative/web-expo
+```
+
+Add this key to `package.json`, so that Expo doesn't check the version of `react-native-web`:
+
+```json
+{
+  "expo": {
+    "install": {
+      "exclude": ["react-native-web"]
+    }
+  }
+}
+```
+
+Without the key, `npx expo install --fix` replaces this package with react-native-web, and your web build runs on react-native-web again. You need no Metro config.
+
+This package depends on the same version of `@rootnative/web`, and works only with that version. Don't add a different version of `@rootnative/web` to your app.
+
+To keep react-native-web as a way back, see "Keep a way back" below.
+
+### With `withRootNative`
+
+You can also install this package under its own name, and remove react-native-web:
 
 ```sh
 npm install @rootnative/web-expo
 npm uninstall react-native-web
 ```
-
-To keep react-native-web as a way back, see "Keep a way back" below.
 
 Wrap your Metro config with `withRootNative`. On the web, it sends each import of `react-native` and of react-native-web to this package:
 
@@ -26,18 +50,6 @@ module.exports = withRootNative(getDefaultConfig(__dirname))
 ```
 
 Keep `react-dom` in the `dependencies` of your `package.json`. Expo then warns that react-native-web isn't installed, but the warning doesn't stop the dev server or `expo export`. Without `react-dom` there, Expo stops with an error.
-
-Or, with no Metro config, install this package under the name `react-native-web`:
-
-```json
-{
-  "dependencies": {
-    "react-native-web": "npm:@rootnative/web-expo@0.2.2"
-  }
-}
-```
-
-This package depends on the same version of `@rootnative/web`, and works only with that version. Don't add a different version of `@rootnative/web` to your app.
 
 ## Keep a way back
 
