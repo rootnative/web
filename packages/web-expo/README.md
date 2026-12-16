@@ -12,10 +12,13 @@ Install this package under the name `react-native-web`:
 npm install react-native-web@npm:@rootnative/web-expo
 ```
 
-Add this key to `package.json`, so that Expo doesn't check the version of `react-native-web`:
+Add the `expo.install.exclude` key to `package.json`, so that Expo doesn't check the version of `react-native-web`. With the key, the two parts of `package.json` look like this:
 
 ```json
 {
+  "dependencies": {
+    "react-native-web": "npm:@rootnative/web-expo@0.2.2"
+  },
   "expo": {
     "install": {
       "exclude": ["react-native-web"]
