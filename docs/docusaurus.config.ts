@@ -8,7 +8,7 @@ const baseUrl = '/web/'
 
 const config: Config = {
   title: 'Root Native Web',
-  tagline: 'A standalone web runtime for React Native apps',
+  tagline: 'A web runtime for React Native apps, in place of react-native-web',
   url: 'https://rootnative.org',
   baseUrl,
   favicon: 'img/favicon.png',

@@ -339,8 +339,9 @@ function Hero() {
           </Link>
           <h1 className={styles.heroTitle}>React Native, as a real web app.</h1>
           <p className={styles.heroTagline}>
-            A standalone web runtime for React Native apps. You write <code>react-native</code>. The
-            browser gets semantic HTML, atomic CSS, server rendering, and SEO tags.
+            A web runtime for React Native apps, in place of react-native-web. You write{' '}
+            <code>react-native</code>. The browser gets semantic HTML, atomic CSS, server rendering,
+            and SEO tags.
           </p>
           <div className={styles.heroCtas}>
             <Link className={styles.ctaPrimary} to="/installation">

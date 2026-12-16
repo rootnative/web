@@ -1,12 +1,12 @@
 ---
 id: introduction
 title: Introduction
-description: A standalone web runtime for React Native apps. You write react-native, and it runs in the browser as a real web app.
+description: A web runtime for React Native apps, in place of react-native-web. You write react-native, and it runs in the browser as a real web app.
 ---
 
 # Root Native Web
 
-`@rootnative/web` is a standalone web runtime for React Native apps. You write `react-native`. It runs in the browser as a real web app.
+`@rootnative/web` is a web runtime for React Native apps, in place of react-native-web. You write `react-native`. It runs in the browser as a real web app.
 
 ## Why
 

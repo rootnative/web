@@ -1,6 +1,6 @@
 # @rootnative/web
 
-> A standalone web runtime for React Native apps. The app imports
+> A web runtime for React Native apps, in place of react-native-web. The app imports
 > react-native. On Metro, @rootnative/web-expo (an Expo app) or
 > @rootnative/web-metro (a React Native app with no Expo) resolves that name
 > to @rootnative/web; in a Vite app, the Vite plugin does. The app runs in the
