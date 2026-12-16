@@ -50,6 +50,9 @@ use it. Without react-dom, Expo stops with an error. With no Metro config
 (the alias install, no warning), install the package under the name
 react-native-web instead:
   npm install react-native-web@npm:@rootnative/web-expo
+Then add this key to package.json. Without it, npx expo install --fix
+replaces the package with react-native-web:
+  "expo": { "install": { "exclude": ["react-native-web"] } }
 To keep react-native-web as a way back, don't uninstall it, and use the
 WEB_RUNTIME switch of "From react-native-web" (it needs withRootNative, not
 the alias). Restart the dev server with --clear. The app code, the Babel preset, and the

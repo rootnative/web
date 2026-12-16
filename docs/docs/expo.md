@@ -67,6 +67,20 @@ npm install react-native-web@npm:@rootnative/web-expo
 
 An Expo app with web support lists `react-native-web` already, and the alias takes its place.
 
+Add this key to `package.json`, so that Expo doesn't check the version of `react-native-web`:
+
+```json title="package.json"
+{
+  "expo": {
+    "install": {
+      "exclude": ["react-native-web"]
+    }
+  }
+}
+```
+
+Without the key, `npx expo install --fix` replaces the package with react-native-web, and your web build runs on react-native-web again.
+
 ### Versions
 
 The package depends on the same version of `@rootnative/web`, and works only with that version. If your app imports `@rootnative/web` itself, for example [`Head`](/seo) from `@rootnative/web/dom`, install the version that the package names.
