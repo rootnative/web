@@ -79,8 +79,8 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # Each library at `latest` runs on the candidate runtime, in the CLI fixture only: the Expo
-  # fixtures don't use web-metro. The range of a library isn't what this repository changes, so
+  # Each library at `latest` runs on the candidate runtime, in the CLI fixtures only, one for
+  # each React Native version that web-metro accepts: the Expo fixtures don't use web-metro. The range of a library isn't what this repository changes, so
   # the gate reports it and doesn't fail on it.
   compat:
     name: ${{ matrix.package }}
@@ -97,5 +97,5 @@ jobs:
     with:
       package: ${{ matrix.package }}
       runtime-artifact: candidate-web
-      fixtures: rn-cli-0.88
+      fixtures: rn-cli-0.88,rn-cli-0.89
       enforce-range: false
