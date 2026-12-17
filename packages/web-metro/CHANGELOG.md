@@ -6,6 +6,10 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+### Added
+
+- **The package accepts React Native 0.89.** The `react-native` peer range is `~0.88.0 || ~0.89.0`. Before, it stopped below 0.89, so an app on React Native 0.89 got a peer warning. The web build of such an app already worked.
+
 ## [0.2.2] - 2026-12-15
 
 ### Changed

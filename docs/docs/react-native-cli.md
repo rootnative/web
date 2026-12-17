@@ -10,7 +10,7 @@ description: Run a React Native app with no Expo on @rootnative/web, with Metro 
 
 ## Install
 
-The app needs React 19 and React Native 0.88.
+The app needs React 19 and React Native 0.88 or 0.89.
 
 ```bash npm2yarn
 npm install @rootnative/web-metro react-dom

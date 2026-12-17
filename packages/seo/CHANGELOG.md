@@ -6,6 +6,10 @@ The package releases with `@rootnative/web`, at the version of that release. A r
 
 ## [Unreleased]
 
+### Added
+
+- **The package accepts React Native 0.89.** The `react-native` peer range is `~0.88.0 || ~0.89.0`. Before, it stopped below 0.89.
+
 ## [0.2.1] - 2026-12-12
 
 ### Added

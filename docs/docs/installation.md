@@ -44,7 +44,7 @@ Your app code and its types don't change. [Expo](/expo) shows what works, and th
 
 ## React Native CLI (Metro)
 
-The app needs React Native 0.88. Install `@rootnative/web-metro`:
+The app needs React Native 0.88 or 0.89. Install `@rootnative/web-metro`:
 
 ```bash npm2yarn
 npm install @rootnative/web-metro react-dom

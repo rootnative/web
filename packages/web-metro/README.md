@@ -4,7 +4,7 @@ Runs a React Native app with no Expo on [`@rootnative/web`](https://rootnative.o
 
 ## Install
 
-The app needs React 19 and React Native 0.88.
+The app needs React 19 and React Native 0.88 or 0.89.
 
 ```sh
 npm install @rootnative/web-metro react-dom

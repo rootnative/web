@@ -94,7 +94,7 @@ fires once on mount, and a scroll does nothing.
 
 ## Install: React Native CLI (Metro)
 
-A React Native app with no Expo (React Native 0.88) runs on @rootnative/web
+A React Native app with no Expo (React Native 0.88 or 0.89) runs on @rootnative/web
 through @rootnative/web-metro:
   npm install @rootnative/web-metro react-dom
   // metro.config.js, withRootNative last

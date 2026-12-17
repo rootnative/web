@@ -83,7 +83,7 @@ Your app code and its types don't change. [Expo](https://rootnative.org/web/expo
 
 ## React Native CLI (Metro)
 
-The app needs React Native 0.88. Install `@rootnative/web-metro`:
+The app needs React Native 0.88 or 0.89. Install `@rootnative/web-metro`:
 
 ```bash npm2yarn
 npm install @rootnative/web-metro react-dom
@@ -379,7 +379,7 @@ Test layout and scroll in a browser.
 
 ## Install
 
-The app needs React 19 and React Native 0.88.
+The app needs React 19 and React Native 0.88 or 0.89.
 
 ```bash npm2yarn
 npm install @rootnative/web-metro react-dom
@@ -819,7 +819,7 @@ We want to know how `@rootnative/web` runs in real apps. Move your app on a bran
 
 - Your app needs React 19 and React DOM 19.
 - On Expo, our tests run on Expo SDK 58. If your app uses another SDK, put it in your report.
-- On the React Native CLI, your app needs React Native 0.88.
+- On the React Native CLI, your app needs React Native 0.88 or 0.89.
 - On Vite, your app needs Vite 8.
 - Keep a way back. Do the move on a new branch, or keep react-native-web and add a [switch between the runtimes](https://rootnative.org/web/from-react-native-web#switch-between-the-runtimes). To go back from a branch, switch to your old branch and install your dependencies again.
 
@@ -2422,7 +2422,7 @@ Each returns a `JsonLd` with `@context: 'https://schema.org'` and `@type` set. E
 - `faqPage(questions: { question, answer }[])` — `Question` + `Answer` under `mainEntity`.
 - `RatingInput`: `{ ratingValue, ratingCount?, reviewCount?, bestRating? (5), worstRating? (1) }`. A rating with no count is left out.
 
-## `@rootnative/seo/react` — peers: react `>=19.3.0 <20.0.0`, react-native `>=0.88.0 <0.89.0`
+## `@rootnative/seo/react` — peers: react `>=19.3.0 <20.0.0`, react-native `~0.88.0 || ~0.89.0`
 
 - `<SeoProvider site={site}>` — gives every `PageHead` and `RouteHead` below it the site, and tracks which route a `PageHead` claims.
 - `useSite(site?)` — the site for the tree. A `site` argument wins. Throws with no provider and no argument.

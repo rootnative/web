@@ -34,7 +34,7 @@ Your app code doesn't change. [Expo](https://rootnative.org/web/expo) shows what
 
 ### React Native CLI (Metro)
 
-For a React Native app with no Expo, on React Native 0.88:
+For a React Native app with no Expo, on React Native 0.88 or 0.89:
 
 ```bash
 npm install @rootnative/web-metro react-dom
