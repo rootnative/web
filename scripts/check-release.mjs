@@ -2,6 +2,11 @@
 // check the tree; this script checks the release. The release workflow runs it after the bump.
 //
 //   node scripts/check-release.mjs --version 0.0.0-alpha.1 --dist-tag latest
+//   node scripts/check-release.mjs --version 0.2.4 --dist-tag release-0.2.x --branch release/0.2.x
+//
+// `--branch` is the branch of the run, main when you leave it out. main releases the newest line. A
+// release branch, `release/<major>.<minor>.x`, holds an old line after main released the next
+// breaking version. Its releases are backports, and go to the dist-tag `release-<major>.<minor>.x`.
 //
 // - npm is new enough for `npm stage publish` with trusted publishing.
 // - packages/web, packages/web-expo, and packages/web-metro have the version asked for, and so has
@@ -10,13 +15,14 @@
 //   them have only Unreleased before their first release, so this is where a missing note stops.
 // - The tag web@<version> doesn't exist yet. A CI checkout needs `fetch-depth: 0` for this.
 // - A prerelease on `latest` doesn't replace a stable release there.
+// - The branch suits the version and the dist-tag, so a backport never moves `latest` back.
 
 import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { hasSection, planSeo } from './release-plan.mjs'
+import { compareVersions, hasSection, planSeo } from './release-plan.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const packageName = '@rootnative/web'
@@ -28,8 +34,11 @@ const argument = (name) => {
 }
 const requested = argument('version')
 const distTag = argument('dist-tag')
+const branch = argument('branch') ?? 'main'
 if (requested === undefined || distTag === undefined) {
-  console.error('Usage: node scripts/check-release.mjs --version <x.y.z> --dist-tag <tag>')
+  console.error(
+    'Usage: node scripts/check-release.mjs --version <x.y.z> --dist-tag <tag> [--branch <branch>]',
+  )
   process.exit(2)
 }
 
@@ -138,7 +147,58 @@ if (prerelease && distTag === 'latest') {
     )
   }
 }
-if (!prerelease && distTag !== 'latest') {
+
+// npm rejects a dist-tag that reads as a semver range, so the tag of a line starts with a word.
+const releaseBranch = /^release\/(\d+)\.(\d+)\.x$/.exec(branch)
+if (releaseBranch !== null) {
+  const line = `${releaseBranch[1]}.${releaseBranch[2]}`
+  const lineTag = `release-${line}.x`
+  if (!version.startsWith(`${line}.`)) {
+    problems.push(`${branch} releases the ${line}.x line, and ${version} isn't in it.`)
+  }
+  if (prerelease) {
+    problems.push(`${branch} holds a released line. Don't release a prerelease from it.`)
+  }
+  if (distTag !== lineTag) {
+    problems.push(
+      `A release from ${branch} goes to the \`${lineTag}\` dist-tag, not to \`${distTag}\`. \`latest\` stays on the newest line.`,
+    )
+  }
+  const latest = latestOnRegistry()
+  if (latest === undefined) {
+    problems.push(
+      `The registry lookup of \`latest\` failed, so it can't tell if main still releases the ${line}.x line. Check the network, and run again.`,
+    )
+  } else if (latest !== null && latest.startsWith(`${line}.`)) {
+    problems.push(
+      `\`latest\` on npm is ${latest}, in the ${line}.x line, so main still releases that line. Release from ${branch} only after main released the next breaking version.`,
+    )
+  }
+} else if (branch === 'main') {
+  if (distTag.startsWith('release-')) {
+    problems.push(
+      `The \`${distTag}\` dist-tag is for a release branch. A release from main goes to \`latest\`, alpha, beta, or rc.`,
+    )
+  }
+  if (!prerelease) {
+    const latest = latestOnRegistry()
+    if (latest === undefined) {
+      problems.push(
+        `The registry lookup of \`latest\` failed, so it can't tell if ${version} is older than \`latest\`. Check the network, and run again.`,
+      )
+    } else if (latest !== null && !latest.includes('-') && compareVersions(version, latest) < 0) {
+      problems.push(
+        `${version} is older than ${latest}, the \`latest\` on npm. Release a backport from its release branch, not from main.`,
+      )
+    }
+  }
+} else {
+  problems.push(
+    `Release from main, or from a release branch named release/<major>.<minor>.x. This run is on ${branch}.`,
+  )
+}
+
+if (!prerelease && distTag !== 'latest' && releaseBranch === null) {
   warnings.push(
     `${version} is stable but goes to \`${distTag}\`, so \`npm install ${packageName}\` won't install it.`,
   )
@@ -150,7 +210,9 @@ for (const message of warnings)
 for (const message of problems) console.error(`${inActions ? '::error::' : 'Error: '}${message}`)
 
 if (problems.length > 0) process.exit(1)
-console.log(`Ready to release ${version} as ${tag} on \`${distTag}\`, with npm ${npmVersion}.`)
+console.log(
+  `Ready to release ${version} as ${tag} on \`${distTag}\`, from ${branch}, with npm ${npmVersion}.`,
+)
 if (seo.reason !== undefined) {
   console.log(`@rootnative/seo ${seo.releases ? 'releases' : 'skips this release'}: ${seo.reason}`)
 }

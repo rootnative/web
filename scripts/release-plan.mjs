@@ -63,7 +63,7 @@ const notAChange = [
 ]
 
 // The newest release before `version`, from the `web@` tags. `null` before the first release.
-const previousRelease = (version) =>
+export const previousRelease = (version) =>
   git('tag', '--list', 'web@*')
     .split('\n')
     .filter(Boolean)

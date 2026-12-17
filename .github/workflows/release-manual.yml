@@ -31,6 +31,15 @@ name: Release (manual)
 # (`git push --delete origin web@<version>`) and dispatch again with the same version. A package
 # whose version is already on npm is skipped. If a version is staged but not approved, approve or
 # reject it first: npm doesn't stage the same version twice.
+#
+# A backport: after main releases a breaking version, the old line lives on a branch named
+# `release/<major>.<minor>.x`, cut from the release commit of its last version. Write the CHANGELOG
+# sections on that branch, and dispatch this workflow from it. The run pushes the release commit to
+# that branch, and stages the publishes for the dist-tag `release-<major>.<minor>.x`: it doesn't
+# read the `tag` input. The GitHub Release isn't the latest, and the docs don't deploy, because the
+# docs site shows main. `latest` on npm stays on the newest line, and a user installs the old line
+# by its range: `@rootnative/web@~0.2.0`. scripts/check-release.mjs holds the rules. Then copy the
+# sections to main, below the newer ones, and run `pnpm check:versions:fix` for the link footers.
 on:
   workflow_dispatch:
     inputs:
@@ -74,13 +83,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      # The release commit goes to main, so the tree has to be main. A run from another branch
-      # would push that branch onto main.
-      - name: Require main
-        if: ${{ github.ref != 'refs/heads/main' }}
+      # The release commit goes to the branch of the dispatch, so the tree is the tree of that
+      # branch. Only main and a release branch can release. A release branch gets a dist-tag of its
+      # own, so a backport never moves `latest`. The REF test stops a tag with a branch name.
+      - name: Find the branch and the dist-tag
+        id: target
+        env:
+          REF: ${{ github.ref }}
+          BRANCH: ${{ github.ref_name }}
+          TAG_INPUT: ${{ inputs.tag }}
         run: |
-          echo "::error::Dispatch this workflow from main. It pushes the release commit to main."
-          exit 1
+          if [ "$REF" = "refs/heads/main" ]; then
+            dist_tag="$TAG_INPUT"
+          elif [ "$REF" = "refs/heads/$BRANCH" ] && echo "$BRANCH" | grep -Eq '^release/[0-9]+\.[0-9]+\.x$'; then
+            dist_tag="release-${BRANCH#release/}"
+          else
+            echo "::error::Dispatch this workflow from main, or from a release branch named release/<major>.<minor>.x. This run is on $REF."
+            exit 1
+          fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$dist_tag" >> "$GITHUB_OUTPUT"
 
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -146,8 +168,9 @@ jobs:
       - name: Check the release
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          DIST_TAG: ${{ inputs.tag }}
-        run: node scripts/check-release.mjs --version "$VERSION" --dist-tag "$DIST_TAG"
+          DIST_TAG: ${{ steps.target.outputs.dist_tag }}
+          BRANCH: ${{ steps.target.outputs.branch }}
+        run: node scripts/check-release.mjs --version "$VERSION" --dist-tag "$DIST_TAG" --branch "$BRANCH"
 
       # Fails at once when the CHANGELOG has no section for the version. Runs before build:llms,
       # because llms-full.txt copies the Status page.
@@ -190,13 +213,14 @@ jobs:
           git diff --cached --quiet || git commit -m "release: web@$VERSION"
           git tag "web@$VERSION"
 
-      # Push before the publish: a push can fail (main moved during the run, for example), and a
-      # publish can't be undone. `--atomic` pushes the commit and the tag together, or neither.
+      # Push before the publish: a push can fail (the branch moved during the run, for example), and
+      # a publish can't be undone. `--atomic` pushes the commit and the tag together, or neither.
       - name: Push the release commit and the tag
         if: ${{ !inputs.dry_run }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: git push --atomic origin HEAD:refs/heads/main "refs/tags/web@$VERSION"
+          BRANCH: ${{ steps.target.outputs.branch }}
+        run: git push --atomic origin "HEAD:refs/heads/$BRANCH" "refs/tags/web@$VERSION"
 
       # OIDC only. There's no NODE_AUTH_TOKEN, and don't add one: a token quietly wins over trusted
       # publishing. The trusted publisher is stage-only, so a plain `npm publish` fails. `npm stage
@@ -209,7 +233,7 @@ jobs:
         working-directory: packages/web
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          DIST_TAG: ${{ inputs.tag }}
+          DIST_TAG: ${{ steps.target.outputs.dist_tag }}
         run: |
           if [ -n "$(npm view "@rootnative/web@$VERSION" version 2>/dev/null)" ]; then
             echo "@rootnative/web@$VERSION is on npm already. Skipped."
@@ -246,7 +270,7 @@ jobs:
         working-directory: packages/web-expo
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          DIST_TAG: ${{ inputs.tag }}
+          DIST_TAG: ${{ steps.target.outputs.dist_tag }}
         run: |
           if [ -n "$(npm view "@rootnative/web-expo@$VERSION" version 2>/dev/null)" ]; then
             echo "@rootnative/web-expo@$VERSION is on npm already. Skipped."
@@ -259,7 +283,7 @@ jobs:
         working-directory: packages/web-metro
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          DIST_TAG: ${{ inputs.tag }}
+          DIST_TAG: ${{ steps.target.outputs.dist_tag }}
         run: |
           if [ -n "$(npm view "@rootnative/web-metro@$VERSION" version 2>/dev/null)" ]; then
             echo "@rootnative/web-metro@$VERSION is on npm already. Skipped."
@@ -272,7 +296,7 @@ jobs:
         working-directory: packages/seo
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          DIST_TAG: ${{ inputs.tag }}
+          DIST_TAG: ${{ steps.target.outputs.dist_tag }}
         run: |
           if [ -n "$(npm view "@rootnative/seo@$VERSION" version 2>/dev/null)" ]; then
             echo "@rootnative/seo@$VERSION is on npm already. Skipped."
@@ -297,15 +321,26 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
+          BRANCH: ${{ steps.target.outputs.branch }}
         run: |
           prerelease=""
           case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
-          gh release create "web@$VERSION" --title "$VERSION" --generate-notes $prerelease
+          # A backport isn't the latest release of the repository. GitHub doesn't document the tag
+          # that its notes start from, and a newer line has newer tags, so the run names the start:
+          # the release before this version.
+          backport=""
+          if [ "$BRANCH" != main ]; then
+            backport="--latest=false"
+            previous=$(node --input-type=module -e "import { previousRelease } from './scripts/release-plan.mjs'; console.log(previousRelease(process.env.VERSION) ?? '')")
+            if [ -n "$previous" ]; then backport="$backport --notes-start-tag web@$previous"; fi
+          fi
+          gh release create "web@$VERSION" --title "$VERSION" --target "$BRANCH" --generate-notes $prerelease $backport
 
       # A push with GITHUB_TOKEN starts no workflow, so the docs would wait for the next human push.
-      # A dispatch is the one event that this token can start.
+      # A dispatch is the one event that this token can start. The docs site shows main, so a
+      # release branch deploys nothing.
       - name: Deploy the docs
-        if: ${{ !inputs.dry_run }}
+        if: ${{ !inputs.dry_run && steps.target.outputs.branch == 'main' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run deploy-web.yml --ref main
@@ -314,7 +349,8 @@ jobs:
         if: ${{ always() }}
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          DIST_TAG: ${{ inputs.tag }}
+          DIST_TAG: ${{ steps.target.outputs.dist_tag }}
+          BRANCH: ${{ steps.target.outputs.branch }}
           DRY_RUN: ${{ inputs.dry_run }}
           JOB_STATUS: ${{ job.status }}
           SEO_RELEASES: ${{ steps.seo.outputs.releases }}
@@ -343,8 +379,14 @@ jobs:
               if [ "$SEO_RELEASES" != true ]; then
                 echo "- seo: not in this run. It has no change since its last release, and this release isn't breaking."
               fi
-              echo "- Commit: \`release: web@$VERSION\` on main"
+              echo "- Commit: \`release: web@$VERSION\` on $BRANCH"
               echo "- Tag: \`web@$VERSION\`"
-              echo "- Docs: deploy started"
+              if [ "$BRANCH" = main ]; then
+                echo "- Docs: deploy started"
+              else
+                echo "- Docs: no deploy, the site shows main"
+                echo "- Install: \`npm install @rootnative/web@$DIST_TAG\`, or the range of the line"
+                echo "- Next: copy the CHANGELOG sections to main"
+              fi
             fi
           } >> "$GITHUB_STEP_SUMMARY"
