@@ -82,8 +82,10 @@ const exportFile = (name, missing, modules) => {
   if (module === undefined) {
     throw new Error(`${name} isn't an export of @rootnative/web. Add it to the missing list.`)
   }
+  // Not `export * as default from`: the Babel preset of a React Native CLI app has no transform
+  // for that syntax, so the web build of the app stopped there.
   return module.namespace
-    ? `export * as default from '${module.specifier}'\n`
+    ? `import * as ${runtime} from '${module.specifier}'\n\nexport default ${runtime}\n`
     : `export { ${runtime} as default } from '${module.specifier}'\n`
 }
 

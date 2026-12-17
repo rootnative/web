@@ -6,6 +6,11 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+### Fixed
+
+- **The web build of a React Native CLI app works when a package imports `Animated`.** The file of `Animated` in this package used `export * as default from`, and the Babel preset of a React Native CLI app has no transform for that syntax. The build stopped with "Export namespace should be first transformed by `@babel/plugin-transform-export-namespace-from`". The file now imports the module and exports it as the default.
+- **The `react` and `react-dom` peer ranges start at `19.3.0`.** That is the React that React Native 0.88 needs. Before, the ranges started at `19.0.0`, a version that can't install with React Native 0.88.
+
 ### Added
 
 - **The package accepts React Native 0.89.** The `react-native` peer range is `~0.88.0 || ~0.89.0`. Before, it stopped below 0.89, so an app on React Native 0.89 got a peer warning. The web build of such an app already worked.
