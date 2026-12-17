@@ -1080,6 +1080,8 @@ Every component and API has tests. They run in real browsers through Vitest brow
 
 `@rootnative/web` follows modified semver: a breaking change bumps the middle digit (`0.1.0`), and fixes and additions bump the last digit (`0.0.2`). The [changelog](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) lists each breaking change.
 
+A breaking release starts a new line, such as `0.3.x` after `0.2.x`. When a new line drops a React Native version, this section names the older line for that version. It also gives the install command, such as `npm install @rootnative/web-expo@~0.2.0`. Install each `@rootnative/web*` package with the same range. That line still gets fixes for crashes, security problems, and problems that you report.
+
 ---
 
 # Semantic HTML
