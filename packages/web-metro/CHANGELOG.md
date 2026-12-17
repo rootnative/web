@@ -6,6 +6,14 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-17
+
+A React Native CLI app on React Native 0.89 can use the package, and the web build works when a package imports `Animated`.
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.2.3`.** That version has no change to the runtime. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ### Fixed
 
 - **The web build of a React Native CLI app works when a package imports `Animated`.** The file of `Animated` in this package used `export * as default from`, and the Babel preset of a React Native CLI app has no transform for that syntax. The build stopped with "Export namespace should be first transformed by `@babel/plugin-transform-export-namespace-from`". The file now imports the module and exports it as the default.

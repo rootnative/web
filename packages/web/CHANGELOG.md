@@ -4,6 +4,16 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-17
+
+A release for `@rootnative/web-metro` and `@rootnative/seo`, with no change to the runtime of this package.
+
+### Changed
+
+- **The README and `llms.txt` say that a React Native app with no Expo runs on React Native 0.88 or 0.89.** `@rootnative/web-metro` accepts both from this version.
+- **The npm description and the README start with one line that says what the package is:** a web runtime for React Native apps, in place of react-native-web.
+- **The README and `llms.txt` show one Expo setup, `withRootNative` in the Metro config.** The setup that installed `@rootnative/web-expo` under the name `react-native-web` is out of the docs.
+
 ## [0.2.2] - 2026-12-15
 
 ### Added

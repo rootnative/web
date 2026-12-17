@@ -6,6 +6,13 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-17
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.2.3`.** That version has no change to the runtime. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+- **The README shows one setup, `withRootNative` in the Metro config.** The setup that installed this package under the name `react-native-web` is out of the docs.
+
 ## [0.2.2] - 2026-12-15
 
 ### Changed
