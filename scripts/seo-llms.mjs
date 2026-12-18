@@ -158,7 +158,7 @@ export function seoLlms() {
 > Optional peer deps: expo-router ${SEO_EXPO_ROUTER} (/expo-router), expo-image ${SEO_EXPO_IMAGE} (/expo-image)
 > The core and /schema entries have no dependency; /node runs in Node only.
 
-What a search engine and a link preview read from a React Native web app: the document head, the structured data, the heading outline, the image text, the HTML shell, the sitemap, and the robots file. Docs: https://rootnative.org/web/seo/why
+What a search engine and a link preview read from a React Native web app: the document head, the structured data, the heading outline, the image text, the HTML shell, the sitemap, and the robots file. Docs: https://rootnative.org/web/seo/why/
 
 \`\`\`bash
 npm install @rootnative/seo

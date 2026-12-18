@@ -24,7 +24,7 @@ environment variable WEB_RUNTIME picks the runtime of each build
 change, the users get react-native-web until the default changes, and the way
 back is a build with WEB_RUNTIME=react-native-web, with no code change. See
 "From react-native-web" below and
-https://rootnative.org/web/from-react-native-web#switch-between-the-runtimes
+https://rootnative.org/web/from-react-native-web/#switch-between-the-runtimes
 
 ## Install: Expo (Metro)
 
@@ -237,7 +237,7 @@ window, press and keyboard (Tab, Enter, Space), scroll and lists, text input,
 modals and the browser's Back button, Reanimated and PanResponder, the console,
 and static output. Report: one migration report for each app, one bug report
 for each problem.
-Page: https://rootnative.org/web/try-it
+Page: https://rootnative.org/web/try-it/
 Forms: https://github.com/rootnative/web/issues/new/choose
 
 ## Benchmarks
@@ -250,7 +250,7 @@ place of 220. A menu and a dialog open 24 to 26 % faster. Worse: style
 recalculation in some interactions (+54 % for button presses, +90 % for a
 menu), and the images of the server HTML load before the first paint (use
 loading="lazy" for an image below the fold). Details:
-https://rootnative.org/web/benchmarks
+https://rootnative.org/web/benchmarks/
 
 ## Entry points
 
@@ -1124,4 +1124,4 @@ array), children (extra meta, link, and title elements).
 For the head of each page from one meta object, the JSON-LD builders, the
 sitemap, robots.txt, and a check of the export, use the @rootnative/seo
 package. It has its own llms.txt: node_modules/@rootnative/seo/llms.txt.
-Docs: https://rootnative.org/web/seo/why
+Docs: https://rootnative.org/web/seo/why/

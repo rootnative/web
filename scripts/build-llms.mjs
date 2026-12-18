@@ -57,8 +57,14 @@ const plainAdmonitions = (text) =>
   })
 
 // The pages link from the site root, which is /web/ on the site. Out of the site, a link such as
-// /installation would point to the wrong place.
-const absoluteLinks = (text) => text.replace(/\]\(\/([^)]*)\)/g, (_, path) => `](${site}${path})`)
+// /installation would point to the wrong place. The site serves a page at its address with a final
+// slash (`trailingSlash` in docs/docusaurus.config.ts), and a file such as /llms.txt without one.
+const pageUrl = (path) => {
+  const [, page, rest] = path.match(/^([^#?]*)(.*)$/)
+  const slash = page === '' || page.endsWith('/') || /\.\w+$/.test(page) ? '' : '/'
+  return `${site}${page}${slash}${rest}`
+}
+const absoluteLinks = (text) => text.replace(/\]\(\/([^)]*)\)/g, (_, path) => `](${pageUrl(path)})`)
 
 const renderPage = (id) =>
   absoluteLinks(plainAdmonitions(stripFrontMatter(readFileSync(pagePath(id), 'utf8')))).trim()
