@@ -11,6 +11,9 @@ const config: Config = {
   tagline: 'A web runtime for React Native apps, in place of react-native-web',
   url: 'https://rootnative.org',
   baseUrl,
+  // GitHub Pages serves a page at its address with a final slash and sends the address without one
+  // there with a 301. The links, the canonical tags and the sitemap must name the final address.
+  trailingSlash: true,
   favicon: 'img/favicon.png',
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
