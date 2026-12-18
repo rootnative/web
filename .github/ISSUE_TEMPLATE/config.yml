@@ -4,5 +4,5 @@ contact_links:
     url: https://rootnative.org/web/
     about: The setup for Expo, React Native CLI, and Vite, and one page for each component and API.
   - name: Status
-    url: https://rootnative.org/web/status
+    url: https://rootnative.org/web/status/
     about: What ships today, what's planned, and what's out of scope.

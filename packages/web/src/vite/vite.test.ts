@@ -319,6 +319,6 @@ describe('rootnative() icon fonts', () => {
     expect(plugin.transform.handler.call({ warn }, 'export const a = 1')).toBeNull()
     expect(plugin.transform.handler.call({ warn }, 'export const b = 2')).toBeNull()
     expect(warn).toHaveBeenCalledOnce()
-    expect(String(warn.mock.calls[0]?.[0])).toContain('libraries#icon-fonts')
+    expect(String(warn.mock.calls[0]?.[0])).toContain('libraries/#icon-fonts')
   })
 })
