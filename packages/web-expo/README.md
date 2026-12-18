@@ -49,7 +49,7 @@ const config = getDefaultConfig(__dirname)
 module.exports = runtime === 'rootnative' ? withRootNative(config) : config
 ```
 
-With no variable, the app runs on react-native-web. Run `WEB_RUNTIME=rootnative npx expo start` to try this package. [Switch between the runtimes](https://rootnative.org/web/from-react-native-web#switch-between-the-runtimes) shows the same switch for Jest, and the move in stages.
+With no variable, the app runs on react-native-web. Run `WEB_RUNTIME=rootnative npx expo start` to try this package. [Switch between the runtimes](https://rootnative.org/web/from-react-native-web/#switch-between-the-runtimes) shows the same switch for Jest, and the move in stages.
 
 ## What works
 
@@ -57,7 +57,7 @@ An Expo app, also with Expo Router, on the dev server and in a web export (`expo
 
 The names of React Native that `@rootnative/web` doesn't have yet load as stubs, and a stub throws when your code uses it. `expo-exports.json` lists them under `missing`.
 
-Some web-only code that you wrote for react-native-web isn't necessary now. See [From react-native-web](https://rootnative.org/web/from-react-native-web).
+Some web-only code that you wrote for react-native-web isn't necessary now. See [From react-native-web](https://rootnative.org/web/from-react-native-web/).
 
 ## Tests
 
@@ -80,4 +80,4 @@ module.exports = {
 }
 ```
 
-jsdom has no layout, so `onLayout` doesn't fire, and a scroll does nothing. See [Tests](https://rootnative.org/web/expo#tests).
+jsdom has no layout, so `onLayout` doesn't fire, and a scroll does nothing. See [Tests](https://rootnative.org/web/expo/#tests).

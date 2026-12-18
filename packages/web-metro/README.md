@@ -1,6 +1,6 @@
 # @rootnative/web-metro
 
-Runs a React Native app with no Expo on [`@rootnative/web`](https://rootnative.org/web/), with Metro. For an Expo app, use [`@rootnative/web-expo`](https://rootnative.org/web/expo).
+Runs a React Native app with no Expo on [`@rootnative/web`](https://rootnative.org/web/), with Metro. For an Expo app, use [`@rootnative/web-expo`](https://rootnative.org/web/expo/).
 
 ## Install
 
@@ -37,7 +37,7 @@ AppRegistry.runApplication(name, { rootTag: document.getElementById('root') })
 
 ## From react-native-web
 
-To keep a way back, keep the web bundler that you use with react-native-web next to Metro. Your bundler builds the app on react-native-web, and Metro builds it on `@rootnative/web`. Deploy the build that you want. When you don't need the way back, remove react-native-web and your bundler. See [Switch between the runtimes](https://rootnative.org/web/from-react-native-web#switch-between-the-runtimes).
+To keep a way back, keep the web bundler that you use with react-native-web next to Metro. Your bundler builds the app on react-native-web, and Metro builds it on `@rootnative/web`. Deploy the build that you want. When you don't need the way back, remove react-native-web and your bundler. See [Switch between the runtimes](https://rootnative.org/web/from-react-native-web/#switch-between-the-runtimes).
 
 ## Develop
 

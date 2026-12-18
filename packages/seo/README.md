@@ -138,10 +138,10 @@ Then check the export, in CI. `rootnative-seo audit dist` reads every page and f
 
 ## Docs
 
-- Why a web app is invisible: https://rootnative.org/web/seo/why
-- The checklist, in order: https://rootnative.org/web/seo/checklist
-- API reference: https://rootnative.org/web/seo/api
-- Limits: https://rootnative.org/web/seo/limits
+- Why a web app is invisible: https://rootnative.org/web/seo/why/
+- The checklist, in order: https://rootnative.org/web/seo/checklist/
+- API reference: https://rootnative.org/web/seo/api/
+- Limits: https://rootnative.org/web/seo/limits/
 - For AI agents: `node_modules/@rootnative/seo/llms.txt` ships with the package, and https://rootnative.org/web/llms-full.txt has every page of the docs.
 
 ## License
