@@ -1,17 +1,22 @@
 // The react-native-web benchmark: the render tests of react-native-web's own benchmark app, on
 // react-native-web and on the runtime of this working tree, in headless Chromium. The page is
-// ./bench-rnw. Both sides build in production mode. In each run, the two sides take turns in a
-// new order. Each page runs each test one time to warm up, then again after a forced garbage
+// ./bench-rnw. All sides build in production mode. In each run, the sides take turns in a new
+// order. Each page runs each test one time to warm up, then again after a forced garbage
 // collection, and the second result counts. The table goes to the job summary on CI.
 //
-// With `--limit <percent>`, the script fails when the median of a test on this runtime is slower
-// than react-native-web by more than that, and this runtime is slower in most runs: the sign test
-// gives p < 0.05 (bench-rnw.yml). Noise moves a median by 10 % on a test of 3 ms, but a real
-// slowdown shows in nearly each run. The sides take turns so that both get the same load.
+// With `--base <git ref>`, the runtime of packages/web/src at that ref is a third side, on the same
+// machine. With `--base-limit <percent>`, the script fails when a test on this runtime is slower
+// than on the base by more than that in most runs. With `--limit <percent>`, it fails the same way
+// against react-native-web. "In most runs" is the sign test on ours against theirs × (1 + limit):
+// p < 0.05, and more runs over the limit than under it. A median over the limit isn't enough: the
+// gap to react-native-web on one test moved from +7 % to +20 % with the CI machine alone, while
+// the gap to the base on the same machine stays near 0 (bench-rnw.yml).
 //
-// Options: --runs 15, --limit <percent>, --tests deep,wide,dynamic,stable,mixed.
+// Options: --runs 15, --limit <percent>, --base <git ref>, --base-limit <percent>,
+// --tests deep,wide,dynamic,stable,mixed.
 
-import { appendFileSync, existsSync, readFileSync, statSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync } from 'node:fs'
 import { createServer } from 'node:http'
 import { loadavg } from 'node:os'
 import { dirname, extname, join, normalize } from 'node:path'
@@ -24,18 +29,34 @@ import { build } from 'vite'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const appDir = join(here, 'bench-rnw')
-const runtime = join(here, '..', 'packages', 'web', 'src', 'index.ts')
+const webDir = join(here, '..', 'packages', 'web')
+const runtime = join(webDir, 'src', 'index.ts')
+// The base runtime goes in packages/web, so its imports resolve from the same node_modules.
+const baseDir = join(webDir, '.bench-base')
 
 const { values: options } = parseArgs({
   options: {
     runs: { type: 'string', default: '15' },
     limit: { type: 'string' },
+    base: { type: 'string' },
+    'base-limit': { type: 'string' },
     tests: { type: 'string', default: 'deep,wide,dynamic,stable,mixed' },
   },
 })
 const runs = Number(options.runs)
-const limit = options.limit === undefined ? undefined : Number(options.limit)
+const percent = (value) => (value === undefined ? undefined : Number(value))
+const limit = percent(options.limit)
+const baseLimit = percent(options['base-limit'])
 const tests = options.tests.split(',')
+if (baseLimit !== undefined && options.base === undefined) {
+  throw new Error('--base-limit needs --base <git ref>.')
+}
+// From a subfolder, git archive writes only that subfolder, so git runs from the repository root.
+const git = (...args) => execFileSync('git', args, { cwd: join(here, '..'), maxBuffer: 1 << 26 })
+const baseCommit =
+  options.base === undefined
+    ? undefined
+    : git('rev-parse', '--short', options.base).toString().trim()
 
 const names = {
   deep: 'Mount deep tree',
@@ -46,9 +67,11 @@ const names = {
 }
 
 const exact = (name, replacement) => ({ find: new RegExp(`^${name}$`), replacement })
+const runtimeAlias = (entry) => [exact('react-native', entry), exact('react-native-web', entry)]
 const sides = {
   'react-native-web': [exact('react-native', 'react-native-web')],
-  'this runtime': [exact('react-native', runtime), exact('react-native-web', runtime)],
+  ...(baseCommit === undefined ? {} : { base: runtimeAlias(join(baseDir, 'src', 'index.ts')) }),
+  'this runtime': runtimeAlias(runtime),
 }
 
 const median = (values) => {
@@ -78,6 +101,17 @@ const signTest = (a, b) => {
   return { lower, higher, p: n === 0 ? 1 : Math.min(1, (2 * tail) / 2 ** n) }
 }
 
+// Ours against theirs, with the runs where ours is slower than theirs by more than the limit.
+const compare = (theirs, ours, limitPercent) => {
+  const change = (median(ours) / median(theirs) - 1) * 100
+  if (limitPercent === undefined) return { change }
+  const { lower, higher, p } = signTest(
+    theirs.map((value) => value * (1 + limitPercent / 100)),
+    ours,
+  )
+  return { change, over: higher, failed: higher > lower && p < 0.05 }
+}
+
 const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css' }
 const serve = (dir) =>
   new Promise((resolve) => {
@@ -100,19 +134,37 @@ const serve = (dir) =>
   })
 
 const servers = {}
-for (const [side, alias] of Object.entries(sides)) {
-  const outDir = join(appDir, 'dist', side.replaceAll(' ', '-'))
-  await build({
-    root: appDir,
-    base: './',
-    configFile: false,
-    logLevel: 'warn',
-    mode: 'production',
-    plugins: [react()],
-    resolve: { alias },
-    build: { outDir, emptyOutDir: true },
-  })
-  servers[side] = await serve(outDir)
+try {
+  if (baseCommit !== undefined) {
+    rmSync(baseDir, { recursive: true, force: true })
+    mkdirSync(baseDir, { recursive: true })
+    const archive = git(
+      'archive',
+      '--format=tar',
+      '--prefix=src/',
+      `${baseCommit}:packages/web/src`,
+    )
+    execFileSync('tar', ['-x', '-C', baseDir], { input: archive })
+    if (!existsSync(join(baseDir, 'src', 'index.ts'))) {
+      throw new Error(`packages/web/src has no index.ts at ${baseCommit}.`)
+    }
+  }
+  for (const [side, alias] of Object.entries(sides)) {
+    const outDir = join(appDir, 'dist', side.replaceAll(' ', '-'))
+    await build({
+      root: appDir,
+      base: './',
+      configFile: false,
+      logLevel: 'warn',
+      mode: 'production',
+      plugins: [react()],
+      resolve: { alias },
+      build: { outDir, emptyOutDir: true },
+    })
+    servers[side] = await serve(outDir)
+  }
+} finally {
+  rmSync(baseDir, { recursive: true, force: true })
 }
 
 const sideNames = Object.keys(sides)
@@ -123,7 +175,7 @@ const errors = []
 const loads = []
 const browser = await chromium.launch()
 for (let run = 0; run < runs; run += 1) {
-  const order = run % 2 === 0 ? sideNames : sideNames.toReversed()
+  const order = sideNames.map((_, i) => sideNames[(i + run) % sideNames.length])
   for (const side of order) {
     const context = await browser.newContext()
     const page = await context.newPage()
@@ -144,41 +196,77 @@ for (let run = 0; run < runs; run += 1) {
 await browser.close()
 for (const server of Object.values(servers)) server.close()
 
-const [baseline, ours] = sideNames
+const ours = 'this runtime'
 const fixed = (value) => value.toFixed(2)
+const signed = (value) => `${value >= 0 ? '+' : ''}${value.toFixed(1)} %`
+const means = (side, test, key = 'mean') => results[side][test].map((result) => result[key])
+const gates = [
+  { side: 'react-native-web', column: 'Against react-native-web', name: 'react-native-web', limit },
+  ...(baseCommit === undefined
+    ? []
+    : [
+        {
+          side: 'base',
+          column: 'Against the base',
+          name: `the base (${baseCommit})`,
+          limit: baseLimit,
+        },
+      ]),
+].map((gate) => ({ ...gate, failures: [] }))
+const columns = [
+  'Test',
+  'react-native-web',
+  ...(baseCommit === undefined ? [] : [`Base (${baseCommit})`]),
+  'This runtime',
+  ...gates.map((gate) => gate.column),
+  'Script, ours',
+  'Layout, ours',
+]
 const lines = [
   `## react-native-web benchmark`,
   '',
   `Medians of ${runs} runs in headless Chromium, in ms: the mean of one run of each upstream test.`,
+  ...(baseCommit === undefined
+    ? []
+    : [`The base is the runtime of packages/web/src at ${baseCommit}, on the same machine.`]),
   '',
-  '| Test | react-native-web | This runtime | Change | Lower / higher (p) | Script, ours | Layout, ours |',
-  '| --- | --- | --- | --- | --- | --- | --- |',
+  `| ${columns.join(' | ')} |`,
+  `| ${columns.map(() => '---').join(' | ')} |`,
 ]
-const over = []
 for (const test of tests) {
-  const a = results[baseline][test].map((r) => r.mean)
-  const b = results[ours][test].map((r) => r.mean)
-  const change = (median(b) / median(a) - 1) * 100
-  const { lower, higher, p } = signTest(a, b)
-  if (limit !== undefined && change > limit && higher > lower && p < 0.05) {
-    over.push(`${names[test]} (+${change.toFixed(1)} %, slower in ${higher} of ${runs} runs)`)
+  const cells = [names[test], ...sideNames.map((side) => fixed(median(means(side, test))))]
+  for (const gate of gates) {
+    const { change, over, failed } = compare(means(gate.side, test), means(ours, test), gate.limit)
+    cells.push(
+      over === undefined
+        ? signed(change)
+        : `${signed(change)} (${over} of ${runs} over ${gate.limit} %)`,
+    )
+    if (failed) {
+      gate.failures.push(
+        `${names[test]} (${signed(change)}, over the limit in ${over} of ${runs} runs)`,
+      )
+    }
   }
-  lines.push(
-    `| ${names[test]} | ${fixed(median(a))} | ${fixed(median(b))} | ${change >= 0 ? '+' : ''}${change.toFixed(1)} % | ${lower} / ${higher} (${p.toFixed(3)}) | ${fixed(median(results[ours][test].map((r) => r.meanScripting)))} | ${fixed(median(results[ours][test].map((r) => r.meanLayout)))} |`,
+  cells.push(
+    fixed(median(means(ours, test, 'meanScripting'))),
+    fixed(median(means(ours, test, 'meanLayout'))),
   )
+  lines.push(`| ${cells.join(' | ')} |`)
 }
 lines.push('', `Load after each run: ${loads.join(', ')}.`)
 if (errors.length > 0) lines.push('', `Page errors: ${errors.join('; ')}`)
-if (limit !== undefined) {
+for (const gate of gates) {
+  if (gate.limit === undefined) continue
   lines.push(
     '',
-    over.length === 0
-      ? `No test is slower than react-native-web by more than ${limit} % in most runs.`
-      : `Slower than react-native-web by more than ${limit} % in most runs: ${over.join(', ')}.`,
+    gate.failures.length === 0
+      ? `No test is slower than ${gate.name} by more than ${gate.limit} % in most runs.`
+      : `Slower than ${gate.name} by more than ${gate.limit} % in most runs: ${gate.failures.join(', ')}.`,
   )
 }
 
 const table = `${lines.join('\n')}\n`
 console.log(table)
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, table)
-if (errors.length > 0 || over.length > 0) process.exitCode = 1
+if (errors.length > 0 || gates.some((gate) => gate.failures.length > 0)) process.exitCode = 1

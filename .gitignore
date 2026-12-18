@@ -13,3 +13,5 @@ coverage/
 docs/build/
 # Written by the build of web-expo, from packages/web-metro/facade-exports.json.
 packages/web-expo/expo-exports.json
+# The runtime of the base commit. e2e/bench-rnw.mjs writes it and removes it.
+packages/web/.bench-base/

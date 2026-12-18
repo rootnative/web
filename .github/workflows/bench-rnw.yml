@@ -1,10 +1,11 @@
 name: Bench against react-native-web
 
-# Runs the render tests of react-native-web's own benchmark app on react-native-web and on this
-# runtime, 15 times each (e2e/bench-rnw.mjs). The table goes to the job summary. The job fails
-# when the median of a test on this runtime is more than 10 % slower than react-native-web, and
-# this runtime is slower in most of the 15 runs. So a change that loses the speed of the runtime
-# shows on its commit, and noise doesn't.
+# Runs the render tests of react-native-web's own benchmark app on react-native-web, on the runtime
+# of the base commit, and on this runtime, 15 times each, on one machine (e2e/bench-rnw.mjs). The
+# table goes to the job summary. The job fails when a test on this runtime is slower than on the
+# base by more than 5 % in most runs, so a change that loses speed shows on its commit. Against
+# react-native-web, the limit is 25 %: the gap on one test moved from +7 % to +20 % with the CI
+# machine alone, so a tight limit there fails at random.
 on:
   workflow_dispatch:
   push:
@@ -37,6 +38,9 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The base commit must be in the clone.
+          fetch-depth: 0
 
       # v6.1.0 is the first release that can install pnpm 12.
       - name: Setup pnpm
@@ -53,5 +57,18 @@ jobs:
       - name: Install Chromium
         run: pnpm --filter @rootnative/web-e2e exec playwright install chromium --with-deps
 
+      # The base is the merge base of a pull request, the last commit before a push, or the commit
+      # before HEAD on a manual run or when the commit before the push isn't in the clone.
       - name: Benchmark
-        run: pnpm bench:rnw --runs 15 --limit 10
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if [ -n "$PR_BASE" ]; then
+            base=$(git merge-base "$PR_BASE" HEAD)
+          elif [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
+            base=$BEFORE
+          else
+            base=HEAD~1
+          fi
+          pnpm bench:rnw --runs 15 --limit 25 --base "$base" --base-limit 5
