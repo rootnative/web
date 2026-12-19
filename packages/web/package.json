@@ -20,7 +20,8 @@
     "server-rendering",
     "ssr",
     "seo",
-    "semantic-html"
+    "semantic-html",
+    "expo"
   ],
   "type": "module",
   "sideEffects": false,
