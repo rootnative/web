@@ -1,3 +1,4 @@
+import { RESET_SHEET_ID, resetRules } from '../apis/AppRegistry/resetRules'
 import { hasDOM, isServerRender } from '../utils/env'
 import type { CSSDeclarations } from './types'
 
@@ -349,12 +350,28 @@ export const resetStyleRegistry = (): void => {
   serverRegistry = null
   if (!hasDOM()) return
   for (const element of PRECEDENCE_ORDER.flatMap(groupElements)) element.remove()
+  document.getElementById(RESET_SHEET_ID)?.remove()
+}
+
+// The reset of the document, which react-native-web writes when its style sheet starts. A server
+// render has it from `getStyleElement`, and Expo's web `AppRegistry` makes it with `createSheet`.
+// An app that starts another way had none, so `body` kept the 8 px margin of the browser: Expo's
+// `registerRootComponent` from `expo/AppEntry.js`, or a `createRoot` of the app. First in
+// `<head>`, so each style sheet after it wins over the reset.
+const ensureDocumentReset = (): void => {
+  if (document.getElementById(RESET_SHEET_ID) !== null) return
+  const element = document.createElement('style')
+  element.id = RESET_SHEET_ID
+  element.textContent = resetRules.join('\n')
+  const parent = document.head ?? document.documentElement
+  parent.insertBefore(element, parent.firstChild)
 }
 
 // The registry writes into the last element of each group, and adopts the rules of every
 // element of the groups. A server render can give a group more than one element. A group that
 // the page doesn't have gets a new element after the earlier groups, or before the later ones.
 const domRegistry = (): StyleRegistry => {
+  ensureDocumentReset()
   const groups = PRECEDENCE_ORDER.map(groupElements)
   const targets: HTMLStyleElement[] = []
   for (const [index, precedence] of PRECEDENCE_ORDER.entries()) {

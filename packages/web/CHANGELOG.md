@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- **A single-page app gets the reset of the document, so `body` has no margin.** Before, only a server render (`getStyleElement`) and Expo's web `AppRegistry` (`createSheet`) wrote the reset sheet. An app that Expo starts from `expo/AppEntry.js`, or that calls `createRoot` itself, kept the 8 px margin of the browser: the app sat 8 px off the corner, and its bottom 8 px were cut off. Now the first style of a page in the browser writes `<style id="react-native-stylesheet">` first in `<head>` when the page has none, as react-native-web does when its style sheet starts. A page that has one keeps it.
+
 ## [0.2.3] - 2026-12-17
 
 A release for `@rootnative/web-metro` and `@rootnative/seo`, with no change to the runtime of this package.

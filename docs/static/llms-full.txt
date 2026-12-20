@@ -4315,7 +4315,7 @@ React Native's headless tasks, sections, and surfaces have no meaning in a brows
 `getApplication(appKey, { initialProps })` returns two things:
 
 - `element`: the root component with `initialProps`, wrapped as `runApplication` wraps it. Render it with `renderToString` or a stream of React DOM. Its CSS renders with it, as [Server rendering](https://rootnative.org/web/server-rendering/) shows.
-- `getStyleElement(props)`: a `<style id="react-native-stylesheet">` with the reset of the document, as react-native-web's style sheet starts: `body` gets no margin. Put it in `<head>`. Its props go to the element, for example a `nonce`.
+- `getStyleElement(props)`: a `<style id="react-native-stylesheet">` with the reset of the document, as react-native-web's style sheet starts: `body` gets no margin. Put it in `<head>`. Its props go to the element, for example a `nonce`. In the browser, a page with no such element gets it with its first style, so a page with no server render needs no `getStyleElement`.
 
 In the browser, call `runApplication` with `hydrate: true` and the same `initialProps`.
 

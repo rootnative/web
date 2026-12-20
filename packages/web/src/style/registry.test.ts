@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { RESET_SHEET_ID, resetRules } from '../apis/AppRegistry/resetRules'
 import { compileReset, compileStyle, compileStyleProps, MAX_VALUE_NODES } from './compile'
 import {
   getStyleRegistry,
@@ -130,6 +131,36 @@ describe('StyleRegistry', () => {
     expect(reset.parentElement).toBe(document.head)
     expect(follows(reset, short)).toBe(true)
     expect(follows(short, long)).toBe(true)
+  })
+
+  // An app that Expo starts from `expo/AppEntry.js`, or that calls `createRoot` itself, gets no
+  // `getStyleElement` and no `createSheet`, so `body` kept the 8 px margin of the browser.
+  test('writes the reset of the document first in <head> when the page has none', () => {
+    expect(document.getElementById(RESET_SHEET_ID)).toBeNull()
+
+    getStyleRegistry().classFor('opacity', '0.5')
+
+    const sheet = document.getElementById(RESET_SHEET_ID) as HTMLStyleElement
+    expect(sheet.parentElement).toBe(document.head)
+    expect(document.head.firstElementChild).toBe(sheet)
+    expect(sheet.textContent).toBe(resetRules.join('\n'))
+    // Longhands: a browser can give no value for a shorthand in a computed style.
+    const body = getComputedStyle(document.body)
+    expect([body.marginTop, body.marginLeft]).toEqual(['0px', '0px'])
+    const [group] = groupElements(RESET_PRECEDENCE)
+    expect(follows(sheet, group as HTMLElement)).toBe(true)
+  })
+
+  test('keeps the reset of a server render, and writes no second one', () => {
+    const server = document.createElement('style')
+    server.id = RESET_SHEET_ID
+    server.textContent = 'body{margin:0;}'
+    document.head.appendChild(server)
+
+    getStyleRegistry().classFor('opacity', '0.5')
+
+    expect(document.querySelectorAll(`#${RESET_SHEET_ID}`)).toHaveLength(1)
+    expect(document.getElementById(RESET_SHEET_ID)).toBe(server)
   })
 
   test('a shorthand of the app beats a longhand of a reset', () => {
