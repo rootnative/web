@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/rootnative/web",
+  "public_key": "pk_oqlIeDoUdiIjK1KEjhKWv",
+  "projectTitle": "Root Native Web",
+  "description": "A web runtime for React Native apps, in place of react-native-web. The npm packages are @rootnative/web, @rootnative/web-expo (Expo apps) and @rootnative/web-metro (React Native apps with no Expo).",
+  "folders": ["docs/docs", "packages"],
+  "excludeFiles": ["CHANGELOG.md", "llms.txt", "llms-full.txt"],
+  "rules": [
+    "Keep react-native as the import in app code. The bundler resolves it to @rootnative/web.",
+    "In an Expo app, install @rootnative/web-expo, remove react-native-web, and wrap the Metro config with withRootNative from @rootnative/web-expo/metro.cjs.",
+    "In a React Native app with no Expo, wrap the Metro config with withRootNative from @rootnative/web-metro/metro.cjs.",
+    "With pnpm, add react-native-web: '-' under overrides in pnpm-workspace.yaml. pnpm remove alone keeps react-native-web.",
+    "To move an app from react-native-web, suggest the WEB_RUNTIME switch first: the app keeps react-native-web, and each build picks its runtime."
+  ]
+}
