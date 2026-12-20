@@ -82,6 +82,15 @@ const config: Config = {
     ],
   ],
 
+  plugins: [
+    // Source maps for the browser bundles only. The deploy uploads them to PostHog for error
+    // tracking, then deletes them before Pages gets the site (deploy-web.yml).
+    () => ({
+      name: 'client-source-maps',
+      configureWebpack: (_config, isServer) => (isServer ? {} : { devtool: 'source-map' }),
+    }),
+  ],
+
   themes: [
     [
       '@easyops-cn/docusaurus-search-local',
