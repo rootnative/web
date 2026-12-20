@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+### Changed
+
+- **Breaking: depends on `@rootnative/web` `0.3.0`.** In that version, `accessible={false}` gives an element no role, no name, and no description, and a component that you can press no default tab stop, as on iOS and Android. A `Text` that isn't nested doesn't shrink in a row: add `flexShrink: 1` where it must. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details and how to update.
+
 ## [0.2.4] - 2026-12-20
 
 ### Changed

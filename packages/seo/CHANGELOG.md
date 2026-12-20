@@ -6,6 +6,10 @@ The package releases with `@rootnative/web`, at the version of that release. A r
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-20
+
+No change in this package. A breaking release of `@rootnative/web` always includes it.
+
 ## [0.2.4] - 2026-12-20
 
 ### Changed
