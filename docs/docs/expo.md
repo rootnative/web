@@ -146,3 +146,20 @@ Jest runs your tests in jsdom, which has no layout:
 - A scroll does nothing, for example `scrollTo` on a ref.
 
 Test layout and scroll in a browser.
+
+## Troubleshooting
+
+### `Duplicate declaration "AssetRegistry"` on the first web build
+
+The web build stops with an error such as `TypeError: …/@react-native-vector-icons/common/lib/module/dynamicLoading/asset-registry.js: Duplicate declaration "AssetRegistry"`, and the Android and iOS builds pass. The error names a file of a library, but neither that library nor `@rootnative/web` is the cause.
+
+An old lockfile can keep an old `@babel/core` for Metro, next to the version of your app. Only the web build runs the Babel plugin that rewrites that file, and the old Babel fails on it. A check with Babel 7.23.7 failed, and 7.29.19 passed.
+
+Run these two commands in the folder of your app. The first prints the Babel of your app, and the second prints the Babel that Metro loads:
+
+```sh
+node -p "require('@babel/core/package.json').version"
+node -p "require(require.resolve('@babel/core/package.json', { paths: [require.resolve('@expo/metro-config/package.json')] })).version"
+```
+
+If the second version is older, make the lockfile resolve both to the newer version. Then delete `node_modules/@expo/metro-config/node_modules/@babel/core`, because yarn 1 can leave the old folder on disk, and install again.
