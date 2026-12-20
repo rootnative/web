@@ -112,13 +112,9 @@ As on native, a pressable `Text` with no `role` has the role `link`. It's in the
 
 ## In a row
 
-On the web, a `Text` in a row shrinks to fit the row: next to an icon, a long text wraps inside the space that is left. On iOS and Android, a `Text` doesn't shrink, so the row overflows by the width of the icon. Code written for native adds `flexShrink: 1` there.
+As on native, a `Text` that isn't nested doesn't shrink in a row, and it's at most as wide as its parent. A long text alone in a row wraps at the width of the row. Next to an icon, the text keeps that width, so the row overflows by the width of the icon, as on iOS and Android. Add `flexShrink: 1` where a text must shrink to fit next to another view; it can then shrink below its longest word.
 
-:::caution Changes in 0.3.0
-
-From 0.3.0, a `Text` that isn't nested doesn't shrink in a row, as on native, and it's at most as wide as its parent. Add `flexShrink: 1` where a text must shrink to fit next to another view. That style works now, and on iOS and Android.
-
-:::
+One case differs from native: an explicit `width` wider than the parent stops at the width of the parent. Native keeps the wider `width`.
 
 ## Ref
 

@@ -37,13 +37,21 @@ export type { TextInstance, TextLayoutEvent, TextLayoutLine, TextProps } from '.
 // The font size of a Text with none in its style, as on native.
 const defaultFontSize = 14
 
-// What a native Text looks like before any style is applied.
+// What a native Text looks like before any style is applied. In a row, Yoga gives a Text
+// `flexShrink: 0` and a minimum size of 0, and measures it at most as wide as its parent. So a Text
+// next to an icon keeps its width and the row overflows, as on native; `flexShrink: 1` lets it
+// shrink, also below its longest word. One case differs: an explicit `width` wider than the parent
+// stops at the parent here, where Yoga keeps it.
 const resetStyle = Object.freeze({
   backgroundColor: 'transparent',
   border: '0 solid black',
   boxSizing: 'border-box',
   color: 'black',
   display: 'inline',
+  flexShrink: 0,
+  maxWidth: '100%',
+  minHeight: 0,
+  minWidth: 0,
   fontFamily: 'System',
   fontSize: scaledDefault(defaultFontSize),
   listStyle: 'none',

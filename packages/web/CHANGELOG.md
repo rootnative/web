@@ -7,6 +7,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 ### Changed
 
 - **Breaking: `accessible={false}` has its meaning from iOS and Android.** The element is no accessibility element: it has no role, no name, and no description, so a `View` or a `Text` renders a plain element, and its children stay as they are. `Pressable`, the touchables, `Button`, and a `Text` that you can press also lose their default tab stop. Before, the web ignored the prop, and 0.2.4 warned about this change. To update your code: where an element must keep its tab stop, pass `focusable` or `tabIndex`; where it must keep its role or its name on the web, remove `accessible={false}`. See [View](https://rootnative.org/web/view/#props).
+- **Breaking: a `Text` that isn't nested doesn't shrink in a row, as on native.** It has `flexShrink: 0`, a minimum size of 0, and at most the width of its parent. A long text alone in a row wraps at the width of the row. Next to an icon, the text keeps that width, so the row overflows by the width of the icon, as on iOS and Android. Before, the text shrank to the space that was left. One case differs from native: an explicit `width` wider than the parent stops at the parent. To update your code: add `flexShrink: 1` to a `Text` that must shrink to fit next to another view; the same style works on iOS and Android. See [Text](https://rootnative.org/web/text/#in-a-row).
 
 ## [0.2.4] - 2026-12-20
 

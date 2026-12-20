@@ -17,6 +17,9 @@ afterEach(() => {
 
 const first = (container: HTMLElement): HTMLElement => container.firstElementChild as HTMLElement
 
+const widthOf = (element: Element | null | undefined): number =>
+  (element as HTMLElement).getBoundingClientRect().width
+
 const byTestId = (id: string): HTMLElement =>
   document.querySelector(`[data-testid="${id}"]`) as HTMLElement
 
@@ -207,6 +210,69 @@ describe('Text', () => {
       expect(one?.overflowWrap).toBe('normal')
       expect(two?.maxWidth).toBe('100%')
       expect(two?.overflowWrap).toBe('break-word')
+    })
+  })
+
+  // In a row, Yoga gives a Text `flexShrink: 0` and a minimum size of 0, and measures it at most
+  // as wide as its parent. The numbers are the ones of Yoga 0.88.2 for a 300 px row.
+  describe('in a row', () => {
+    const words = 'word '.repeat(60).trim()
+    const icon = { width: 40, height: 24 }
+    const row = { width: 300, flexDirection: 'row' as const }
+
+    test('a long text alone wraps at the width of the row', () => {
+      const { container } = render(
+        <View style={row}>
+          <Text>{words}</Text>
+        </View>,
+      )
+      const text = first(container).firstElementChild as HTMLElement
+      expect(widthOf(text)).toBe(300)
+      expect(text.getBoundingClientRect().height).toBeGreaterThan(40)
+    })
+
+    test('next to an icon, the text keeps its width, and the row overflows', () => {
+      const { container } = render(
+        <View style={row}>
+          <View style={icon} />
+          <Text>{words}</Text>
+        </View>,
+      )
+      const parent = first(container)
+      const text = parent.lastElementChild
+      expect(widthOf(text)).toBe(300)
+      expect(parent.scrollWidth).toBe(340)
+    })
+
+    test('flexShrink: 1 lets the text shrink to the space that is left', () => {
+      const { container } = render(
+        <View style={row}>
+          <View style={icon} />
+          <Text style={{ flexShrink: 1 }}>{words}</Text>
+        </View>,
+      )
+      expect(widthOf(first(container).lastElementChild)).toBe(260)
+    })
+
+    // Yoga keeps 500 here. The web stops at the width of the parent.
+    test('an explicit width wider than the row stops at the row', () => {
+      const { container } = render(
+        <View style={row}>
+          <Text style={{ width: 500 }}>Wide</Text>
+        </View>,
+      )
+      expect(widthOf(first(container).firstElementChild)).toBe(300)
+    })
+
+    test('a nested Text gets none of it', () => {
+      const { container } = render(
+        <Text>
+          Outer <Text>inner</Text>
+        </Text>,
+      )
+      const inner = first(container).firstElementChild as HTMLElement
+      expect(getComputedStyle(inner).maxWidth).toBe('none')
+      expect(getComputedStyle(first(container)).flexShrink).toBe('0')
     })
   })
 
