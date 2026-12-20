@@ -16,6 +16,7 @@ import type { PressabilityConfig } from '../../events/press/types'
 import { hitSlopClass } from '../../render/hitSlop'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
 import { warnOnce } from '../../utils/warn'
+import { defaultFocusable } from '../../render/domProps'
 import { useViewElement } from '../View'
 import type { TouchableHighlightProps } from './types'
 
@@ -165,7 +166,8 @@ export function TouchableHighlight(props: TouchableHighlightProps): ReactElement
     {
       ...withoutResponderProps(rest),
       ...mergeHandlers(rest, handlers),
-      focusable: focusable !== false && onPress !== undefined && disabled !== true,
+      focusable:
+        defaultFocusable(focusable, rest.accessible) && onPress !== undefined && disabled !== true,
       style: [
         resolvedDisabled !== true && pointerCursorStyle,
         style,

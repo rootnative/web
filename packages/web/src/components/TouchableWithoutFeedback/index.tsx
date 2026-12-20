@@ -4,6 +4,7 @@ import { usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
 import type { PressabilityConfig } from '../../events/press/types'
 import type { BlurEvent, FocusEvent } from '../../events/types'
+import { defaultFocusable } from '../../render/domProps'
 import type { TouchableWithoutFeedbackProps } from './types'
 
 export type { TouchableWithoutFeedbackProps } from './types'
@@ -112,6 +113,7 @@ export function TouchableWithoutFeedback(props: TouchableWithoutFeedbackProps): 
             childBlur(event)
           },
     accessible: rest.accessible !== false,
-    focusable: focusable !== false && onPress !== undefined && disabled !== true,
+    focusable:
+      defaultFocusable(focusable, rest.accessible) && onPress !== undefined && disabled !== true,
   })
 }

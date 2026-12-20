@@ -2,7 +2,7 @@ import { createElement, useImperativeHandle, useRef, type ReactElement } from 'r
 
 import { usePanHost } from '../../events/panTouch'
 import { attachResponder, useResponder } from '../../events/useResponder'
-import { toDOMProps, warnAccessibleFalse } from '../../render/domProps'
+import { toDOMProps, withoutAccessibilityElement } from '../../render/domProps'
 import { withHostMethods } from '../../render/hostMethods'
 import { resolveTag } from '../../render/resolveTag'
 import { withServerStyles } from '../../render/serverStyles'
@@ -64,7 +64,9 @@ export function View(props: ViewProps): ReactElement {
 
 // Internal. The body of View, with an extra class for components built on it.
 export function useViewElement(props: ViewProps, extraClassName?: string): ReactElement {
-  const { children, onLayout, pointerEvents, ref, style, ...rest } = props
+  const { children, onLayout, pointerEvents, ref, style, ...viewProps } = props
+  // `accessible={false}` leaves no role, name, or description on the element, as on native.
+  const rest = withoutAccessibilityElement(viewProps)
 
   const { tag, role } = resolveTag(rest, 'div', children != null)
 
@@ -88,7 +90,6 @@ export function useViewElement(props: ViewProps, extraClassName?: string): React
   if (tag.length === 2 && tag[0] === 'h') delete domProps['aria-level']
   // A button submits its form by default. A React Native button never does.
   if (tag === 'button') domProps['type'] = 'button'
-  warnAccessibleFalse(rest.accessible, domProps, role)
   domProps['className'] = className
   if (compiled.style !== undefined) domProps['style'] = compiled.style
   domProps['ref'] = element

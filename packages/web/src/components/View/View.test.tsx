@@ -735,60 +735,84 @@ describe('View with a style value past the cap of its property', () => {
   })
 })
 
-// Until 0.3.0, `accessible` is ignored on the web. 0.3.0 gives it the meaning it has on iOS and
-// Android: no tab stop, no role, and no label on the element. The warning tells a developer
-// before that, and only where the element changes.
-// The warnings about `accessible={false}` that a test prints.
-const watchWarnings = (): (() => string[]) => {
-  resetWarnings()
-  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-  onTestFinished(() => warn.mockRestore())
-  return () =>
-    warn.mock.calls.map((call) => String(call[0])).filter((m) => m.includes('accessible={false}'))
-}
+// As on iOS and Android, `accessible={false}` makes an element no accessibility element: no role,
+// no name, no description, and, in a component that you can press, no default tab stop. Its
+// children stay as they are. Before 0.3.0 the web ignored the prop.
+describe('accessible={false}', () => {
+  test('a Pressable has no tab stop, no role, and no name', () => {
+    const { container } = render(
+      <Pressable accessible={false} role="button" accessibilityLabel="Wire" onPress={() => {}} />,
+    )
+    const element = first(container)
+    expect(element.tagName).toBe('DIV')
+    expect(element.tabIndex).toBe(-1)
+    expect(element.hasAttribute('role')).toBe(false)
+    expect(element.hasAttribute('aria-label')).toBe(false)
+  })
 
-describe('accessible={false} before 0.3.0', () => {
-  test('is ignored, and warns once where 0.3.0 changes the element', () => {
-    const warnings = watchWarnings()
+  test('an explicit focusable keeps the tab stop, and tabIndex keeps it on a View', () => {
     const { container } = render(
       <View>
-        <Pressable accessible={false} accessibilityLabel="Wire" onPress={() => {}} />
-        <Pressable accessible={false} onPress={() => {}} />
+        <Pressable accessible={false} focusable onPress={() => {}} />
+        <View accessible={false} tabIndex={0} />
       </View>,
     )
-    const pressable = first(container).firstElementChild
+    const [pressable, view] = Array.from(first(container).children)
     expect(pressable?.getAttribute('tabindex')).toBe('0')
-    expect(pressable?.getAttribute('aria-label')).toBe('Wire')
-    expect(warnings()).toEqual([
-      expect.stringContaining(
-        'From 0.3.0, it gives the element no tab stop, no role, and no label',
-      ),
-    ])
+    expect(view?.getAttribute('tabindex')).toBe('0')
   })
 
-  test('warns for a Text that you can press', () => {
-    const warnings = watchWarnings()
-    render(
+  test('a View renders a plain element, and its children keep their own role and name', () => {
+    const { container } = render(
+      <View accessible={false} accessibilityRole="button" aria-label="Group">
+        <Pressable accessibilityLabel="Child" onPress={() => {}} />
+      </View>,
+    )
+    const element = first(container)
+    expect(element.tagName).toBe('DIV')
+    expect(element.hasAttribute('role')).toBe(false)
+    expect(element.hasAttribute('aria-label')).toBe(false)
+    const child = element.firstElementChild
+    expect(child?.getAttribute('aria-label')).toBe('Child')
+    expect(child?.getAttribute('tabindex')).toBe('0')
+  })
+
+  test('a Text that you can press is no link and no tab stop', () => {
+    const { container } = render(
       <Text accessible={false} onPress={() => {}}>
-        Link
+        Price
       </Text>,
     )
-    expect(warnings()).toHaveLength(1)
+    const element = first(container)
+    expect(element.hasAttribute('role')).toBe(false)
+    expect(element.tabIndex).toBe(-1)
+    expect(element.textContent).toBe('Price')
   })
 
-  test('warns for a view with a role', () => {
-    const warnings = watchWarnings()
-    render(<View accessible={false} accessibilityRole="button" />)
-    expect(warnings()).toHaveLength(1)
-  })
-
-  test('gives no warning for a view that 0.3.0 leaves as it is', () => {
-    const warnings = watchWarnings()
-    render(
-      <View accessible={false}>
-        <Text>Price</Text>
+  test('a touchable and a Button have no tab stop and no role', () => {
+    const { container } = render(
+      <View>
+        <TouchableOpacity accessible={false} onPress={() => {}} />
+        <Button accessible={false} title="Save" onPress={() => {}} />
       </View>,
     )
-    expect(warnings()).toEqual([])
+    const [touchable, button] = Array.from(first(container).children)
+    expect((touchable as HTMLElement).tabIndex).toBe(-1)
+    expect(button?.tagName).toBe('DIV')
+    expect(button?.hasAttribute('role')).toBe(false)
+    expect((button as HTMLElement).tabIndex).toBe(-1)
+  })
+
+  test('accessible={true} and no prop change nothing', () => {
+    const { container } = render(
+      <View>
+        <Pressable accessible role="button" accessibilityLabel="On" onPress={() => {}} />
+        <Pressable role="button" accessibilityLabel="Default" onPress={() => {}} />
+      </View>,
+    )
+    for (const element of Array.from(first(container).children)) {
+      expect(element.getAttribute('role')).toBe('button')
+      expect(element.hasAttribute('aria-label')).toBe(true)
+    }
   })
 })

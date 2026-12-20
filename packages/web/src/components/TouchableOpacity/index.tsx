@@ -16,6 +16,7 @@ import { hitSlopClass } from '../../render/hitSlop'
 import { flattenStyle } from '../../style/compile'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
 import type { StyleProp } from '../../style/types'
+import { defaultFocusable } from '../../render/domProps'
 import { useViewElement } from '../View'
 import type { HostInstance } from '../View/types'
 import type { TouchableOpacityProps } from './types'
@@ -165,7 +166,8 @@ export function TouchableOpacity(props: TouchableOpacityProps): ReactElement {
       ...withoutResponderProps(rest),
       ...mergeHandlers(rest, handlers),
       ref: element,
-      focusable: focusable !== false && onPress !== undefined && disabled !== true,
+      focusable:
+        defaultFocusable(focusable, rest.accessible) && onPress !== undefined && disabled !== true,
       style: [
         resolvedDisabled !== true && pointerCursorStyle,
         style,

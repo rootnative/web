@@ -49,7 +49,8 @@ Inside a `View`, the button takes the full width, as on native. To make it as wi
 | `accessibilityLanguage`                                                 | Sets the `lang` attribute.                                                                                   |
 | `importantForAccessibility`                                             | `no` and `no-hide-descendants` set `aria-hidden`, which hides the button and its title from a screen reader. |
 | `testID`                                                                | Sets `data-testid`.                                                                                          |
-| `accessible`, `accessibilityActions`, `onAccessibilityAction`           | Native only. Accepted and ignored.                                                                           |
+| `accessible`                                                            | As on native, `false` makes the button no accessibility element: no `<button>`, no role, and no tab stop.    |
+| `accessibilityActions`, `onAccessibilityAction`                         | Native only. Accepted and ignored.                                                                           |
 | `touchSoundDisabled`, `hasTVPreferredFocus`, `nextFocusDown` and others | Native only. Accepted and ignored.                                                                           |
 
 ## Ref

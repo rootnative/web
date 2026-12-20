@@ -205,20 +205,33 @@ export const toDOMProps = (props: Input): DOMProps => {
   return out
 }
 
-// From 0.3.0, `accessible={false}` gives an element no tab stop, no role, and no label on the web,
-// as on iOS and Android, and its children stay as they are. Until then the prop is ignored. This
-// warns once where 0.3.0 changes the element: it has a tab stop, a role, or a label.
-export const warnAccessibleFalse = (
-  accessible: unknown,
-  domProps: DOMProps,
-  role: string | undefined,
-): void => {
-  if (accessible !== false) return
-  const tabIndex = domProps['tabIndex']
-  const tabStop = typeof tabIndex === 'number' && tabIndex >= 0
-  if (!tabStop && role === undefined && domProps['aria-label'] === undefined) return
-  warnOnce(
-    'accessible-false-0.3.0',
-    'accessible={false} is ignored on the web. From 0.3.0, it gives the element no tab stop, no role, and no label, as on iOS and Android; its children stay as they are. An explicit tabIndex or focusable keeps the tab stop. See https://rootnative.org/web/view/#props',
-  )
+// The props that make an element one accessibility element: its role, its name, and its
+// description.
+const accessibilityElementProps = [
+  'role',
+  'accessibilityRole',
+  'accessibilityLabel',
+  'accessibilityLabelledBy',
+  'accessibilityHint',
+  'aria-label',
+  'aria-labelledby',
+  'aria-description',
+] as const
+
+// As on iOS and Android, `accessible={false}` makes the element no accessibility element: it has
+// no role, no name, and no description, so a View or a Text renders a plain element. Its children
+// stay as they are. Before 0.3.0 the web ignored the prop.
+export const withoutAccessibilityElement = <P extends object>(props: P): P => {
+  if ((props as { accessible?: unknown }).accessible !== false) return props
+  const out = { ...props } as Record<string, unknown>
+  for (const name of accessibilityElementProps) delete out[name]
+  return out as P
 }
+
+// The default tab stop of a component that you can press. As on Android, where `accessible` sets
+// the focusable state of the view, `accessible={false}` takes it away. An explicit `focusable`
+// wins.
+export const defaultFocusable = (
+  focusable: boolean | null | undefined,
+  accessible: boolean | null | undefined,
+): boolean => focusable === true || (focusable !== false && accessible !== false)

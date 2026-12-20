@@ -12,7 +12,7 @@ import { attachResponder, useResponder } from '../../events/useResponder'
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
 import type { PressabilityConfig } from '../../events/press/types'
-import { toDOMProps, warnAccessibleFalse } from '../../render/domProps'
+import { toDOMProps, withoutAccessibilityElement } from '../../render/domProps'
 import { withHostMethods } from '../../render/hostMethods'
 import { resolveTag } from '../../render/resolveTag'
 import { withServerStyles } from '../../render/serverStyles'
@@ -135,8 +135,10 @@ export function Text(props: TextProps): ReactElement {
     selectionColor,
     style,
     suppressHighlighting: _suppressHighlighting,
-    ...rest
+    ...textProps
   } = props
+  // `accessible={false}` leaves no role, name, or description on the element, as on native.
+  const rest = withoutAccessibilityElement(textProps)
 
   const nested = useContext(TextAncestorContext)
   // As on native, a nested Text inherits both props, and its own value wins.
@@ -153,9 +155,12 @@ export function Text(props: TextProps): ReactElement {
   // As in React Native, onPress or onLongPress makes a Text pressable. onPressIn and onPressOut
   // alone don't.
   const pressable = (onPress != null || onLongPress != null) && disabled !== true
-  // As in React Native, a pressable Text with no role is a link.
+  // As in React Native, a pressable Text with no role is a link, unless `accessible={false}`.
   const roleProps =
-    pressable && rest.role === undefined && rest.accessibilityRole === undefined
+    pressable &&
+    rest.accessible !== false &&
+    rest.role === undefined &&
+    rest.accessibilityRole === undefined
       ? { ...rest, role: 'link' as const }
       : rest
   // The outermost Text is a <div>, as on react-native-web. Chrome on Android merges sibling
@@ -228,14 +233,19 @@ export function Text(props: TextProps): ReactElement {
   if (pressable && handlers !== null) {
     Object.assign(domProps, mergeHandlers(rest, handlers))
     // A link has to be reachable by keyboard. The press responder presses it on Enter and Space.
-    if (domProps['tabIndex'] === undefined && tag !== 'a' && tag !== 'button') {
+    // With `accessible={false}` it has no tab stop by default, as on native.
+    if (
+      domProps['tabIndex'] === undefined &&
+      rest.accessible !== false &&
+      tag !== 'a' &&
+      tag !== 'button'
+    ) {
       domProps['tabIndex'] = 0
     }
   } else {
     if (onFocus !== undefined) domProps['onFocus'] = onFocus
     if (onBlur !== undefined) domProps['onBlur'] = onBlur
   }
-  warnAccessibleFalse(rest.accessible, domProps, role)
   domProps['className'] = className
   if (compiled.style !== undefined) domProps['style'] = compiled.style
   domProps['ref'] = element
