@@ -6,3 +6,6 @@ contact_links:
   - name: Status
     url: https://rootnative.org/web/status/
     about: What ships today, what's planned, and what's out of scope.
+  - name: Chat
+    url: https://discord.gg/T8VuYTk2Qs
+    about: Talk with the maintainers and other users on Discord.
