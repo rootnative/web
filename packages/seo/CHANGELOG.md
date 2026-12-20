@@ -53,7 +53,8 @@ No change in this package. It releases with `@rootnative/web`, at the same versi
 - **`shellTags` keeps an href that isn't a path of the site.** With `basePath`, a `//cdn.example.com` href and a `data:` href got the base path in front. Now each href with a scheme, or with `//` at the start, stays as it is.
 - **`sitemapXml` writes no `<priority>` for `NaN`.** Before, it wrote `<priority>NaN</priority>`.
 
-[unreleased]: https://github.com/rootnative/web/compare/web@0.2.4...HEAD
+[unreleased]: https://github.com/rootnative/web/compare/web@0.3.0...HEAD
+[0.3.0]: https://github.com/rootnative/web/releases/tag/web@0.3.0
 [0.2.4]: https://github.com/rootnative/web/releases/tag/web@0.2.4
 [0.2.3]: https://github.com/rootnative/web/releases/tag/web@0.2.3
 [0.2.1]: https://github.com/rootnative/web/releases/tag/web@0.2.1
