@@ -11,6 +11,7 @@ Each version works only with the same version of `@rootnative/web`. The package 
 ### Changed
 
 - **Depends on `@rootnative/web` `0.2.4`.** In that version, a single-page app has no margin around `body`, and a development warning names `accessible={false}` before it changes in 0.3.0. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+- **The links to the docs in the README end with a slash.** Each link opens its page with no redirect.
 
 ## [0.2.3] - 2026-12-17
 

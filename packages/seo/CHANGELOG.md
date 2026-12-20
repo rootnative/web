@@ -6,6 +6,12 @@ The package releases with `@rootnative/web`, at the version of that release. A r
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-20
+
+### Changed
+
+- **The links to the docs in the README and in `llms.txt` end with a slash.** Each link opens its page with no redirect.
+
 ## [0.2.3] - 2026-12-17
 
 ### Added
