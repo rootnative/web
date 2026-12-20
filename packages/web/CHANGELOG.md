@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-20
+
+A single-page app has no margin around `body`, and a development warning names `accessible={false}` before it changes in 0.3.0. 0.3.0 is the next breaking release: `accessible={false}` gets its meaning from iOS and Android, and a `Text` in a row stops shrinking. See [View](https://rootnative.org/web/view/#props) and [Text](https://rootnative.org/web/text/#in-a-row).
+
 ### Added
 
 - **A development warning before `accessible={false}` changes in 0.3.0.** The prop is still ignored on the web. From 0.3.0, it gives the element no tab stop, no role, and no label, as on iOS and Android, and its children stay as they are. The warning prints once, for an element that 0.3.0 changes: one with a tab stop, a role, or a label, such as a `Pressable`. An explicit `tabIndex` or `focusable` keeps the tab stop. See [View](https://rootnative.org/web/view/#props).

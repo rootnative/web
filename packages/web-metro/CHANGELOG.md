@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-20
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.2.4`.** In that version, a single-page app has no margin around `body`, and a development warning names `accessible={false}` before it changes in 0.3.0. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ## [0.2.3] - 2026-12-17
 
 A React Native CLI app on React Native 0.89 can use the package, and the web build works when a package imports `Animated`.
