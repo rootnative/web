@@ -204,3 +204,21 @@ export const toDOMProps = (props: Input): DOMProps => {
 
   return out
 }
+
+// From 0.3.0, `accessible={false}` gives an element no tab stop, no role, and no label on the web,
+// as on iOS and Android, and its children stay as they are. Until then the prop is ignored. This
+// warns once where 0.3.0 changes the element: it has a tab stop, a role, or a label.
+export const warnAccessibleFalse = (
+  accessible: unknown,
+  domProps: DOMProps,
+  role: string | undefined,
+): void => {
+  if (accessible !== false) return
+  const tabIndex = domProps['tabIndex']
+  const tabStop = typeof tabIndex === 'number' && tabIndex >= 0
+  if (!tabStop && role === undefined && domProps['aria-label'] === undefined) return
+  warnOnce(
+    'accessible-false-0.3.0',
+    'accessible={false} is ignored on the web. From 0.3.0, it gives the element no tab stop, no role, and no label, as on iOS and Android; its children stay as they are. An explicit tabIndex or focusable keeps the tab stop. See https://rootnative.org/web/view/#props',
+  )
+}

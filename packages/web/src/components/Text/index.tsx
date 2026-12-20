@@ -12,7 +12,7 @@ import { attachResponder, useResponder } from '../../events/useResponder'
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
 import type { PressabilityConfig } from '../../events/press/types'
-import { toDOMProps } from '../../render/domProps'
+import { toDOMProps, warnAccessibleFalse } from '../../render/domProps'
 import { withHostMethods } from '../../render/hostMethods'
 import { resolveTag } from '../../render/resolveTag'
 import { withServerStyles } from '../../render/serverStyles'
@@ -235,6 +235,7 @@ export function Text(props: TextProps): ReactElement {
     if (onFocus !== undefined) domProps['onFocus'] = onFocus
     if (onBlur !== undefined) domProps['onBlur'] = onBlur
   }
+  warnAccessibleFalse(rest.accessible, domProps, role)
   domProps['className'] = className
   if (compiled.style !== undefined) domProps['style'] = compiled.style
   domProps['ref'] = element

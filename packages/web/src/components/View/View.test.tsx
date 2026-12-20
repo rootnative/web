@@ -734,3 +734,61 @@ describe('View with a style value past the cap of its property', () => {
     expect(getComputedStyle(first(container)).top).toBe('6050px')
   })
 })
+
+// Until 0.3.0, `accessible` is ignored on the web. 0.3.0 gives it the meaning it has on iOS and
+// Android: no tab stop, no role, and no label on the element. The warning tells a developer
+// before that, and only where the element changes.
+// The warnings about `accessible={false}` that a test prints.
+const watchWarnings = (): (() => string[]) => {
+  resetWarnings()
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  onTestFinished(() => warn.mockRestore())
+  return () =>
+    warn.mock.calls.map((call) => String(call[0])).filter((m) => m.includes('accessible={false}'))
+}
+
+describe('accessible={false} before 0.3.0', () => {
+  test('is ignored, and warns once where 0.3.0 changes the element', () => {
+    const warnings = watchWarnings()
+    const { container } = render(
+      <View>
+        <Pressable accessible={false} accessibilityLabel="Wire" onPress={() => {}} />
+        <Pressable accessible={false} onPress={() => {}} />
+      </View>,
+    )
+    const pressable = first(container).firstElementChild
+    expect(pressable?.getAttribute('tabindex')).toBe('0')
+    expect(pressable?.getAttribute('aria-label')).toBe('Wire')
+    expect(warnings()).toEqual([
+      expect.stringContaining(
+        'From 0.3.0, it gives the element no tab stop, no role, and no label',
+      ),
+    ])
+  })
+
+  test('warns for a Text that you can press', () => {
+    const warnings = watchWarnings()
+    render(
+      <Text accessible={false} onPress={() => {}}>
+        Link
+      </Text>,
+    )
+    expect(warnings()).toHaveLength(1)
+  })
+
+  test('warns for a view with a role', () => {
+    const warnings = watchWarnings()
+    render(<View accessible={false} accessibilityRole="button" />)
+    expect(warnings()).toHaveLength(1)
+  })
+
+  test('gives no warning for a view that 0.3.0 leaves as it is', () => {
+    const warnings = watchWarnings()
+    render(
+      <View accessible={false}>
+        <Text>Price</Text>
+      </View>,
+    )
+    expect(warnings()).toEqual([])
+  })
+})

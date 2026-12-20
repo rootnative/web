@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- **A development warning before `accessible={false}` changes in 0.3.0.** The prop is still ignored on the web. From 0.3.0, it gives the element no tab stop, no role, and no label, as on iOS and Android, and its children stay as they are. The warning prints once, for an element that 0.3.0 changes: one with a tab stop, a role, or a label, such as a `Pressable`. An explicit `tabIndex` or `focusable` keeps the tab stop. See [View](https://rootnative.org/web/view/#props).
+
 ### Fixed
 
 - **A single-page app gets the reset of the document, so `body` has no margin.** Before, only a server render (`getStyleElement`) and Expo's web `AppRegistry` (`createSheet`) wrote the reset sheet. An app that Expo starts from `expo/AppEntry.js`, or that calls `createRoot` itself, kept the 8 px margin of the browser: the app sat 8 px off the corner, and its bottom 8 px were cut off. Now the first style of a page in the browser writes `<style id="react-native-stylesheet">` first in `<head>` when the page has none, as react-native-web does when its style sheet starts. A page that has one keeps it.

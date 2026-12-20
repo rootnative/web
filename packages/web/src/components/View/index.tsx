@@ -2,7 +2,7 @@ import { createElement, useImperativeHandle, useRef, type ReactElement } from 'r
 
 import { usePanHost } from '../../events/panTouch'
 import { attachResponder, useResponder } from '../../events/useResponder'
-import { toDOMProps } from '../../render/domProps'
+import { toDOMProps, warnAccessibleFalse } from '../../render/domProps'
 import { withHostMethods } from '../../render/hostMethods'
 import { resolveTag } from '../../render/resolveTag'
 import { withServerStyles } from '../../render/serverStyles'
@@ -88,6 +88,7 @@ export function useViewElement(props: ViewProps, extraClassName?: string): React
   if (tag.length === 2 && tag[0] === 'h') delete domProps['aria-level']
   // A button submits its form by default. A React Native button never does.
   if (tag === 'button') domProps['type'] = 'button'
+  warnAccessibleFalse(rest.accessible, domProps, role)
   domProps['className'] = className
   if (compiled.style !== undefined) domProps['style'] = compiled.style
   domProps['ref'] = element
