@@ -2915,6 +2915,8 @@ With no size in the style and no `width` and `height` in the source, the image i
 
 The `src` and `srcSet` props work too, as on native.
 
+An SVG URL works, because the browser draws the `<img>`. On iOS and Android, React Native's `Image` can't show an SVG. There, use `SvgUri` from `react-native-svg`, or `expo-image`.
+
 ## Local images
 
 In a React Native app with no Expo, on [`@rootnative/web-metro`](https://rootnative.org/web/react-native-cli/), `require('./logo.png')` gives a number, as on native. Metro registers the image, and `Image` loads it from the URL that Metro gives:
