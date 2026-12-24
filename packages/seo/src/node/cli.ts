@@ -26,6 +26,10 @@ Options:
                     The default is <site-url>/sitemap.xml.
   --no-robots       Do not write robots.txt.
   --no-lang         Leave the lang of <html> as the shell wrote it.
+  --not-found-title <title>
+                    Write this title and a noindex into each +not-found.html
+                    of a static export that has no title. Give the full tab
+                    title. Expo SDK 58 writes no head for that page.
   -h, --help        Show this help.
 
 render starts expo serve on a server export, requests each route of
@@ -91,7 +95,7 @@ type Command = 'write' | 'render' | 'audit' | 'browse'
 // The flags of each command. Any other flag fails, so a flag on the wrong command isn't a silent
 // no-op.
 const FLAGS: Record<Command, readonly string[]> = {
-  write: ['site-url', 'sitemap', 'no-robots', 'no-lang'],
+  write: ['site-url', 'sitemap', 'no-robots', 'no-lang', 'not-found-title'],
   render: ['params', 'origin'],
   audit: ['site-url', 'ignore', 'strict', 'external'],
   browse: ['chrome', 'base-path', 'settle'],
@@ -152,6 +156,7 @@ export async function main(argv: string[], output: Output = console): Promise<nu
       siteUrl: values['site-url'],
       robots,
       lang: !values['no-lang'],
+      notFoundTitle: values['not-found-title'],
     })
     output.log(
       `[rootnative-seo] ${result.sitemap}: ${pages(result.urls.length)} under ${result.siteUrl}`,
@@ -179,6 +184,9 @@ export async function main(argv: string[], output: Output = console): Promise<nu
       for (const { file, lang } of result.langs) {
         output.log(`  ${file}: ${lang}`)
       }
+    }
+    for (const file of result.notFound) {
+      output.log(`[rootnative-seo] ${file} gets a title and noindex`)
     }
     return 0
   } catch (error) {
@@ -335,6 +343,7 @@ function parse(argv: string[]) {
       sitemap: { type: 'string', multiple: true },
       'no-robots': { type: 'boolean' },
       'no-lang': { type: 'boolean' },
+      'not-found-title': { type: 'string' },
       ignore: { type: 'string', multiple: true },
       strict: { type: 'boolean' },
       external: { type: 'string', multiple: true },

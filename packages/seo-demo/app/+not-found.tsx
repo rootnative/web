@@ -7,8 +7,8 @@ import { StyleSheet, View } from 'react-native'
 
 import { notFoundMeta, site } from '../src/pages'
 
-// A static export doesn't call this for `+not-found`, so the export check writes the head into
-// the file. A server export calls it.
+// A static export doesn't call this for `+not-found`, so `rootnative-seo --not-found-title`
+// writes the head into the file. A server export calls it.
 export function generateMetadata(): PageMetadata {
   return toMetadata(site, notFoundMeta)
 }

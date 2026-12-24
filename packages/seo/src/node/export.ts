@@ -4,7 +4,7 @@ import { languageOf, sameLanguage } from '../lang'
 import type { PageAlternate } from '../types'
 import { writeRobots, type RobotsOptions } from './robots'
 import { writeSitemap } from './sitemap'
-import { trimTrailingSlash } from './write'
+import { escapeXml, trimTrailingSlash } from './write'
 
 /** What a crawler reads from one exported HTML file. */
 export type ExportedPage = {
@@ -56,6 +56,14 @@ export type WriteSeoFilesOptions = {
    */
   lang?: boolean | undefined
   /**
+   * The full tab title for each `+not-found.html` of a static export that has
+   * no title. The page gets it with a `noindex`, because Expo does not call
+   * the `generateMetadata` of a not-found route in a static export. A page
+   * with a title is not changed, and a server export is not changed: the
+   * server renders that head.
+   */
+  notFoundTitle?: string | undefined
+  /**
    * The date of the last significant change of one page, for its `<lastmod>`:
    * `2026-12-25`, or a date-time with a time zone. It is called for each page
    * in the sitemap. `undefined` writes no `<lastmod>` for the page. Do not
@@ -77,6 +85,8 @@ export type SeoFilesResult = {
   skipped: { file: string; reason: SkipReason }[]
   /** Each page that got its own `lang` on `<html>`, with the language. */
   langs: { file: string; lang: string }[]
+  /** Each not-found page that got `notFoundTitle`. */
+  notFound: string[]
 }
 
 /**
@@ -90,6 +100,9 @@ const ROUTE_TEMPLATE = /\[[^\]]+\]/
 const TAG = /<(link|meta)\b([^>]*)>/gi
 const ATTRIBUTE = /([^\s=/]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g
 const HTML_TAG = /<html\b([^>]*)>/i
+const NOT_FOUND_FILE = /(^|\/)\+not-found\.html$/
+const TITLE_WITH_TEXT = /<title\b[^>]*>\s*[^<\s]/i
+const EMPTY_TITLE = /<title\b[^>]*>\s*<\/title>/gi
 /** The W3C date format of a sitemap: a date-time needs a time zone. */
 const LASTMOD = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/
 const LANG_ATTRIBUTE = /\slang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i
@@ -346,6 +359,9 @@ export function skipReason(
  * no attribute of it, so the German version of an English site says
  * `lang="en"` until this runs. `lang: false` skips the step.
  *
+ * `notFoundTitle` writes a title and `noindex` into each not-found page of a
+ * static export that has no title.
+ *
  * Throws when `lastmod` returns a value that is not a sitemap date, and when
  * no page can go in the sitemap, because an empty sitemap on a
  * live host fails with no other signal.
@@ -360,6 +376,11 @@ export async function writeSeoFiles(options: WriteSeoFilesOptions): Promise<SeoF
   const { filesDir } = layout
   const langs =
     options.lang === false || layout.server ? [] : await writePageLangs(layout.pagesDir, pages)
+
+  const notFound =
+    options.notFoundTitle === undefined || layout.server
+      ? []
+      : await writeNotFoundTitles(layout.pagesDir, pages, options.notFoundTitle)
 
   const home = pages.find((page) => page.route === '/')?.canonical
   if (!options.siteUrl && !home) {
@@ -416,7 +437,35 @@ export async function writeSeoFiles(options: WriteSeoFilesOptions): Promise<SeoF
     })
   }
 
-  return { siteUrl, sitemap, robots, urls, skipped, langs }
+  return { siteUrl, sitemap, robots, urls, skipped, langs, notFound }
+}
+
+/** Writes the head of each not-found page with no title, and returns those pages. */
+async function writeNotFoundTitles(
+  pagesDir: string,
+  pages: ExportedPage[],
+  title: string,
+): Promise<string[]> {
+  const text = title.trim()
+  if (!text) throw new Error('writeSeoFiles: `notFoundTitle` must not be empty.')
+  const written: string[] = []
+  for (const { file, noindex } of pages) {
+    if (!NOT_FOUND_FILE.test(file)) continue
+    const path = join(pagesDir, file)
+    const html = await readFile(path, 'utf8')
+    const end = html.search(/<\/head>/i)
+    if (end === -1) throw new Error(`writeSeoFiles: "${file}" has no </head> for the title.`)
+    const head = html.slice(0, end)
+    if (TITLE_WITH_TEXT.test(head)) continue
+    const robots = noindex ? '' : '<meta name="robots" content="noindex">'
+    await writeFile(
+      path,
+      `${head.replace(EMPTY_TITLE, '')}<title>${escapeXml(text)}</title>${robots}${html.slice(end)}`,
+      'utf8',
+    )
+    written.push(file)
+  }
+  return written
 }
 
 function checkedLastmod(date: string, file: string): string {

@@ -120,7 +120,7 @@ const SDK_58_HINT =
  * `generateMetadata` of a not-found route. A server renders that head.
  */
 const NOT_FOUND_HINT =
-  'On Expo SDK 58 and later, a static export writes no head for a not-found route: Expo does not call its `generateMetadata`. Write the head into the file after the export, for example with `headTagsHtml(toHeadTags(site, meta))`.'
+  'On Expo SDK 58 and later, a static export writes no head for a not-found route: Expo does not call its `generateMetadata`. Run `rootnative-seo <outDir> --not-found-title "Page not found"` before the audit.'
 const NOT_FOUND_FILE = /(^|\/)\+not-found\.html$/
 
 function headHint(page: AuditedPage, server: boolean): string {

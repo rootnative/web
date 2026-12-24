@@ -3,8 +3,8 @@ import { movie, webSite } from '@rootnative/seo/schema'
 
 import seo from './seo.json'
 
-// The export check reads the same file: it writes the head of the not-found page after the
-// export, because a static export doesn't call `generateMetadata` for `+not-found`.
+// The export check reads the same file: it gives `rootnative-seo` the title of the not-found
+// page, because a static export doesn't call `generateMetadata` for `+not-found`.
 export const site: Site = defineSite(seo.site)
 export const notFoundMeta: PageMeta = seo.notFound
 

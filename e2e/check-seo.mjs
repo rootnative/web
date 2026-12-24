@@ -3,9 +3,9 @@
 // both outputs of Expo.
 //
 // The static export (`dist/static`):
-// - the head of the not-found page goes into its file: a static export doesn't call
-//   `generateMetadata` for `+not-found`,
-// - `rootnative-seo <outDir>` writes the sitemap and `robots.txt`, and the `lang` of each page,
+// - `rootnative-seo <outDir>` writes the sitemap and `robots.txt`, the `lang` of each page, and
+//   the head of the not-found page: a static export doesn't call `generateMetadata` for
+//   `+not-found`,
 // - `rootnative-seo audit` passes each page: the title, the canonical link or `noindex`, one `h1`
 //   and one `main`, the `lang`, the `alt` of each image, the `hreflang` links, and the sitemap,
 // - `rootnative-seo browse` loads each page in headless Chrome with no exception, no
@@ -38,9 +38,7 @@ const fromApp = createRequire(join(appDir, 'package.json'))
 const seoDir = dirname(fromApp.resolve('@rootnative/seo/package.json'))
 const seoManifest = JSON.parse(readFileSync(join(seoDir, 'package.json'), 'utf8'))
 const seoBin = join(seoDir, seoManifest.bin['rootnative-seo'])
-const { defineSite, headTagsHtml, toHeadTags } = await import(
-  pathToFileURL(fromApp.resolve('@rootnative/seo')).href
-)
+const { defineSite } = await import(pathToFileURL(fromApp.resolve('@rootnative/seo')).href)
 const seo = JSON.parse(readFileSync(join(appDir, 'src', 'seo.json'), 'utf8'))
 
 const env = { ...process.env, CHROME_PATH: process.env.CHROME_PATH ?? chromium.executablePath() }
@@ -53,11 +51,8 @@ const exportApp = (script) =>
   })
 
 exportApp('export')
-const notFoundFile = join(staticDir, '+not-found.html')
-const notFoundHtml = readFileSync(notFoundFile, 'utf8')
-const notFoundHead = headTagsHtml(toHeadTags(defineSite(seo.site), seo.notFound))
-writeFileSync(notFoundFile, notFoundHtml.replace('</head>', `${notFoundHead}</head>`))
-cli('dist/static')
+const notFoundTitle = defineSite(seo.site).titleTemplate(seo.notFound.title)
+cli('dist/static', '--not-found-title', notFoundTitle)
 cli('audit', 'dist/static')
 cli('browse', 'dist/static')
 

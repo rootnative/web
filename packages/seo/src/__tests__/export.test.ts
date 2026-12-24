@@ -124,6 +124,50 @@ describe('readExport', () => {
 })
 
 describe('writeSeoFiles', () => {
+  it('writes notFoundTitle and noindex into each not-found page with no title', async () => {
+    const titled = page('<title data-rh="true">Gone</title>')
+    await writePages({
+      'index.html': page(canonical(`${SITE}/`)),
+      'draft.html': page(''),
+      '+not-found.html': page('<title data-rh="true"></title>'),
+      'blog/+not-found.html': page('<meta name="robots" content="noindex"/>'),
+      'shop/+not-found.html': titled,
+    })
+    const result = await writeSeoFiles({ outDir, notFoundTitle: ' $& <Lost> & found ' })
+    expect(result.notFound).toEqual(['+not-found.html', 'blog/+not-found.html'])
+
+    const root = await readFile(join(outDir, '+not-found.html'), 'utf8')
+    expect(root).toBe(
+      page('<title>$&amp; &lt;Lost&gt; &amp; found</title><meta name="robots" content="noindex">'),
+    )
+    const nested = await readFile(join(outDir, 'blog/+not-found.html'), 'utf8')
+    expect(nested.match(/<title>/g)).toHaveLength(1)
+    expect(nested.match(/noindex/g)).toHaveLength(1)
+    expect(await readFile(join(outDir, 'shop/+not-found.html'), 'utf8')).toBe(titled)
+    expect(await readFile(join(outDir, 'draft.html'), 'utf8')).toBe(page(''))
+
+    expect((await writeSeoFiles({ outDir, notFoundTitle: 'Again' })).notFound).toEqual([])
+  })
+
+  it('leaves the not-found page alone with no notFoundTitle and in a server export', async () => {
+    await writePages({
+      'index.html': page(canonical(`${SITE}/`)),
+      '+not-found.html': page(''),
+    })
+    expect((await writeSeoFiles({ outDir })).notFound).toEqual([])
+    expect(await readFile(join(outDir, '+not-found.html'), 'utf8')).toBe(page(''))
+    await expect(writeSeoFiles({ outDir, notFoundTitle: ' ' })).rejects.toThrow(/must not be empty/)
+
+    await writePages({
+      'server/_expo/routes.json': '{"htmlRoutes":[]}',
+      'client/_expo/static/js/web/entry.js': 'console.log(1)',
+      'rendered/index.html': page(canonical(`${SITE}/`)),
+      'rendered/+not-found.html': page(''),
+    })
+    expect((await writeSeoFiles({ outDir, notFoundTitle: 'Lost' })).notFound).toEqual([])
+    expect(await readFile(join(outDir, 'rendered/+not-found.html'), 'utf8')).toBe(page(''))
+  })
+
   it('writes the lastmod of each listed page that has a date', async () => {
     await writeExport()
     const asked: string[] = []
@@ -376,6 +420,16 @@ describe('rootnative-seo', () => {
     await rm(join(outDir, 'robots.txt'))
     expect(await main([outDir, '--no-robots'], capture().output)).toBe(0)
     await expect(readFile(join(outDir, 'robots.txt'))).rejects.toThrow()
+  })
+
+  it('writes the head of the not-found page with --not-found-title', async () => {
+    await writeExport()
+    const run = capture()
+    expect(await main([outDir, '--not-found-title', 'Page not found'], run.output)).toBe(0)
+    expect(run.lines).toContain('[rootnative-seo] +not-found.html gets a title and noindex')
+    expect(await readFile(join(outDir, '+not-found.html'), 'utf8')).toContain(
+      '<title>Page not found</title>',
+    )
   })
 
   it('prints the usage and fails with no folder', async () => {

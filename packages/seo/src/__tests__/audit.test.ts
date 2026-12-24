@@ -104,7 +104,7 @@ describe('auditExport', () => {
       ['blog/+not-found.html', 'canonical'],
     ])
     for (const { message } of statics.problems) {
-      expect(message).toContain('headTagsHtml(toHeadTags(site, meta))')
+      expect(message).toContain('--not-found-title')
       expect(message).not.toContain('must also export')
     }
 
