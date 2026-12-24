@@ -3,10 +3,12 @@ import {
   breadcrumbList,
   event,
   faqPage,
+  itemList,
   movie,
   organization,
   person,
   product,
+  softwareApplication,
   webSite,
 } from '../schema'
 
@@ -105,6 +107,18 @@ describe('every builder', () => {
       description: 'd',
     }),
     faqPage([{ question: 'Q?', answer: 'A.' }]),
+    softwareApplication({
+      name: 'Trek',
+      url: 'https://x.y/app',
+      type: 'MobileApplication',
+      image: 'https://x.y/app.png',
+      description: 'd',
+      applicationCategory: 'TravelApplication',
+      operatingSystem: ['iOS', 'Android'],
+      offers: { price: 0 },
+      aggregateRating: { ratingValue: 4.6, ratingCount: 12 },
+    }),
+    itemList({ name: 'Films', items: ['https://x.y/m/1', ' ', 'https://x.y/m/2'] }),
   ]
 
   const minimal = [
@@ -124,6 +138,8 @@ describe('every builder', () => {
     person({ name: 'Ann', url: 'https://x.y/ann', birthPlace: ' ' }),
     event({ name: 'Premiere', url: 'https://x.y/e', startDate: '2026-11-01' }),
     faqPage([{ question: 'Q?', answer: 'A.' }]),
+    softwareApplication({ name: 'Trek', url: 'https://x.y/app', operatingSystem: [] }),
+    itemList({ items: ['https://x.y/m/1'] }),
   ]
 
   it.each([...full, ...minimal].map((item) => [item['@type'], item]))(
@@ -209,6 +225,63 @@ describe('every builder', () => {
         },
       ],
     })
+  })
+
+  it('writes a free app with a price of 0 and no currency', () => {
+    expect(full[9]).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'MobileApplication',
+      name: 'Trek',
+      url: 'https://x.y/app',
+      image: 'https://x.y/app.png',
+      description: 'd',
+      applicationCategory: 'TravelApplication',
+      operatingSystem: 'iOS, Android',
+      offers: { '@type': 'Offer', price: '0' },
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: 4.6,
+        ratingCount: 12,
+        bestRating: 5,
+        worstRating: 1,
+      },
+    })
+    expect(minimal[9]).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'SoftwareApplication',
+      name: 'Trek',
+      url: 'https://x.y/app',
+    })
+  })
+
+  it('lists URLs with positions from 1, and skips an empty one', () => {
+    expect(full[10]).toEqual({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Films',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, url: 'https://x.y/m/1' },
+        { '@type': 'ListItem', position: 2, url: 'https://x.y/m/2' },
+      ],
+    })
+  })
+
+  it('lists the objects of other builders with no second @context', () => {
+    const app = softwareApplication({ name: 'Trek', url: 'https://x.y/app' })
+    const own = { '@type': 'SoftwareSourceCode', name: 'trek', codeRepository: '' }
+    expect(itemList({ items: [app, own] }).itemListElement).toEqual([
+      {
+        '@type': 'ListItem',
+        position: 1,
+        item: { '@type': 'SoftwareApplication', name: 'Trek', url: 'https://x.y/app' },
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        item: { '@type': 'SoftwareSourceCode', name: 'trek' },
+      },
+    ])
+    expect(app['@context']).toBe('https://schema.org')
   })
 
   it('leaves out the fields a minimal input does not give', () => {

@@ -1,16 +1,7 @@
 import type { JsonLd } from '../types'
 import { jsonLd, thing } from './compact'
+import { offerRef, type OfferInput } from './offer'
 import { aggregateRating, type RatingInput } from './rating'
-
-export type OfferInput = {
-  price: number | string
-  /** ISO 4217 code, for example `USD`. */
-  priceCurrency: string
-  /** A schema.org `ItemAvailability` name, for example `InStock`. */
-  availability?:
-    'InStock' | 'OutOfStock' | 'PreOrder' | 'Discontinued' | 'LimitedAvailability' | undefined
-  url?: string | undefined
-}
 
 export type ProductInput = {
   name: string
@@ -31,16 +22,7 @@ export function product(input: ProductInput): JsonLd {
     description: input.description,
     sku: input.sku,
     brand: input.brand ? thing('Brand', { name: input.brand }) : undefined,
-    offers: input.offers
-      ? thing('Offer', {
-          price: String(input.offers.price),
-          priceCurrency: input.offers.priceCurrency,
-          availability: input.offers.availability
-            ? `https://schema.org/${input.offers.availability}`
-            : undefined,
-          url: input.offers.url,
-        })
-      : undefined,
+    offers: offerRef(input.offers),
     aggregateRating: aggregateRating(input.aggregateRating),
   })
 }

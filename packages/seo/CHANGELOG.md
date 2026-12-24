@@ -10,6 +10,7 @@ The package releases with `@rootnative/web`, at the version of that release. A r
 
 - **`writeSeoFiles` takes `lastmod`, a function that gives the date of each page.** The date goes in the sitemap as `<lastmod>`, which Google uses when it's accurate. Return a date such as `2026-12-25`, a date-time with a time zone, or `undefined` for no date. A value in another format throws. The `rootnative-seo` command still writes no dates. See [Dates in the sitemap](https://rootnative.org/web/seo/checklist/#dates-in-the-sitemap).
 
+- **`@rootnative/seo/schema` has `softwareApplication` and `itemList`.** `softwareApplication` describes an app, with its category, its operating systems, its price, and its rating; `{ price: 0 }` is a free app. `itemList` takes the page URLs of the items, or the objects of other builders, and sets the positions. See [JSON-LD](https://rootnative.org/web/seo/checklist/#6-json-ld).
 - **`rootnative-seo --not-found-title <title>` writes the head of the not-found page.** From Expo SDK 58, a static export doesn't call the `generateMetadata` of `+not-found`, so the page has no title and no `noindex`, and `rootnative-seo audit` fails it. The flag writes both into each `+not-found.html` that has no title. Give the full tab title. In code, pass `notFoundTitle` to `writeSeoFiles`. See [the checklist](https://rootnative.org/web/seo/checklist/#4-robots-and-sitemap).
 
 ### Changed

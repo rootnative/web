@@ -595,19 +595,50 @@ From Expo SDK 58 the static export writes no `PageHead` tag into the head,
 and the `Metadata` of `generateMetadata` has no field for JSON-LD. A crawler
 reads JSON-LD in the body too.
 
-| Builder          | Schema type                                                      |
-| ---------------- | ---------------------------------------------------------------- |
-| `webSite`        | `WebSite`, with a `SearchAction` when `searchUrlTemplate` is set |
-| `breadcrumbList` | `BreadcrumbList`                                                 |
-| `organization`   | `Organization`                                                   |
-| `article`        | `Article`                                                        |
-| `product`        | `Product`, with `Offer`, `Brand`, and `AggregateRating`          |
-| `movie`          | `Movie`, with the duration as ISO 8601                           |
-| `person`         | `Person`                                                         |
-| `event`          | `Event`                                                          |
-| `faqPage`        | `FAQPage`                                                        |
+| Builder               | Schema type                                                                                         |
+| --------------------- | --------------------------------------------------------------------------------------------------- |
+| `webSite`             | `WebSite`, with a `SearchAction` when `searchUrlTemplate` is set                                    |
+| `breadcrumbList`      | `BreadcrumbList`                                                                                    |
+| `organization`        | `Organization`                                                                                      |
+| `article`             | `Article`                                                                                           |
+| `product`             | `Product`, with `Offer`, `Brand`, and `AggregateRating`                                             |
+| `movie`               | `Movie`, with the duration as ISO 8601                                                              |
+| `person`              | `Person`                                                                                            |
+| `event`               | `Event`                                                                                             |
+| `faqPage`             | `FAQPage`                                                                                           |
+| `softwareApplication` | `SoftwareApplication`, `MobileApplication`, or `WebApplication`, with `Offer` and `AggregateRating` |
+| `itemList`            | `ItemList`, from page URLs or from the objects of other builders                                    |
 
 A rating with no votes is left out. A duration of `0` is left out.
+
+This page describes a free app and lists the pages of its films:
+
+```tsx
+import { itemList, softwareApplication } from '@rootnative/seo/schema'
+
+const jsonLd = [
+  softwareApplication({
+    name: 'Trek',
+    url: 'https://example.com',
+    type: 'MobileApplication',
+    applicationCategory: 'EntertainmentApplication',
+    operatingSystem: ['iOS', 'Android'],
+    offers: { price: 0 },
+    aggregateRating: { ratingValue: 4.6, ratingCount: 120 },
+  }),
+  itemList({
+    items: ['https://example.com/movies/1', 'https://example.com/movies/2'],
+  }),
+]
+```
+
+- Google shows an app as a rich result only with a price and a rating
+  ([Software app](https://developers.google.com/search/docs/appearance/structured-data/software-app)).
+  Write a rating only when the page shows it.
+- Google shows a list as a carousel only for `Course`, `Movie`, `Recipe`, and
+  `Restaurant` pages, with two or more of one type
+  ([Carousel](https://developers.google.com/search/docs/appearance/structured-data/carousel)).
+  Other lists still name the items.
 
 ## 7. Bundle and preconnect
 

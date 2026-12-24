@@ -89,6 +89,8 @@ Each returns a \`JsonLd\` with \`@context: 'https://schema.org'\` and \`@type\` 
 - \`person({ name, url, image?, description?, birthDate?, deathDate?, birthPlace?, jobTitle?, sameAs? })\` — \`birthPlace\` as \`Place\`.
 - \`event({ name, url, startDate, endDate?, location?, image?, description? })\` — \`location\` is a string or \`{ name, address? }\`, as \`Place\`.
 - \`faqPage(questions: { question, answer }[])\` — \`Question\` + \`Answer\` under \`mainEntity\`.
+- \`softwareApplication({ name, url, type?, image?, description?, applicationCategory?, operatingSystem?, offers?, aggregateRating? })\` — \`type\` is \`SoftwareApplication\` (default), \`MobileApplication\`, or \`WebApplication\`. \`operatingSystem\` is a string or a list, joined with a comma. \`offers\` is the \`offers\` of \`product\` with an optional \`priceCurrency\`: \`{ price: 0 }\` for a free app. Google shows a rich result only with \`offers\` and an \`aggregateRating\`.
+- \`itemList({ name?, items })\` — \`items\` is a list of page URLs, or a list of schema.org objects, from the builders or your own. Each becomes a \`ListItem\` with \`position\` from 1, and an object loses its own \`@context\`. Google shows a carousel only for \`Course\`, \`Movie\`, \`Recipe\`, and \`Restaurant\`, with two items or more of one type.
 - \`RatingInput\`: \`{ ratingValue, ratingCount?, reviewCount?, bestRating? (5), worstRating? (1) }\`. A rating with no count is left out.
 
 ## \`@rootnative/seo/react\` — peers: react \`${SEO_REACT}\`, react-native \`${SEO_RN}\`
