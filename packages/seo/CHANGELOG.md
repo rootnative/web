@@ -6,6 +6,10 @@ The package releases with `@rootnative/web`, at the version of that release. A r
 
 ## [Unreleased]
 
+### Changed
+
+- **An error in the options of `rootnative-seo` prints the message and one line that points to `--help`.** Before, the full help followed each message, so in a CI log the message was far above the end of the output. `--help`, and a call with no folder, still print the full help.
+
 ## [0.3.0] - 2026-12-20
 
 No change in this package. A breaking release of `@rootnative/web` always includes it.

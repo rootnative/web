@@ -70,6 +70,8 @@ Browse options:
                      default is the path of the canonical link of index.html.
   --settle <ms>      How long to listen after the load event. The default is 750.`
 
+const HELP_HINT = 'Run rootnative-seo --help for the options.'
+
 const REASONS: Record<SkipReason, string> = {
   'special-route': 'a special route (+, _, or the host 404 page)',
   'route-template': 'a dynamic route template',
@@ -110,7 +112,7 @@ export async function main(argv: string[], output: Output = console): Promise<nu
   try {
     parsed = parse(argv)
   } catch (error) {
-    output.error(`${(error as Error).message}\n\n${USAGE}`)
+    output.error(`${(error as Error).message}\n${HELP_HINT}`)
     return 1
   }
   const { values, positionals } = parsed
@@ -134,7 +136,7 @@ export async function main(argv: string[], output: Output = console): Promise<nu
     const owners = (Object.keys(FLAGS) as Command[])
       .filter((other) => FLAGS[other].includes(misplaced))
       .map((other) => COMMAND_NAMES[other])
-    output.error(`--${misplaced} applies to ${owners.join(' and ')} only.\n\n${USAGE}`)
+    output.error(`--${misplaced} applies to ${owners.join(' and ')} only.\n${HELP_HINT}`)
     return 1
   }
 
@@ -244,7 +246,7 @@ async function runAudit(
   const unknown = ignore.filter((rule) => !AUDIT_RULES.includes(rule as AuditRule))
   if (unknown.length) {
     output.error(
-      `Unknown rule ${unknown.map((rule) => `"${rule}"`).join(', ')}. The rules are ${AUDIT_RULES.join(', ')}.\n\n${USAGE}`,
+      `Unknown rule ${unknown.map((rule) => `"${rule}"`).join(', ')}. The rules are ${AUDIT_RULES.join(', ')}.\n${HELP_HINT}`,
     )
     return 1
   }
@@ -291,7 +293,7 @@ async function runBrowse(
 ): Promise<number> {
   const settle = values.settle === undefined ? undefined : Number(values.settle)
   if (settle !== undefined && !(settle >= 0)) {
-    output.error(`--settle takes a number of milliseconds.\n\n${USAGE}`)
+    output.error(`--settle takes a number of milliseconds.\n${HELP_HINT}`)
     return 1
   }
   try {

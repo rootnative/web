@@ -348,14 +348,24 @@ describe('rootnative-seo', () => {
     await expect(readFile(join(outDir, 'robots.txt'))).rejects.toThrow()
   })
 
-  it('prints the usage and fails with no folder or an unknown option', async () => {
+  it('prints the usage and fails with no folder', async () => {
     const none = capture()
     expect(await main([], none.output)).toBe(1)
     expect(none.errors.join('\n')).toContain('Usage: rootnative-seo')
+  })
 
-    const unknown = capture()
-    expect(await main([outDir, '--siteurl', SITE], unknown.output)).toBe(1)
-    expect(unknown.errors.join('\n')).toContain('Usage: rootnative-seo')
+  it.each([
+    ['an unknown option', ['dist', '--siteurl', SITE], '--siteurl'],
+    ['an option of another command', ['audit', 'dist', '--sitemap', SITE], '--sitemap applies to'],
+    ['an unknown rule', ['audit', 'dist', '--ignore', 'h2'], 'Unknown rule "h2"'],
+    ['a value that is not a number', ['browse', 'dist', '--settle', 'x'], '--settle takes'],
+  ])('ends the error for %s with a pointer to --help, not the usage', async (_, argv, message) => {
+    const run = capture()
+    expect(await main(argv, run.output)).toBe(1)
+    const text = run.errors.join('\n')
+    expect(text).toContain(message)
+    expect(text).not.toContain('Usage: rootnative-seo')
+    expect(text.split('\n').at(-1)).toBe('Run rootnative-seo --help for the options.')
   })
 
   it('prints the usage with --help', async () => {
