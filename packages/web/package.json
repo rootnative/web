@@ -50,7 +50,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@react-native/normalize-colors": "0.88.1"
+    "@react-native/normalize-colors": "^0.88.1"
   },
   "peerDependencies": {
     "react": "^19.0.0",

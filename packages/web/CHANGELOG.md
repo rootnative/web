@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- **An app on React Native 0.88.2 bundles one copy of `@react-native/normalize-colors`.** This package pinned version 0.88.1, so the app got that copy next to the one of React Native, about 3 KB after gzip. The dependency is now `^0.88.1`, which takes the version of the app. If your lockfile keeps 0.88.1, dedupe it.
+
 ## [0.3.0] - 2026-12-20
 
 A breaking release, with two changes that make the web match iOS and Android: `accessible={false}`, and a `Text` in a row. 0.2.4 announced both. Each "Breaking:" entry says how to update your code.
