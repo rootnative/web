@@ -226,7 +226,7 @@ importers:
   e2e:
     devDependencies:
       '@react-native/normalize-colors':
-        specifier: 0.88.1
+        specifier: ^0.88.1
         version: 0.88.1
       '@types/d3-scale-chromatic':
         specifier: 3.1.0
