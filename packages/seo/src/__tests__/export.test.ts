@@ -124,6 +124,36 @@ describe('readExport', () => {
 })
 
 describe('writeSeoFiles', () => {
+  it('writes the lastmod of each listed page that has a date', async () => {
+    await writeExport()
+    const asked: string[] = []
+    const result = await writeSeoFiles({
+      outDir,
+      lastmod: async ({ file, route }) => {
+        asked.push(file)
+        if (route === '/about') return '2026-12-01'
+        if (route === '/items/42') return '2026-12-02T09:30:00+05:30'
+        return undefined
+      },
+    })
+    expect(asked).toEqual(['about.html', 'blog/index.html', 'index.html', 'items/42.html'])
+    const xml = await readFile(result.sitemap, 'utf8')
+    expect(xml).toContain(`<loc>${SITE}/about</loc>\n    <lastmod>2026-12-01</lastmod>`)
+    expect(xml).toContain('<lastmod>2026-12-02T09:30:00+05:30</lastmod>')
+    expect(xml.match(/<lastmod>/g)).toHaveLength(2)
+  })
+
+  it.each(['', '25/12/2026', '2026-13-01', '2026-12-25T09:30:00', 'Fri Dec 25 2026'])(
+    'throws on the lastmod "%s" and writes no sitemap',
+    async (date) => {
+      await writeExport()
+      await expect(writeSeoFiles({ outDir, lastmod: () => date })).rejects.toThrow(
+        /`lastmod` returned .* for "about.html"/,
+      )
+      await expect(readFile(join(outDir, 'sitemap.xml'))).rejects.toThrow()
+    },
+  )
+
   it('lists each canonical link once and skips every other page with a reason', async () => {
     await writeExport()
     const result = await writeSeoFiles({ outDir })

@@ -444,12 +444,50 @@ another deploy owns the file.
 `writeSeoFiles` from `@rootnative/seo/node` does the same in a script, and
 `readExport` returns the pages for a URL list of your own.
 
-Each sitemap entry holds `<loc>` only. Google ignores `<changefreq>` and
+The command writes `<loc>` and the language versions of each page. Google ignores `<changefreq>` and
 `<priority>`
 ([Google Search Central](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)),
-and an export doesn't know when a page last changed, so the command writes
-no `<lastmod>` either. A deploy script that set these values can drop them
-when it moves to `rootnative-seo`.
+so a deploy script that set these two can drop them when it moves to
+`rootnative-seo`.
+
+### Dates in the sitemap
+
+An export doesn't know when a page last changed, so the command writes no
+`<lastmod>`. Google uses the date only when it's accurate: the last change of
+the main content, the structured data, or the links of the page. If your app
+knows that date, call `writeSeoFiles` in a script in place of the command, and
+pass `lastmod`. This script reads the dates from git:
+
+```js title="scripts/seo.mjs"
+import { execFileSync } from 'node:child_process'
+import { writeSeoFiles } from '@rootnative/seo/node'
+
+const git = (...args) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+
+if (git('rev-parse', '--is-shallow-repository') === 'true') {
+  throw new Error('The dates need the full git history.')
+}
+
+// The files that make each page: the route, its components, and its data.
+const sources = {
+  '/': ['app/index.tsx', 'components/home'],
+  '/about': ['app/about.tsx', 'components/about'],
+}
+
+await writeSeoFiles({
+  outDir: 'dist',
+  lastmod: ({ route }) =>
+    sources[route] && (git('log', '-1', '--format=%cI', '--', ...sources[route]) || undefined),
+})
+```
+
+- List each file that changes what the page shows. The date of the route file
+  alone stays old when a component changes.
+- In a shallow clone, each file gets the date of the last commit.
+  `actions/checkout` makes one by default: set `fetch-depth: 0`.
+- For a page from a database or a CMS, return the date of its record.
+- Return `undefined` for a page with no known date. Don't return the time of
+  the export.
 
 ## 5. Headings and `alt`
 

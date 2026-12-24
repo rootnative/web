@@ -55,6 +55,14 @@ export type WriteSeoFilesOptions = {
    * time, and the page sets its `lang` after hydration.
    */
   lang?: boolean | undefined
+  /**
+   * The date of the last significant change of one page, for its `<lastmod>`:
+   * `2026-12-25`, or a date-time with a time zone. It is called for each page
+   * in the sitemap. `undefined` writes no `<lastmod>` for the page. Do not
+   * return the time of the export: a search engine ignores dates that are not
+   * accurate.
+   */
+  lastmod?: ((page: ExportedPage) => string | undefined | Promise<string | undefined>) | undefined
 }
 
 export type SeoFilesResult = {
@@ -82,6 +90,8 @@ const ROUTE_TEMPLATE = /\[[^\]]+\]/
 const TAG = /<(link|meta)\b([^>]*)>/gi
 const ATTRIBUTE = /([^\s=/]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g
 const HTML_TAG = /<html\b([^>]*)>/i
+/** The W3C date format of a sitemap: a date-time needs a time zone. */
+const LASTMOD = /^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/
 const LANG_ATTRIBUTE = /\slang\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/i
 
 export function decodeEntities(text: string): string {
@@ -327,7 +337,7 @@ export function skipReason(
  * under the site and the page has no `noindex`. The sitemap then lists the
  * address each page declares, and a route the export did not write is never
  * listed. A page with `hreflang` links gets the same links as `xhtml:link`
- * entries.
+ * entries, and a page that `lastmod` has a date for gets a `<lastmod>`.
  *
  * Also sets `lang` on `<html>` in each page of a static export whose own
  * language, from its `hreflang` link to itself or else its `og:locale`, is
@@ -336,7 +346,8 @@ export function skipReason(
  * no attribute of it, so the German version of an English site says
  * `lang="en"` until this runs. `lang: false` skips the step.
  *
- * Throws when no page can go in the sitemap, because an empty sitemap on a
+ * Throws when `lastmod` returns a value that is not a sitemap date, and when
+ * no page can go in the sitemap, because an empty sitemap on a
  * live host fails with no other signal.
  */
 export async function writeSeoFiles(options: WriteSeoFilesOptions): Promise<SeoFilesResult> {
@@ -360,6 +371,7 @@ export async function writeSeoFiles(options: WriteSeoFilesOptions): Promise<SeoF
 
   const listed = new Set<string>()
   const alternates = new Map<string, PageAlternate[]>()
+  const dates = new Map<string, string>()
   const skipped: SeoFilesResult['skipped'] = []
   for (const page of pages) {
     const reason = skipReason(page, siteUrl, listed)
@@ -368,6 +380,10 @@ export async function writeSeoFiles(options: WriteSeoFilesOptions): Promise<SeoF
       listed.add(page.canonical)
       if (page.alternates.length > 0) {
         alternates.set(page.canonical, page.alternates)
+      }
+      const date = await options.lastmod?.(page)
+      if (date !== undefined) {
+        dates.set(page.canonical, checkedLastmod(date, page.file))
       }
     }
   }
@@ -383,7 +399,11 @@ export async function writeSeoFiles(options: WriteSeoFilesOptions): Promise<SeoF
   const sitemap = await writeSitemap({
     outDir: filesDir,
     siteUrl,
-    urls: urls.map((loc) => ({ loc, alternates: alternates.get(loc) })),
+    urls: urls.map((loc) => ({
+      loc,
+      lastmod: dates.get(loc),
+      alternates: alternates.get(loc),
+    })),
   })
 
   let robots: string | undefined
@@ -397,6 +417,15 @@ export async function writeSeoFiles(options: WriteSeoFilesOptions): Promise<SeoF
   }
 
   return { siteUrl, sitemap, robots, urls, skipped, langs }
+}
+
+function checkedLastmod(date: string, file: string): string {
+  if (!LASTMOD.test(date) || Number.isNaN(Date.parse(date))) {
+    throw new Error(
+      `writeSeoFiles: \`lastmod\` returned "${date}" for "${file}". Return a date such as 2026-12-25, or a date-time with a time zone such as 2026-12-25T09:30:00Z.`,
+    )
+  }
+  return date
 }
 
 /**
