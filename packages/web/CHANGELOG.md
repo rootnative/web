@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-29
+
+`TextInput`, `Image` and `ImageBackground` take the `pointerEvents` prop, and a development warning names two props that the web doesn't support. An app on React Native 0.88.2 bundles one copy of `@react-native/normalize-colors`, not two.
+
 ### Added
 
 - **`TextInput`, `Image` and `ImageBackground` take the `pointerEvents` prop, as on native.** Before, the web dropped it with no warning, so a field with `pointerEvents="none"` inside a `Pressable` took the click. `pointerEvents` in `style` worked, and still does.

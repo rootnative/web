@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-29
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.3.1`.** In that version, `TextInput`, `Image` and `ImageBackground` take the `pointerEvents` prop, and an app on React Native 0.88.2 bundles one copy of `@react-native/normalize-colors`. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ## [0.3.0] - 2026-12-20
 
 ### Changed
