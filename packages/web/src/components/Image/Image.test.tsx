@@ -652,3 +652,19 @@ describe('Image', () => {
     })
   })
 })
+
+describe('Image pointerEvents', () => {
+  test('none lets the press through to the element behind the image, as on native', () => {
+    const size = { width: 40, height: 40 }
+    const { container } = render(
+      <div data-testid="row">
+        <Image pointerEvents="none" source={{ uri: png(1, 1) }} style={size} />
+        <Image source={{ uri: png(1, 1) }} style={size} />
+      </div>,
+    )
+    const row = container.firstElementChild as HTMLElement
+    const { left, top } = row.getBoundingClientRect()
+    expect(document.elementFromPoint(left + 20, top + 20)).toBe(row)
+    expect(document.elementFromPoint(left + 20, top + 60)).not.toBe(row)
+  })
+})

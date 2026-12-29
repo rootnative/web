@@ -4,6 +4,11 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- **`TextInput`, `Image` and `ImageBackground` take the `pointerEvents` prop, as on native.** Before, the web dropped it with no warning, so a field with `pointerEvents="none"` inside a `Pressable` took the click. `pointerEvents` in `style` worked, and still does.
+- **A development warning for `adjustsFontSizeToFit` and `accessibilityLanguage`.** The web doesn't support them. The warning says what to use, and it prints one time for each prop. The Status page lists each prop that has no effect; before, it said that there were none.
+
 ### Fixed
 
 - **An app on React Native 0.88.2 bundles one copy of `@react-native/normalize-colors`.** This package pinned version 0.88.1, so the app got that copy next to the one of React Native, about 3 KB after gzip. The dependency is now `^0.88.1`, which takes the version of the app. If your lockfile keeps 0.88.1, dedupe it.

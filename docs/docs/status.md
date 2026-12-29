@@ -28,7 +28,17 @@ The latest release is [`0.3.0`](https://www.npmjs.com/package/@rootnative/web) o
 
 ## Props that don't work yet
 
-None. Each prop that React Native has on each platform works, except two that the web drops on purpose: `accessibilityActions` and `onAccessibilityAction`. See [Accessibility props](/semantic-html#accessibility-props).
+The web drops these props of React Native:
+
+| Prop                                       | Where                                                        | Use on the web                            |
+| ------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------- |
+| `adjustsFontSizeToFit`, `minimumFontScale` | [`Text`](/text)                                              | A smaller `fontSize`, or `numberOfLines`. |
+| `hitSlop`                                  | Each component that isn't pressable, such as [`View`](/view) | `hitSlop` on a [`Pressable`](/pressable). |
+| `accessibilityLanguage` (iOS)              | Each component except [`Button`](/button)                    | `lang` on the [`Text`](/text).            |
+
+In development, `adjustsFontSizeToFit` and `accessibilityLanguage` log a warning.
+
+The web also drops `accessibilityActions` and `onAccessibilityAction` on purpose. See [Accessibility props](/semantic-html#accessibility-props). A prop for one platform or for a TV, such as `shouldRasterizeIOS`, has no effect.
 
 ## Out of scope
 

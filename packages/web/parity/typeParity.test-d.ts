@@ -144,7 +144,6 @@ type ImageGaps =
   | 'focusable'
   | 'internal_analyticTag'
   | 'onPartialLoad'
-  | 'pointerEvents'
   | 'resizeMultiplier'
   | 'tabIndex'
 
@@ -167,7 +166,6 @@ type TextInputGaps =
   | 'inputAccessoryViewButtonLabel'
   | 'inputAccessoryViewID'
   | 'lineBreakModeIOS'
-  | 'pointerEvents'
   | 'selectionHandleColor'
   | 'tabIndex'
 

@@ -25,7 +25,13 @@ import { resolveRole } from '../../render/resolveTag'
 import { withServerStyles } from '../../render/serverStyles'
 import { useElementLayout } from '../../render/useElementLayout'
 import { colorSuffix, toCSSColor } from '../../style/color'
-import { compileReset, compileStyleProps, flattenStyle, joinClassNames } from '../../style/compile'
+import {
+  compileReset,
+  compileStyleProps,
+  flattenStyle,
+  joinClassNames,
+  pointerEventsStyle,
+} from '../../style/compile'
 import { fontScaleStyle, scaledDefault } from '../../style/fontScale'
 import type { StyleRegistry } from '../../style/registry'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
@@ -186,6 +192,7 @@ function TextInputComponent(props: TextInputProps): ReactElement {
     onSubmitEditing: _onSubmitEditing,
     placeholder,
     placeholderTextColor,
+    pointerEvents,
     readOnly,
     ref,
     returnKeyType,
@@ -425,6 +432,7 @@ function TextInputComponent(props: TextInputProps): ReactElement {
       flat,
       colorStyle,
       fontScaleStyle(allowFontScaling ?? true, maxFontSizeMultiplier, defaultFontSize),
+      pointerEvents === undefined ? undefined : pointerEventsStyle[pointerEvents],
     ],
     registry,
   )

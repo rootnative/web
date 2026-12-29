@@ -89,6 +89,7 @@ export interface TextInputProps
   id?: string | undefined
   nativeID?: string | undefined
   testID?: string | undefined
+  pointerEvents?: 'auto' | 'none' | 'box-none' | 'box-only' | undefined
   value?: string | undefined
   defaultValue?: string | undefined
   placeholder?: string | undefined

@@ -398,6 +398,29 @@ describe('View', () => {
       warn.mockRestore()
     })
 
+    test('a native prop with no support warns once and says what to use', () => {
+      resetWarnings()
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      onTestFinished(() => warn.mockRestore())
+      const fit: object = { adjustsFontSizeToFit: true, minimumFontScale: 0.5 }
+      const noFit: object = { adjustsFontSizeToFit: false }
+      const language: object = { accessibilityLanguage: 'fr' }
+
+      render(<Text {...noFit}>a</Text>)
+      expect(warn).not.toHaveBeenCalled()
+
+      render(
+        <View {...language}>
+          <Text {...fit}>a</Text>
+          <Text {...fit}>b</Text>
+        </View>,
+      )
+      expect(warn.mock.calls.map((call) => String(call[0]))).toEqual([
+        expect.stringMatching(/accessibilityLanguage .*Set `lang` on the Text.*#props-that-dont/),
+        expect.stringMatching(/adjustsFontSizeToFit .*Set a smaller fontSize.*#props-that-dont/),
+      ])
+    })
+
     test('a prop that the package drops on purpose gives no warning', () => {
       resetWarnings()
       const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
@@ -406,6 +429,8 @@ describe('View', () => {
         onAccessibilityAction: () => {},
         renderToHardwareTextureAndroid: true,
         shouldRasterizeIOS: true,
+        // The buttons of Gesture Handler always send it.
+        hitSlop: { top: 10, right: 10, bottom: 10, left: 10 },
       }
       render(<View {...libraryProps} />)
       expect(warn).not.toHaveBeenCalled()

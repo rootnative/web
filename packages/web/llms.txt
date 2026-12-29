@@ -437,7 +437,7 @@ View
   scroll ask onResponderTerminationRequest first). A view with
   onMoveShouldSetResponder holds a
   one-finger touch until it decides, unless something scrolls along the move.
-  hitSlop on a View does nothing. A view with panHandlers and responder props
+  hitSlop on a View does nothing: put it on a Pressable. A view with panHandlers and responder props
   uses the panHandlers, with a development warning.
 - The responder props also work on Image, ScrollView (not
   onStartShouldSetResponder(Capture), onResponderTerminationRequest, or

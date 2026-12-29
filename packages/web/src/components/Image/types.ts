@@ -72,6 +72,7 @@ export interface ImageProps
   fadeDuration?: number | undefined
   progressiveRenderingEnabled?: boolean | undefined
   loadingIndicatorSource?: ImageURISource | number | undefined
+  pointerEvents?: 'auto' | 'none' | 'box-none' | 'box-only' | undefined
   style?: StyleProp<ImageStyle> | undefined
   ref?: Ref<ImageInstance> | undefined
   id?: string | undefined

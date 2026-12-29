@@ -22,6 +22,7 @@ import {
   compileStyleProps,
   flattenStyle,
   joinClassNames,
+  pointerEventsStyle,
 } from '../../style/compile'
 import { useStyleRegistry } from '../../style/StyleRegistryContext'
 import { hasDOM } from '../../utils/env'
@@ -192,6 +193,7 @@ function ImageComponent(props: ImageProps): ReactElement {
     srcSet,
     style,
     tintColor: tintColorProp,
+    pointerEvents,
     width,
     // Native only.
     fadeDuration: _fadeDuration,
@@ -338,7 +340,8 @@ function ImageComponent(props: ImageProps): ReactElement {
     width: userBoxStyle['width'] ?? width ?? resolved.width,
     height: userBoxStyle['height'] ?? height ?? resolved.height,
   }
-  const compiledBox = compileStyleProps([sizeStyle, userBoxStyle], registry)
+  const pointerStyle = pointerEvents === undefined ? undefined : pointerEventsStyle[pointerEvents]
+  const compiledBox = compileStyleProps([sizeStyle, userBoxStyle, pointerStyle], registry)
   const boxClassName = joinClassNames(
     compileReset('rn-image', boxStyle, registry),
     compiledBox.className,

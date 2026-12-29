@@ -526,3 +526,23 @@ describe('TextInput font scaling', () => {
     expect(sizes[3]).toBeCloseTo(22, 5)
   })
 })
+
+// The element that takes a press inside the box of `element`.
+const hit = (element: HTMLElement | undefined): Element | null => {
+  const { left, top } = (element as HTMLElement).getBoundingClientRect()
+  return document.elementFromPoint(left + 20, top + 20)
+}
+
+describe('TextInput pointerEvents', () => {
+  test('none lets the press through to the element behind the field, as on native', () => {
+    const { container } = render(
+      <View testID="row" style={{ width: 200 }}>
+        <TextInput pointerEvents="none" style={{ height: 40 }} />
+        <TextInput pointerEvents="auto" style={{ height: 40 }} />
+      </View>,
+    )
+    const [off, on] = Array.from(container.querySelectorAll('input'))
+    expect(hit(off)?.getAttribute('data-testid')).toBe('row')
+    expect(hit(on)).toBe(on)
+  })
+})

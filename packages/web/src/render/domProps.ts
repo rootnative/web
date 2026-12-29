@@ -82,24 +82,35 @@ const rnwAccessibilityToAria: ReadonlyMap<string, string> = new Map([
   ['accessibilityColumnSpan', 'aria-colspan'],
 ])
 
-// React Native has these props on each platform, and this package doesn't support them yet. The
-// warning tells the developer why a callback does nothing. Remove a name when its prop works.
-// `accessibilityActions` and `onAccessibilityAction` aren't here: the types accept them, and the
-// web drops them on purpose. Libraries send them for the native screen readers and handle the
-// keys of the web on their own, so the app can't act on a warning.
-const unsupportedProps: ReadonlySet<string> = new Set<string>()
+// React Native has these props, and this package doesn't support them yet. The value is what an
+// app can use on the web, for the warning. Remove a name when its prop works, and keep the table
+// of the Status page in the docs the same.
+//
+// Two groups aren't here, because libraries send them and the app can't act on a warning:
+// - `accessibilityActions` and `onAccessibilityAction`. The types accept them, and the web drops
+//   them on purpose. Libraries handle the keys of the web on their own.
+// - `hitSlop` of a component that isn't pressable. Gesture Handler sends it to a `View` for each
+//   of its buttons, and handles it on its own.
+const unsupportedProps: ReadonlyMap<string, string> = new Map([
+  ['accessibilityLanguage', 'Set `lang` on the Text.'],
+  ['adjustsFontSizeToFit', 'Set a smaller fontSize, or numberOfLines.'],
+])
 
-const warnDropped = (name: string): void => {
+const warnDropped = (name: string, value: unknown): void => {
   const aria = rnwAccessibilityToAria.get(name)
   if (aria !== undefined) {
     warnOnce(
       `rnw-prop-${name}`,
       `${name} is a react-native-web prop. React Native doesn't have it, so it's dropped. Use ${aria}. See https://rootnative.org/web/from-react-native-web/#changes-you-make`,
     )
-  } else if (unsupportedProps.has(name)) {
+    return
+  }
+  const instead = unsupportedProps.get(name)
+  // A value such as `false` asks for nothing, so nothing is lost.
+  if (instead !== undefined && Boolean(value)) {
     warnOnce(
       `unsupported-prop-${name}`,
-      `${name} doesn't work on the web yet, so it's dropped. See https://rootnative.org/web/status/#props-that-dont-work-yet`,
+      `${name} doesn't work on the web yet, so it's dropped. ${instead} See https://rootnative.org/web/status/#props-that-dont-work-yet`,
     )
   }
 }
@@ -133,7 +144,7 @@ export const toDOMProps = (props: Input): DOMProps => {
     ) {
       out[name] = value
     } else {
-      warnDropped(name)
+      warnDropped(name, value)
     }
   }
 
