@@ -16,8 +16,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const pagesDir = join(root, 'docs', 'docs')
 const site = 'https://rootnative.org/web/'
 
-// sidebars.ts is TypeScript, and Node 22 can't import it without a flag. So read it as text: with
-// the imports, types, and labels removed, each quoted string left is a page id.
+// Reads sidebars.ts as text: with the imports, types, and labels removed, each quoted string left
+// is a page id.
 function readSidebarIds() {
   const source = readFileSync(join(root, 'docs', 'sidebars.ts'), 'utf8')
     .split('\n')
