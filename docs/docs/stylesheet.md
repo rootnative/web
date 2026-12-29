@@ -24,5 +24,20 @@ const styles = StyleSheet.create({
 | `StyleSheet.compose(a, b)`             | `[a, b]` when both are set, else the one that is set.                                                                          |
 | `StyleSheet.absoluteFill`              | `{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }`, frozen.                                                      |
 | `StyleSheet.absoluteFillObject`        | The same object. Spread it into a style to add more properties.                                                                |
-| `StyleSheet.hairlineWidth`             | `1`. The browser draws one CSS pixel at device resolution, so a thinner value isn't needed.                                    |
+| `StyleSheet.hairlineWidth`             | `1` on each screen. See [Thin lines](#thin-lines).                                                                             |
 | `StyleSheet.unstable_supportsMinWidth` | `true`. Web only: a style can have the [`unstable_minWidth`](/styles#window-width) key. React Native doesn't have this member. |
+
+## Thin lines
+
+On native, `hairlineWidth` depends on the density of the screen, and is about one device pixel. On the web it's always `1`, as in react-native-web. On a 2x screen, that's 2 device pixels. It doesn't follow the density, for two reasons:
+
+- The server doesn't know the density, and the browser must render the same styles as the [server](/server-rendering).
+- A `View` with a `height` below 1 can disappear: some browsers round it to 0.
+
+For the thinnest line, use a border of `0.5`. A browser draws each border with at least one device pixel, so this line is one device pixel on a 1x, a 2x, and a 3x screen:
+
+```tsx
+const styles = StyleSheet.create({
+  row: { borderBottomWidth: 0.5, borderBottomColor: '#ccc' },
+})
+```

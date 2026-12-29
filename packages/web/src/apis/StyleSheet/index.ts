@@ -61,7 +61,8 @@ export const StyleSheet: {
 } = Object.freeze({
   absoluteFill: Object.freeze(absoluteFillObject),
   absoluteFillObject,
-  // One CSS pixel. The browser draws it at device resolution, so a 0.5px value is not needed.
+  // Not `1 / PixelRatio.get()`: the server doesn't know the density, and Firefox and WebKit can
+  // round a `height` below 1 px to 0. react-native-web has the same value.
   hairlineWidth: 1,
   create,
   flatten,

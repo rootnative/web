@@ -848,8 +848,9 @@ StatusBar
   Vite plugin puts 'web' in place of each Platform.OS read at build time.
   Platform.select keeps its code.
 - StyleSheet: create, flatten, compose, absoluteFill, absoluteFillObject.
-  hairlineWidth is 1. unstable_supportsMinWidth is true (web only, see
-  Styles).
+  hairlineWidth is 1 on each screen, so 2 device px on a 2x screen. For a line
+  of one device px, use a border width of 0.5, not a height: a height below 1
+  can round to 0. unstable_supportsMinWidth is true (web only, see Styles).
 - Dimensions: window is innerWidth and innerHeight. screen is the display.
   scale is devicePixelRatio. fontScale is the root font size divided by 16.
   get('window' | 'screen'). addEventListener('change', fn) returns
