@@ -80,8 +80,10 @@
   min-width: 0;
 }
 
+/* No `display` here: the server sends the light and the dark image, and the
+   theme hides one of them with `display: none`. A `display` in this rule
+   shows both until the page hydrates, and the page then moves up. */
 .heroMark {
-  display: block;
   width: 56px;
   height: 56px;
   margin-bottom: 24px;
