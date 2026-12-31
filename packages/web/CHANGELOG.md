@@ -10,6 +10,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Fixed
 
+- **A long press on a link holds when the mouse moves a little.** On a `Pressable` or a `Text` with `href`, a small mouse move during the press started a drag of the link. The browser then canceled the pointer, so `onLongPress` and `onPress` didn't fire. With `onLongPress`, the press now blocks that drag, as it blocks the context menu. A link with no `onLongPress` keeps its drag.
 - **A value that moves no longer fills the style cache when its style object also has two related keys, such as `left` and `right`.** Each new value added entries to the cache. Past 10,000 entries, the cache started again, and the styles of the whole app compiled again.
 
 ## [0.3.1] - 2026-12-29

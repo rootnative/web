@@ -71,6 +71,12 @@ const key = (element: Element, type: 'keydown' | 'keyup', name: string, repeat =
   )
 }
 
+const dragStart = (element: Element): DragEvent => {
+  const drag = new DragEvent('dragstart', { bubbles: true, cancelable: true })
+  element.dispatchEvent(drag)
+  return drag
+}
+
 const recordEvents = <K extends keyof DocumentEventMap>(type: K): DocumentEventMap[K][] => {
   const events: DocumentEventMap[K][] = []
   const listener = (event: DocumentEventMap[K]): void => {
@@ -286,6 +292,23 @@ describe('usePressability', () => {
       const menu = new MouseEvent('contextmenu', { bubbles: true, cancelable: true })
       element.dispatchEvent(menu)
       expect(menu.defaultPrevented).toBe(true)
+    })
+
+    test('blocks the drag of a link during the press', () => {
+      render(<Target role="link" href="#drag" config={{ onLongPress: vi.fn() }} />)
+      const element = byTestId()
+      expect(dragStart(element).defaultPrevented).toBe(false)
+      pointer(element, 'pointerdown', 10, 10, 'mouse')
+      expect(dragStart(element).defaultPrevented).toBe(true)
+      pointer(element, 'pointerup', 10, 10, 'mouse')
+      expect(dragStart(element).defaultPrevented).toBe(false)
+    })
+
+    test('without onLongPress, a link keeps its drag', () => {
+      render(<Target role="link" href="#drag" config={{ onPress: vi.fn() }} />)
+      const element = byTestId()
+      pointer(element, 'pointerdown', 10, 10, 'mouse')
+      expect(dragStart(element).defaultPrevented).toBe(false)
     })
   })
 

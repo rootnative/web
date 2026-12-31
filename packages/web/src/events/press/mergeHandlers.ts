@@ -6,6 +6,7 @@ import type { PressabilityEventHandlers } from './types'
 const sharedHandlers = [
   'onClick',
   'onContextMenu',
+  'onDragStart',
   'onKeyDown',
   'onKeyUp',
   'onPointerCancel',

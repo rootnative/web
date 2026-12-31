@@ -371,6 +371,13 @@ export class Pressability {
       onContextMenu: (event) => {
         if (this.pointerId !== null && this.config.onLongPress != null) event.preventDefault()
       },
+
+      // A mouse that moves during a press on a link starts a drag of the link, and the browser
+      // then cancels the pointer. A long press owns that gesture too. With no `onLongPress`, the
+      // link keeps its drag.
+      onDragStart: (event) => {
+        if (this.pointerId !== null && this.config.onLongPress != null) event.preventDefault()
+      },
     }
   }
 

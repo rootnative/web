@@ -1,4 +1,5 @@
 import type {
+  DragEvent as ReactDragEvent,
   FocusEvent as ReactFocusEvent,
   KeyboardEvent as ReactKeyboardEvent,
   MouseEvent as ReactMouseEvent,
@@ -50,6 +51,7 @@ export type PressabilityEventHandlers = Readonly<{
   onBlur: (event: ReactFocusEvent<HTMLElement>) => void
   onClick: (event: ReactMouseEvent<HTMLElement>) => void
   onContextMenu: (event: ReactMouseEvent<HTMLElement>) => void
+  onDragStart: (event: ReactDragEvent<HTMLElement>) => void
   onFocus: (event: ReactFocusEvent<HTMLElement>) => void
   onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => void
   onKeyUp: (event: ReactKeyboardEvent<HTMLElement>) => void
