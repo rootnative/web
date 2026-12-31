@@ -197,7 +197,7 @@ applies withRootNative, and jest.config.js the Jest map, only when it is
 react-native-web. React Native CLI: keep the old web bundler next to
 @rootnative/web-metro, and deploy either build. Vite: rootnative() for
 'rootnative', the old config with its alias for the rest. Stages: make the
-changes (they work on react-native-web 0.21 too, but its Pressable,
+changes (they work on react-native-web too, but its Pressable,
 TouchableOpacity, and TouchableHighlight ignore aria-disabled: use disabled),
 merge the switch, check the app on 'rootnative', make 'rootnative' the
 default (go back with WEB_RUNTIME=react-native-web), then remove
@@ -205,11 +205,11 @@ react-native-web, the switch, and the workarounds. While both stay, check each w
 Space onKeyDown with no preventDefault() presses two times there.
 Change: flat accessibility props (accessibilityDisabled) to
 aria-* props; CheckBox, Picker, ProgressBar (not React Native APIs) to a
-library; @expo/html-elements to View and Text with a role; Jest (see Expo).
+library (react-native-web 0.22 removed both too); @expo/html-elements to View and Text with a role; Jest (see Expo).
 Remove web-only workarounds, because these work here and not in
-react-native-web 0.21: Space presses a Pressable of any role (an app
-onKeyDown that presses on Space must call preventDefault(), or onPress fires
-two times); Alert.alert shows a dialog; Keyboard events fire and
+react-native-web: Space presses a Pressable of any role (0.21: only a button;
+0.22: also a checkbox, a radio, a switch, and a tab; an app onKeyDown that
+presses on Space must call preventDefault(), or onPress fires two times); Alert.alert shows a dialog; Keyboard events fire and
 KeyboardAvoidingView moves; snapToInterval and snapToOffsets snap (with a
 finger, a pen, or the wheel, the browser's own scroll snap stops the scroll on
 a snap offset); onScrollBeginDrag, onScrollEndDrag, and the momentum events

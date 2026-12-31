@@ -28,7 +28,7 @@ A web runtime for React Native apps, in place of react-native-web. You write `re
 
 ## Why
 
-[react-native-web](https://github.com/necolas/react-native-web) tracks React Native and stops there. This project starts from the browser and asks a different question: what does a React Native app need to be a good web app?
+[react-native-web](https://github.com/react/react-native-web) brings the React Native APIs to the browser. This project starts from the browser and asks a different question: what does a React Native app need to be a good web app?
 
 - **Parity first.** Every `react-native` export that ships behaves as it does on iOS and Android.
 - **Web second, behind the same API.** Semantic HTML, SEO, server rendering, DOM events, logical CSS properties, and the browser features that native doesn't have.

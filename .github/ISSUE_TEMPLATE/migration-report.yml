@@ -43,6 +43,7 @@ body:
     attributes:
       label: Before the move
       options:
+        - react-native-web 0.22
         - react-native-web 0.21
         - An older react-native-web
         - The app had no web build
