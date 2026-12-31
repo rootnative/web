@@ -3050,6 +3050,8 @@ An image that fails to load leaves the box empty, as on native. The `<img>` hide
 
 With a static export or a server render, the `<img>` is in the HTML. The browser requests the image before your JavaScript loads, and React adds a preload link for it to the `<head>`. That's good for the largest image of the first screen, the Largest Contentful Paint (LCP) element. On a slow network, the other images share the bandwidth with your JavaScript, so the page becomes interactive later.
 
+The preload links also cost time before the first paint. React writes one link for each image URL that isn't lazy, at the start of the `<head>`. A page with many such images paints its first content later, on a fast network too.
+
 Give each image the hint that fits it:
 
 | Image                                                              | Props                                                                                   |
