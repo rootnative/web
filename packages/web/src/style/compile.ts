@@ -1,4 +1,4 @@
-import { boxPointerEventsClass, compileEntries, NO_STYLE } from './compileEntries'
+import { boxPointerEventsClass, compileEntries, fillTemplate, NO_STYLE } from './compileEntries'
 import { assignWithMinWidth, hasMinWidth, splitByWidth } from './minWidth'
 import { getStyleRegistry, type StyleRegistry } from './registry'
 import { resolveStyle } from './resolveStyle'
@@ -98,14 +98,19 @@ export const compileStyle = (
 
 // The `className` and the `style` of the element of a component. The result of one style is one
 // frozen object while the cache has it, so React sees the same `style` on each render. A style
-// with an object that isn't frozen usually compiles each entry on its own (`compileEntries`).
+// with an object that isn't frozen usually compiles each entry on its own (`compileEntries`). When
+// only values in the `style` attribute differ from an earlier style, a template gives the rest.
 export const compileStyleProps = (
   style: StyleProp<object>,
   registry: StyleRegistry = getStyleRegistry(),
 ): CompiledStyle => {
   if (isNoStyle(style)) return NO_STYLE
-  const known = foundLeaf(style, registry)?.compiled
-  if (known !== undefined) return known
+  const leaf = foundLeaf(style, registry)
+  if (leaf?.compiled !== undefined) return leaf.compiled
+  if (leaf?.template !== undefined) {
+    const filled = fillTemplate(leaf.template)
+    if (filled !== undefined) return filled
+  }
   return compileEntries(style, registry) ?? compileFlattened(style, registry)
 }
 

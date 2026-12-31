@@ -4,6 +4,14 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Changed
+
+- **A style with a value that moves renders faster.** Past the cap of 64 values, only the values in the `style` attribute differ between two renders. The runtime now keeps the rest of the result, and resolves only those values. Before, it merged all the declarations and joined the class names again on each render. In a test that updates the style of 243 elements on each render, an update takes about 24 % less time than in 0.3.1. The CSS is the same.
+
+### Fixed
+
+- **A value that moves no longer fills the style cache when its style object also has two related keys, such as `left` and `right`.** Each new value added entries to the cache. Past 10,000 entries, the cache started again, and the styles of the whole app compiled again.
+
 ## [0.3.1] - 2026-12-29
 
 `TextInput`, `Image` and `ImageBackground` take the `pointerEvents` prop, and a development warning names two props that the web doesn't support. An app on React Native 0.88.2 bundles one copy of `@react-native/normalize-colors`, not two.

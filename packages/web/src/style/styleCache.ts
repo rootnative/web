@@ -1,23 +1,38 @@
 import { getLeftAndRightSwap } from './direction'
 import type { StyleRegistry } from './registry'
-import type { CompiledStyle, FlatStyle, StyleProp } from './types'
+import type { CompiledStyle, CSSDeclarations, FlatStyle, StyleProp } from './types'
+
+// The result of a style with values that move: all but those values. `moving` has the CSS
+// properties of each moving step on the path, in order, or `undefined` for a step that a later
+// entry overrides.
+export type StyleTemplate = {
+  readonly className: string
+  readonly inline: Readonly<CSSDeclarations> | undefined
+  readonly moving: ReadonlyArray<readonly string[] | undefined>
+}
 
 // A path through the cache. A frozen object, as from StyleSheet.create, is one step by identity.
 // Any other object is one step for each of its declarations, by name and value: a component
 // that makes a new style object on each render still makes the same declarations. The classes
 // of a node are the classes of the steps on its path, flattened in that order.
+// A declaration whose value moves on each render is a step by name only, and the node at the end
+// of such a path has a template.
 export type CacheNode = {
   classes: string | undefined
   compiled: CompiledStyle | undefined
+  template: StyleTemplate | undefined
   frozen: WeakMap<FlatStyle, CacheNode> | undefined
   values: Map<string, Map<unknown, CacheNode>> | undefined
+  moving: Map<string, CacheNode> | undefined
 }
 
 const newNode = (): CacheNode => ({
   classes: undefined,
   compiled: undefined,
+  template: undefined,
   frozen: undefined,
   values: undefined,
+  moving: undefined,
 })
 
 // The cache of one registry, and the number of its properties past the cap when it started.
@@ -42,14 +57,55 @@ const rootOf = (registry: StyleRegistry, make: boolean): CacheNode | undefined =
   return node
 }
 
-// A value that changes on each render, such as an animated width, makes a new node each time.
-// Past this number of such nodes, the cache starts again.
+// Past this number of nodes for a value or a moving key, the cache starts again.
 export const MAX_VALUE_NODES = 10_000
 let valueNodes = 0
 
+const frozenStep = (node: CacheNode, entry: FlatStyle): CacheNode => {
+  const frozen = (node.frozen ??= new WeakMap())
+  let next = frozen.get(entry)
+  if (next === undefined) {
+    next = newNode()
+    frozen.set(entry, next)
+  }
+  return next
+}
+
+const valueStep = (node: CacheNode, name: string, value: unknown): CacheNode => {
+  const values = (node.values ??= new Map())
+  let byValue = values.get(name)
+  if (byValue === undefined) {
+    byValue = new Map()
+    values.set(name, byValue)
+  }
+  let next = byValue.get(value)
+  if (next === undefined) {
+    next = newNode()
+    byValue.set(value, next)
+    valueNodes += 1
+  }
+  return next
+}
+
+const movingStep = (node: CacheNode, name: string): CacheNode => {
+  const moving = (node.moving ??= new Map())
+  let next = moving.get(name)
+  if (next === undefined) {
+    next = newNode()
+    moving.set(name, next)
+    valueNodes += 1
+  }
+  return next
+}
+
+// The name and the value of each moving step of the last `foundLeaf`, one after the other. One
+// list for all calls, because each style of each render looks up here.
+export const movedValues: unknown[] = []
+
 // The node at the end of the path of `style`, from `node`. Undefined for a style with no path:
 // a value that isn't a primitive, such as a transform, or an entry that isn't an object. With
-// `make` false, also undefined for a step that the cache doesn't have.
+// `make` false, a value that the cache doesn't have can take the moving step of its key, and the
+// result is undefined for a style with a step that the cache doesn't have.
 const walk = (style: StyleProp<object>, node: CacheNode, make: boolean): CacheNode | undefined => {
   if (style === null || style === undefined || style === false || style === '') return node
   if (Array.isArray(style)) {
@@ -64,56 +120,87 @@ const walk = (style: StyleProp<object>, node: CacheNode, make: boolean): CacheNo
   if (typeof style !== 'object') return undefined
 
   if (Object.isFrozen(style)) {
-    let next = node.frozen?.get(style as FlatStyle)
-    if (next === undefined) {
-      if (!make) return undefined
-      const frozen = (node.frozen ??= new WeakMap())
-      next = newNode()
-      frozen.set(style as FlatStyle, next)
-    }
-    return next
+    return make ? frozenStep(node, style as FlatStyle) : node.frozen?.get(style as FlatStyle)
   }
 
   let current = node
   for (const name in style) {
     if (!Object.prototype.hasOwnProperty.call(style, name)) continue
     const value = (style as FlatStyle)[name]
-    const type = typeof value
-    if ((type === 'object' && value !== null) || type === 'function') return undefined
-    let byValue = current.values?.get(name)
-    let next = byValue?.get(value)
+    if (make) {
+      if (!isPrimitive(value)) return undefined
+      current = valueStep(current, name, value)
+      continue
+    }
+    // No node has the step of an object, so the lookup of one finds nothing.
+    let next = current.values?.get(name)?.get(value)
     if (next === undefined) {
-      if (!make) return undefined
-      const values = (current.values ??= new Map())
-      if (byValue === undefined) {
-        byValue = new Map()
-        values.set(name, byValue)
-      }
-      next = newNode()
-      byValue.set(value, next)
-      valueNodes += 1
+      next = current.moving?.get(name)
+      if (next === undefined) return undefined
+      movedValues.push(name, value)
     }
     current = next
   }
   return current
 }
 
+export const isPrimitive = (value: unknown): boolean =>
+  value === null || (typeof value !== 'object' && typeof value !== 'function')
+
+const startAgainPastLimit = (): void => {
+  if (valueNodes <= MAX_VALUE_NODES) return
+  caches = [new WeakMap(), new WeakMap()]
+  valueNodes = 0
+}
+
 export const leafOf = (
   style: StyleProp<object>,
   registry: StyleRegistry,
 ): CacheNode | undefined => {
-  if (valueNodes > MAX_VALUE_NODES) {
-    caches = [new WeakMap(), new WeakMap()]
-    valueNodes = 0
-  }
+  startAgainPastLimit()
   return walk(style, rootOf(registry, true) as CacheNode, true)
 }
 
-// As `leafOf`, but it makes no node: undefined for a style that the cache doesn't have yet.
+/** A declaration of an entry that isn't frozen, whose value moves. */
+export type MovingKey = { readonly entry: FlatStyle; readonly name: string }
+
+// Stores the template of a style. `entries` are its objects, in order, and `keys` are the
+// declarations that move, in the same order. Each other value is a primitive.
+export const storeTemplate = (
+  entries: readonly FlatStyle[],
+  keys: readonly MovingKey[],
+  template: StyleTemplate,
+  registry: StyleRegistry,
+): void => {
+  startAgainPastLimit()
+  let node = rootOf(registry, true) as CacheNode
+  let index = 0
+  for (const entry of entries) {
+    if (Object.isFrozen(entry)) {
+      node = frozenStep(node, entry)
+      continue
+    }
+    for (const name in entry) {
+      if (!Object.prototype.hasOwnProperty.call(entry, name)) continue
+      const key = keys[index]
+      if (key?.entry === entry && key.name === name) {
+        node = movingStep(node, name)
+        index += 1
+      } else {
+        node = valueStep(node, name, entry[name])
+      }
+    }
+  }
+  node.template = template
+}
+
+// As `leafOf`, but it makes no node: undefined for a style that the cache doesn't have yet. The
+// values that move are in `movedValues`.
 export const foundLeaf = (
   style: StyleProp<object>,
   registry: StyleRegistry,
 ): CacheNode | undefined => {
+  movedValues.length = 0
   const root = rootOf(registry, false)
   return root === undefined ? undefined : walk(style, root, false)
 }

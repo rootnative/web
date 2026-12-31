@@ -3,7 +3,14 @@ import { type FontScale, fontScaleOf, scaledLength } from './fontScale'
 import { MIN_WIDTH_KEY } from './minWidth'
 import { MAX_VALUES_OF_PROPERTY, type StyleRegistry } from './registry'
 import { resolveDeclaration, resolveEntry } from './resolveStyle'
-import { leafOf } from './styleCache'
+import {
+  isPrimitive,
+  leafOf,
+  movedValues,
+  type MovingKey,
+  storeTemplate,
+  type StyleTemplate,
+} from './styleCache'
 import type { CompiledStyle, CSSDeclarations, FlatStyle, StyleProp } from './types'
 
 export const NO_STYLE: CompiledStyle = Object.freeze({ className: '', style: undefined })
@@ -90,6 +97,8 @@ type Caches = {
   readonly declarations: Map<string, Map<unknown, readonly Declaration[]>>
   readonly scaled: Map<FontScale, Map<string, Map<unknown, readonly Declaration[]>>>
   readonly baseFontSize: Map<FontScale, Declaration>
+  // The values of each key that compiled together with another key of its group.
+  readonly together: Map<string, Set<unknown>>
 }
 
 // One set of caches for each value of the left and right swap, because the CSS differs.
@@ -105,6 +114,7 @@ const cachesOf = (registry: StyleRegistry): Caches => {
       declarations: new Map(),
       scaled: new Map(),
       baseFontSize: new Map(),
+      together: new Map(),
     }
     byRegistry.set(registry, caches)
   }
@@ -203,8 +213,7 @@ const cachedDeclaration = (
   caches: Caches,
   registry: StyleRegistry,
 ): readonly Declaration[] | undefined => {
-  const type = typeof value
-  if ((type === 'object' && value !== null) || type === 'function') return undefined
+  if (!isPrimitive(value)) return undefined
   let byName = caches.declarations
   if (fontScale !== undefined && (name === 'fontSize' || name === 'lineHeight')) {
     let scaled = caches.scaled.get(fontScale)
@@ -228,9 +237,24 @@ const cachedDeclaration = (
   return declarations
 }
 
+// The limit of `cachedDeclaration`, for a key that compiles together with another key of its group.
+const isKnownTogether = (name: string, value: unknown, caches: Caches): boolean => {
+  if (!isPrimitive(value)) return false
+  let values = caches.together.get(name)
+  if (values === undefined) {
+    values = new Set()
+    caches.together.set(name, values)
+  }
+  if (values.has(value)) return true
+  if (values.size >= MAX_VALUES_OF_PROPERTY) return false
+  values.add(value)
+  return true
+}
+
 // Once a value of a property got no rule because of the cap, each value of it in an object that
-// isn't frozen goes into the `style` attribute, also a value that has a class. So an element whose value moves stays in the
-// attribute, and its `class` doesn't change on each render. A frozen entry keeps its classes.
+// isn't frozen goes into the `style` attribute, also a value that has a class. So an element whose
+// value moves stays in the attribute, and its `class` doesn't change on each render. A frozen
+// entry keeps its classes.
 const plainDeclarations = (
   declarations: readonly Declaration[],
   registry: StyleRegistry,
@@ -279,14 +303,70 @@ const collect = (style: StyleProp<object>, out: FlatStyle[]): boolean => {
   return true
 }
 
+type Moving = MovingKey & { readonly declarations: readonly Declaration[] }
+
+const storeMoving = (
+  entries: readonly FlatStyle[],
+  moving: readonly Moving[],
+  merged: ReadonlyMap<string, Declaration>,
+  className: string,
+  registry: StyleRegistry,
+): void => {
+  const moved = new Set<Declaration>()
+  const properties = moving.map(({ declarations }) => {
+    const own = declarations.filter((one) => merged.get(one.property) === one)
+    for (const one of own) moved.add(one)
+    return own.length === 0 ? undefined : own.map(({ property }) => property)
+  })
+  if (moved.size === 0) return
+  let inline: CSSDeclarations | undefined
+  for (const declaration of merged.values()) {
+    if (declaration.className !== undefined || moved.has(declaration)) continue
+    ;(inline ??= {})[declaration.property] = declaration.value as string
+  }
+  storeTemplate(entries, moving, { className, inline, moving: properties }, registry)
+}
+
+// The CSS of these keys depends on more than their own value, or the value picks the properties.
+const NEVER_MOVING = new Set(['fontSize', 'lineHeight', 'pointerEvents', 'resizeMode'])
+
+// True when each value of this key goes into the `style` attribute, so only the value differs
+// between two renders.
+const canMove = (name: string, declarations: readonly Declaration[]): boolean =>
+  !NEVER_MOVING.has(name) &&
+  declarations.length > 0 &&
+  declarations.every(({ value, className }) => value !== undefined && className === undefined)
+
+/**
+ * The result of a template with the values in `movedValues`. `undefined` when one of them gives no
+ * CSS, for example a color that doesn't parse: then the style has other declarations.
+ */
+export const fillTemplate = (template: StyleTemplate): CompiledStyle | undefined => {
+  const style: CSSDeclarations = template.inline === undefined ? {} : { ...template.inline }
+  for (let index = 0; index < template.moving.length; index += 1) {
+    const properties = template.moving[index]
+    if (properties === undefined) continue
+    resolveDeclaration(
+      movedValues[index * 2] as string,
+      movedValues[index * 2 + 1],
+      undefined,
+      style,
+    )
+    for (const property of properties) if (style[property] === undefined) return undefined
+  }
+  return { className: template.className, style }
+}
+
 /**
  * The `className` and the `style` of a style with at least one object that isn't frozen, which
  * the cache of `compileStyleProps` doesn't have yet. Each entry compiles on its own: a frozen
  * entry once, and each declaration of another object from a cache of its key and value. Then a
  * later entry wins for each CSS property, as in `Object.assign`. The result goes into the cache
  * when each key and value came from the cache of its key, so a value that moves on each render
- * doesn't make the cache grow. `undefined` when only the flattened style gives the result: each
- * entry is frozen, a key group is in two entries, or a width range.
+ * doesn't make the cache grow. When each other value goes into the `style` attribute, the cache
+ * gets a template, and the next render only fills in those values. `undefined` when only the
+ * flattened style gives the result: each entry is frozen, a key group is in two entries, or a width
+ * range.
  */
 export const compileEntries = (
   style: StyleProp<object>,
@@ -301,7 +381,9 @@ export const compileEntries = (
 
   const caches = cachesOf(registry)
   const parts: Array<readonly Declaration[]> = []
+  const moving: Moving[] = []
   let cached = true
+  let canTemplate = true
   let seen = 0
   let pointerEvents: unknown
 
@@ -316,44 +398,44 @@ export const compileEntries = (
     }
 
     let groups = 0
-    // Two keys of one group in this object: only the whole object gives their result.
-    let whole = false
+    // The groups with two keys in this object: only the keys together give their result.
+    let shared = 0
     for (const name in entry) {
       if (!Object.prototype.hasOwnProperty.call(entry, name)) continue
       if (name === MIN_WIDTH_KEY) return undefined
       const group = groupOf.get(name)
       if (group === undefined) continue
       if ((seen & group) !== 0) return undefined
-      if ((groups & group) !== 0) whole = true
+      shared |= groups & group
       groups |= group
     }
     if ((groups & POINTER_EVENTS_GROUP) !== 0) pointerEvents = entry['pointerEvents']
     seen |= groups
 
-    if (whole) {
-      const declarations: Declaration[] = []
-      for (const name in entry) {
-        if (!Object.prototype.hasOwnProperty.call(entry, name)) continue
-        if (!groupOf.has(name) && (entry[name] === undefined || entry[name] === null)) {
-          declarations.push(takeOut(name))
-        }
-      }
-      declareAll(resolveEntry(entry, fontScale), registry, declarations)
-      parts.push(plainDeclarations(declarations, registry))
-      continue
-    }
+    let together: Record<string, unknown> | undefined
     for (const name in entry) {
       if (!Object.prototype.hasOwnProperty.call(entry, name)) continue
       const value = entry[name]
-      const declarations = cachedDeclaration(name, value, fontScale, caches, registry)
-      if (declarations === undefined) {
-        parts.push(
-          plainDeclarations(compileDeclaration(name, value, fontScale, registry), registry),
-        )
-        cached = false
-      } else {
-        parts.push(plainDeclarations(declarations, registry))
+      if (shared !== 0 && ((groupOf.get(name) ?? 0) & shared) !== 0) {
+        ;(together ??= {})[name] = value
+        if (!isKnownTogether(name, value, caches)) cached = canTemplate = false
+        continue
       }
+      const known = cachedDeclaration(name, value, fontScale, caches, registry)
+      const declarations = plainDeclarations(
+        known ?? compileDeclaration(name, value, fontScale, registry),
+        registry,
+      )
+      parts.push(declarations)
+      if (known !== undefined) continue
+      cached = false
+      if (canMove(name, declarations)) moving.push({ entry, name, declarations })
+      else canTemplate = false
+    }
+    if (together !== undefined) {
+      const declarations: Declaration[] = []
+      declareAll(resolveEntry(together, fontScale), registry, declarations)
+      parts.push(plainDeclarations(declarations, registry))
     }
   }
 
@@ -391,6 +473,8 @@ export const compileEntries = (
   if (cached) {
     const leaf = leafOf(style, registry)
     if (leaf !== undefined) leaf.compiled = result
+  } else if (canTemplate) {
+    storeMoving(entries, moving, merged, className, registry)
   }
   return result
 }

@@ -5,6 +5,7 @@ import { compileEntries } from './compileEntries'
 import { setLeftAndRightSwap } from './direction'
 import { fontScaleStyle } from './fontScale'
 import { MAX_VALUES_OF_PROPERTY, StyleRegistry } from './registry'
+import { foundLeaf } from './styleCache'
 import type { CompiledStyle, FlatStyle, StyleProp } from './types'
 
 afterEach(() => setLeftAndRightSwap(true))
@@ -94,6 +95,23 @@ const seeded = (seed: number): (() => number) => {
   }
 }
 
+// The CSS declarations of a result, from its classes and its `style`. A static class stays a name.
+const declarationsOf = (
+  { className, style }: CompiledStyle,
+  registry: StyleRegistry,
+): Record<string, string> => {
+  const css: Record<string, string> = {}
+  for (const name of classSet(className)) {
+    const rule = registry.rulesOf(name)?.css ?? ''
+    const [, property = name, value = rule] = /^\.[\w-]+\{([\w-]+):(.*)\}$/.exec(rule) ?? []
+    css[property] = value
+  }
+  for (const [property, value] of Object.entries(style ?? {})) {
+    css[property.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)] = value
+  }
+  return css
+}
+
 describe('compileEntries', () => {
   test('gives the classes and the inline style of the flattened path, for 2,000 styles', () => {
     const random = seeded(58)
@@ -136,6 +154,72 @@ describe('compileEntries', () => {
       expect(same(actual), `style ${index}: ${JSON.stringify(style)}`).toEqual(same(expected))
     }
     expect(compared).toBeGreaterThan(800)
+  })
+
+  // With a cap, a declaration can be in a class or in the `style` attribute, so this compares the
+  // CSS declarations.
+  test('gives the CSS of the flattened path for values that move, in 12,000 styles', () => {
+    const random = seeded(7)
+    const pick = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)] as T
+    const size = () => Math.round(random() * 1e6) / 100
+    const color = () => `rgb(${Math.floor(random() * 256)}, ${Math.floor(random() * 256)}, 9)`
+    const moving: Readonly<Record<string, () => unknown>> = {
+      left: size,
+      right: size,
+      start: size,
+      top: size,
+      width: size,
+      opacity: random,
+      marginLeft: size,
+      marginHorizontal: size,
+      paddingVertical: size,
+      borderLeftWidth: size,
+      borderRightWidth: size,
+      borderTopStartRadius: size,
+      shadowOpacity: random,
+      fontSize: size,
+      lineHeight: size,
+      color,
+      backgroundColor: () => (random() < 0.1 ? null : color()),
+      transform: () => (random() < 0.1 ? undefined : [{ translateX: size() }]),
+      resizeMode: () => pick(['cover', 'none']),
+      pointerEvents: () => pick(['none', 'box-none', undefined]),
+      margin: size,
+    }
+    const pool = Array.from({ length: 30 }, () => {
+      const keys = Array.from({ length: 1 + Math.floor(random() * 4) }, () => pick(KEYS))
+      return Object.freeze(
+        Object.fromEntries(keys.map((key) => [key, pick(VALUES[key] as readonly unknown[])])),
+      )
+    })
+    const markers = [fontScaleStyle(true, 1.5, 16), fontScaleStyle(false, undefined, 14)]
+    // An entry is a frozen object, or the keys of an object that each render makes again.
+    const shapes = Array.from({ length: 300 }, () =>
+      Array.from({ length: 1 + Math.floor(random() * 3) }, () => {
+        const roll = random()
+        if (roll < 0.35) return pick(pool)
+        if (roll < 0.45) return pick(markers)
+        return Array.from({ length: 1 + Math.floor(random() * 4) }, () => pick(Object.keys(moving)))
+      }),
+    )
+    const plain = new StyleRegistry()
+    const capped = new StyleRegistry(undefined, [], 3)
+    let templates = 0
+    for (let render = 0; render < 40; render += 1) {
+      for (const shape of shapes) {
+        const style = shape.map((entry) =>
+          Array.isArray(entry)
+            ? Object.fromEntries(entry.map((key: string) => [key, moving[key]?.()]))
+            : entry,
+        ) as StyleProp<FlatStyle>
+        setLeftAndRightSwap(render % 4 < 2)
+        if (foundLeaf(style, capped)?.template !== undefined) templates += 1
+        const actual = declarationsOf(compileStyleProps(style, capped), capped)
+        const expected = declarationsOf(compileFlattened(style, plain), plain)
+        expect(actual, JSON.stringify(style)).toEqual(expected)
+      }
+    }
+    expect(templates).toBeGreaterThan(1000)
   })
 
   test('takes no part in a style with only frozen entries', () => {
@@ -268,6 +352,59 @@ describe('compileEntries', () => {
     const { className, style } = compileStyleProps([frozen, { opacity: 0.5 }], registry)
     expect(style).toBeUndefined()
     expect(className.split(' ')).toHaveLength(2)
+  })
+
+  test('past the cap, a value that moves keeps the rest of the result', () => {
+    const registry = new StyleRegistry(undefined, [], 3)
+    const frozen = Object.freeze({ position: 'absolute', opacity: 1 })
+    const styleAt = (step: number) => [
+      frozen,
+      { opacity: step / 1000, transform: [{ translateX: step }], left: 4, right: 8 },
+    ]
+    for (let step = 0; step < 80; step += 1) compileStyleProps(styleAt(step), registry)
+    const { className } = compileStyleProps(styleAt(80), registry)
+    const classFor = vi.spyOn(registry, 'classFor')
+    for (let step = 81; step < 90; step += 1) {
+      const compiled = compileStyleProps(styleAt(step), registry)
+      expect(compiled.className).toBe(className)
+      expect(compiled.style).toEqual({
+        opacity: String(step / 1000),
+        transform: `translateX(${step}px)`,
+      })
+    }
+    expect(classFor).not.toHaveBeenCalled()
+  })
+
+  test('past the cap, a value with no CSS gives the result of a new registry', () => {
+    const registry = new StyleRegistry(undefined, [], 3)
+    const frozen = Object.freeze({ color: 'red' })
+    const styleOf = (color: unknown) => [frozen, { color }]
+    for (let step = 0; step < 80; step += 1) {
+      compileStyleProps(styleOf(`rgb(${step},0,0)`), registry)
+    }
+    for (const color of ['no color', null, undefined]) {
+      expect(foundLeaf(styleOf(color), registry)?.template, String(color)).toBeDefined()
+      expect(compileStyleProps(styleOf(color), registry), String(color)).toEqual(
+        compileStyleProps(styleOf(color), new StyleRegistry()),
+      )
+    }
+  })
+
+  test('a value that moves next to two keys of one group adds nothing to the cache', () => {
+    const registry = new StyleRegistry(undefined, [], MAX_VALUES_OF_PROPERTY)
+    const stable = () => compileStyleProps({ height: 4 }, registry)
+    for (let width = 0; width < 100; width += 1) {
+      compileStyleProps({ width, left: 4, right: 8 }, registry)
+    }
+    const first = stable()
+    for (let width = 100; width < MAX_VALUE_NODES; width += 1) {
+      compileStyleProps({ width, left: 4, right: 8 }, registry)
+    }
+    expect(stable()).toBe(first)
+    for (let left = 0; left < MAX_VALUE_NODES; left += 1) {
+      compileStyleProps({ left, right: 8 }, registry)
+    }
+    expect(stable()).toEqual(first)
   })
 
   test('compiles a value that is not a primitive on each call', () => {
