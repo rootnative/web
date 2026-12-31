@@ -269,7 +269,8 @@ describe('usePressability', () => {
           config={{ onLongPress, onPress, delayLongPress: 100 }}
         />,
       )
-      await userEvent.click(byTestId(), { delay: 250 })
+      // The hold is much longer than the delay: Firefox stalled for 300 ms on a CI machine.
+      await userEvent.click(byTestId(), { delay: 1000 })
       expect(onLongPress).toHaveBeenCalledTimes(1)
       expect(onPress).not.toHaveBeenCalled()
       expect(clicks).toHaveLength(1)
