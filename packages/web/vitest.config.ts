@@ -46,7 +46,13 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright(),
-            instances: browsers.map((browser) => ({ browser })),
+            // Test files that run at the same time share one mouse. In Firefox, a click of one
+            // file then reaches the page of another: a held button became a drag of a link, and
+            // its `pointercancel` ended a long press. So Firefox runs one file at a time.
+            instances: browsers.map((browser) => ({
+              browser,
+              fileParallelism: browser !== 'firefox',
+            })),
           },
         },
       },
