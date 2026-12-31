@@ -254,7 +254,9 @@ them (use loading="lazy" for an image below the first screen). Style
 recalculation +19 % in the press animation of a button. One scroll of a
 carousel with snapToOffsets takes 16 % more main-thread time. Against 0.21.4:
 script time at load 11 to 14 % lower in the gallery and a dashboard, and
-JavaScript about the same size. Details:
+JavaScript about the same size. In react-native-web's own benchmark,
+@rootnative/web 0.3.2 against 0.22.0: mounts about 5 % faster, an update of
+styles that change on each render about 16 % faster. Details:
 https://rootnative.org/web/benchmarks/
 
 ## Entry points

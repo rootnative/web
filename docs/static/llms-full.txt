@@ -888,6 +888,7 @@ What you gain:
 - **Smaller server HTML.** With static output, the HTML of the gallery is 35 % smaller after gzip. A style is a shared class, not a `style` attribute: the home page of the gallery has 1 `style` attribute in place of 580.
 - **Less style work at load.** Style recalculation at load is 7–63 % lower on 6 of the 7 gallery pages, and each page has 19–57 % fewer CSS rules.
 - **Faster typing.** Typing in a text field takes 14 % less main-thread time. No interaction with a press is slower.
+- **Faster in react-native-web's own benchmark.** `@rootnative/web` 0.3.2 mounts the trees of that benchmark about 5 % faster, and updates styles that change on each render about 16 % faster. See [The benchmark of react-native-web](#the-benchmark-of-react-native-web).
 - **Less memory on most pages.** The JavaScript heap after the load is 4–19 % lower on 6 of the 7 gallery pages, and 14 % lower on the showcase page of the static site.
 
 What's worse:
@@ -1058,6 +1059,33 @@ Main-thread time of each interaction. A change with no word after it is "no clea
 **Style work in a press animation.** With the hold, both runtimes run the animation. Style recalculation for the 12 presses is 146 → 174 ms (+19 %, worse): under 1 ms for each press without the CPU throttle. The cause is how each runtime writes a style. `@rootnative/web` gives an element one class for each declaration, and react-native-web 0.22.0 writes most styles of these elements in the `style` attribute. When an animation changes a style, the browser matches 12–23 rules for the element with classes, and 3–6 rules for the other. The same classes make the load cheaper: see the style recalculation column of [Load](#load).
 
 **The carousel.** react-native-web has no `snapToOffsets`, so the component library of the gallery adds CSS scroll snap itself on that runtime, and its snap points stay in the page. `@rootnative/web` supports `snapToOffsets` in [`ScrollView`](https://rootnative.org/web/scrollview/): it adds the snap points when a scroll starts and removes them when it ends. That costs one style recalculation and one layout at each end of a scroll, not on each frame.
+
+## The benchmark of react-native-web
+
+react-native-web has its own benchmark app. It mounts and updates trees of small boxes, with no app around them. We run its three render tests, with no change, on react-native-web 0.22.0 and on `@rootnative/web` 0.3.2.
+
+The three tests use styles from `StyleSheet.create`, and styles that change on each render. An app also writes plain style objects, such as `style={{ flex: 1 }}`. So we added two tests, where each box of the wide tree has one more plain style object.
+
+| Test                            | What it does                                                   | react-native-web 0.22.0 | `@rootnative/web` 0.3.2 | Change |
+| ------------------------------- | -------------------------------------------------------------- | ----------------------- | ----------------------- | ------ |
+| Mount deep tree                 | Mounts a tree that is 7 levels deep                            | 5.50 ms                 | 5.20 ms                 | −5 %   |
+| Mount wide tree                 | Mounts a tree with 6 boxes in each box, 3 levels deep          | 8.14 ms                 | 7.74 ms                 | −5 %   |
+| Update dynamic styles           | Renders 243 elements again, each with new style values         | 2.01 ms                 | 1.68 ms                 | −16 %  |
+| Update plain styles (added)     | Renders the wide tree again, with the same plain style objects | 4.80 ms                 | 3.56 ms                 | −26 %  |
+| Mount with plain styles (added) | Mounts the wide tree with the plain style objects              | 11.07 ms                | 8.44 ms                 | −24 %  |
+
+How we measured:
+
+- Production builds of both sides, in headless Chromium 156, on one hosted Linux machine, with no CPU throttle.
+- 15 runs. In each run, the two sides take turns in a new order.
+- Each test runs one time to warm up. It runs again after a forced garbage collection, and that result counts.
+- The table gives the medians. Each time is the mean of one render in the test.
+
+The times change with the machine. In three runs on three machines, the change was −5 to −6 % for the two mount tests, −11 to −18 % for dynamic styles, −26 to −29 % for the update of plain styles, and −24 % for the mount with plain styles.
+
+The dynamic styles test is faster since 0.3.2. On 0.3.1, it was 9 % slower than react-native-web 0.22.0.
+
+The tests are in the repository of this package, in `e2e/bench-rnw`. There, `pnpm bench:rnw` runs them.
 
 ## Measure your own app
 
