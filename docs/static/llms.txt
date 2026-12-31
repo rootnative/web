@@ -242,14 +242,19 @@ Forms: https://github.com/rootnative/web/issues/new/choose
 
 ## Benchmarks
 
-Three apps on react-native-web 0.21.4 and on @rootnative/web 0.0.8 (Chromium,
-CPU throttled 4x, 10 runs of each). Script time at load: 8 to 20 % lower.
-JavaScript: 2 to 4 % smaller after gzip. With static output: server HTML 31
-to 57 % smaller after gzip, about half the CSS rules, 1 style attribute in
-place of 220. A menu and a dialog open 24 to 26 % faster. Worse: style
-recalculation in some interactions (+54 % for button presses, +90 % for a
-menu), and the images of the server HTML load before the first paint (use
-loading="lazy" for an image below the fold). Details:
+Three apps on react-native-web 0.22.0 and 0.21.4, and on @rootnative/web 0.3.0
+(Chromium, CPU throttled 4x, 10 pairs of runs). Against 0.22.0, in a component
+gallery: script time at load 6 to 9 % lower and Total Blocking Time 8 to 14 %
+lower on each page. With static output: server HTML 35 % smaller after gzip,
+19 to 57 % fewer CSS rules, 1 style attribute in place of 580. Typing in a
+text field takes 14 % less main-thread time, and no interaction with a press
+is slower. Worse: JavaScript 1.9 to 3.3 % larger after gzip. First paint 10 to
+21 % later on a page with images in the server HTML, because React preloads
+them (use loading="lazy" for an image below the first screen). Style
+recalculation +19 % in the press animation of a button. One scroll of a
+carousel with snapToOffsets takes 16 % more main-thread time. Against 0.21.4:
+script time at load 11 to 14 % lower in the gallery and a dashboard, and
+JavaScript about the same size. Details:
 https://rootnative.org/web/benchmarks/
 
 ## Entry points

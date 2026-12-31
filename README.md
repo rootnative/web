@@ -145,7 +145,7 @@ In the browser, this is a `<main>` with an `<h1>` and an `<a href="/about">`, st
 
 ## Benchmarks
 
-Three apps moved from react-native-web 0.21 to `@rootnative/web`. In each app, the script time at load is 8–20 % lower, and the JavaScript is 2–4 % smaller after gzip. With static output, the server HTML is 31–57 % smaller after gzip. Some interactions cost more style work. [Benchmarks](https://rootnative.org/web/benchmarks/) gives every number, also the worse ones.
+We measured three apps on react-native-web 0.22.0 and on `@rootnative/web` 0.3.0. At load, each page of a component gallery runs 6–9 % less script, and its Total Blocking Time is 8–14 % lower. With static output, the server HTML of the gallery is 35 % smaller after gzip. The JavaScript is 2–3 % larger after gzip, and a page with images in the server HTML paints its first content later. [Benchmarks](https://rootnative.org/web/benchmarks/) gives every number, also the worse ones.
 
 ## Try it on your app
 
