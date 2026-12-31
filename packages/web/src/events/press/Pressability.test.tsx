@@ -258,19 +258,20 @@ describe('usePressability', () => {
       expect(onPress).toHaveBeenCalledTimes(1)
     })
 
-    test('cancels the click, so a link does not navigate', async () => {
+    test('cancels the click, so a link does not navigate', () => {
       const clicks = recordEvents('click')
       const onLongPress = vi.fn()
       const onPress = vi.fn()
-      render(
-        <Target
-          role="link"
-          href="#long-press"
-          config={{ onLongPress, onPress, delayLongPress: 100 }}
-        />,
-      )
-      // The hold is much longer than the delay: Firefox stalled for 300 ms on a CI machine.
-      await userEvent.click(byTestId(), { delay: 1000 })
+      render(<Target role="link" href="#long-press" config={{ onLongPress, onPress }} />)
+      vi.useFakeTimers()
+      const element = byTestId()
+      // Synthetic events, not a held `userEvent.click`: the test files that run at the same time
+      // share one mouse. While this test held the button, a click of another file moved the
+      // mouse, Firefox started a drag of the link, and its `pointercancel` ended the press.
+      pointer(element, 'pointerdown', 10, 10, 'mouse')
+      vi.advanceTimersByTime(500)
+      pointer(element, 'pointerup', 10, 10, 'mouse')
+      element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }))
       expect(onLongPress).toHaveBeenCalledTimes(1)
       expect(onPress).not.toHaveBeenCalled()
       expect(clicks).toHaveLength(1)
