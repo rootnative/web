@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-31
+
+A style with a value that changes on each render updates faster: about 24 % in one test. A long press on a link holds when the mouse moves a little.
+
 ### Changed
 
 - **A style with a value that moves renders faster.** Past the cap of 64 values, only the values in the `style` attribute differ between two renders. The runtime now keeps the rest of the result, and resolves only those values. Before, it merged all the declarations and joined the class names again on each render. In a test that updates the style of 243 elements on each render, an update takes about 24 % less time than in 0.3.1. The CSS is the same.

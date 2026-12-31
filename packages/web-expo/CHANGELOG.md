@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.3.2] - 2026-12-31
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.3.2`.** In that version, a style with a value that changes on each render updates faster, and a long press on a link holds when the mouse moves a little. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details.
+
 ## [0.3.1] - 2026-12-29
 
 ### Changed
