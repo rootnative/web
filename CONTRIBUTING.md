@@ -21,7 +21,7 @@ pnpm test # Vitest in a real Chromium
 pnpm lint
 pnpm typecheck
 pnpm build
-pnpm preflight # every CI gate, in the order CI runs them
+pnpm preflight # every CI gate, one after the other
 ```
 
 The monorepo uses pnpm, TypeScript 7, tsdown, Vitest 5 in browser mode with Playwright, oxlint, Prettier, and Docusaurus.
@@ -50,7 +50,7 @@ After you change a docs page, run `pnpm build:llms`. It writes `docs/static/llms
 
 ## Release checks
 
-CI runs `pnpm preflight`, which includes these release checks:
+CI runs the gates of `pnpm preflight` in jobs that run at the same time. The `Static checks` job includes these release checks:
 
 - `pnpm check:versions` checks that the CHANGELOG and the Status page name the version in `packages/web/package.json`. `pnpm check:versions:fix` repairs the link footer and the Status line.
 - `pnpm check:artifact` runs after the build. It checks that the npm tarball has each file that `exports` names.

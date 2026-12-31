@@ -173,7 +173,11 @@ const results = Object.fromEntries(
 )
 const errors = []
 const loads = []
-const browser = await chromium.launch()
+// The upstream app waits for an animation frame between two cycles, so at 60 frames a second most of
+// a run is idle time. The samples hold script and layout time only, so no result needs that wait.
+const browser = await chromium.launch({
+  args: ['--disable-frame-rate-limit', '--disable-gpu-vsync'],
+})
 for (let run = 0; run < runs; run += 1) {
   const order = sideNames.map((_, i) => sideNames[(i + run) % sideNames.length])
   for (const side of order) {

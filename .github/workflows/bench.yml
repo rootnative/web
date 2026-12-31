@@ -1,8 +1,8 @@
 name: Bench
 
-# Measures the style delivery of `View` in the three engines, in a production build. The table
-# goes to the job summary. It doesn't gate anything: run it by hand, or let a push that changes
-# the style code or the benchmark run it.
+# Measures the style delivery of `View` in the three engines, in a production build, with one job
+# for each engine. The tables go to the job summaries. It doesn't gate anything: run it by hand, or
+# let a push that changes the style code or the benchmark run it.
 on:
   workflow_dispatch:
   push:
@@ -23,8 +23,13 @@ permissions:
 
 jobs:
   styles:
+    name: styles (${{ matrix.engine }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, firefox, webkit]
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -41,8 +46,8 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Install the browsers
-        run: pnpm --filter @rootnative/web exec playwright install chromium firefox webkit --with-deps
+      - name: Install the browser
+        run: pnpm --filter @rootnative/web exec playwright install ${{ matrix.engine }} --with-deps
 
       - name: Benchmark
-        run: pnpm bench:styles
+        run: pnpm bench:styles --engines ${{ matrix.engine }}

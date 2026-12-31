@@ -13,9 +13,40 @@ permissions:
   contents: read
 
 jobs:
+  # Each job runs one part of the `preflight` script in package.json, so the slowest part sets the
+  # time of the run. release-manual.yml runs the full script in one job. A new gate in
+  # `preflight:static` and a new test run here with no change. Give any other new gate a job here.
   check:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Static checks
+            browser: chromium
+            run: pnpm preflight:static
+          - name: Expo export
+            browser: chromium
+            run: pnpm build && pnpm check:expo
+          - name: Metro build
+            browser: chromium
+            run: pnpm build && pnpm check:metro
+          - name: SEO exports
+            browser: chromium
+            run: pnpm build && pnpm check:seo
+          # The seo tests load the built Vite plugin of @rootnative/web.
+          - name: Tests (chromium)
+            browser: chromium
+            run: pnpm build && pnpm test
+          # The other packages test in Node or in Chromium only.
+          - name: Tests (firefox)
+            browser: firefox
+            run: pnpm --filter @rootnative/web test
+          - name: Tests (webkit)
+            browser: webkit
+            run: pnpm --filter @rootnative/web test
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -33,12 +64,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Install the browsers
-        run: pnpm --filter @rootnative/web exec playwright install chromium firefox webkit --with-deps
+      - name: Install the browser
+        run: pnpm --filter @rootnative/web exec playwright install ${{ matrix.browser }} --with-deps
 
-      # The gate list is the preflight script in package.json, so CI and release-manual.yml run
-      # the same gates.
-      - name: Preflight
+      - name: ${{ matrix.name }}
         env:
-          TEST_BROWSERS: chromium,firefox,webkit
-        run: pnpm preflight
+          TEST_BROWSERS: ${{ matrix.browser }}
+        run: ${{ matrix.run }}
