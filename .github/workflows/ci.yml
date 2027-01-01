@@ -1,9 +1,21 @@
 name: CI
 
 on:
+  # No gate reads these files. Keep `docs/**` out of the lists: the static checks compare
+  # docs/static/llms-full.txt with the docs.
   push:
     branches: [main, 'release/**']
+    paths-ignore:
+      - '*.md'
+      - 'LICENSE'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - '.github/ISSUE_TEMPLATE/**'
   pull_request:
+    paths-ignore:
+      - '*.md'
+      - 'LICENSE'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - '.github/ISSUE_TEMPLATE/**'
 
 concurrency:
   group: ci-${{ github.ref }}
