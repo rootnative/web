@@ -60,6 +60,7 @@ describe('StatusBar', () => {
 
   test('the other statics are accepted', () => {
     expect(StatusBar.currentHeight).toBeNull()
+    expect(StatusBar.getVerticalBarEdgeIOS()).toBeNull()
     expect(() => {
       StatusBar.setBarStyle('light-content', true)
       StatusBar.setHidden(true, 'fade')

@@ -845,8 +845,8 @@ StatusBar
 - barStyle, hidden, translucent: no web effect. StatusBar.currentHeight is
   null.
 - Head themeColor writes the same tag. Use one of the two.
-- useVerticalBarEdgeIOS() returns null: a browser has no vertical bar of the
-  system.
+- useVerticalBarEdgeIOS() and StatusBar.getVerticalBarEdgeIOS() return null:
+  a browser has no vertical bar of the system.
 
 ## APIs
 

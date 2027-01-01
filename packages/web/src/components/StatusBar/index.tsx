@@ -7,6 +7,8 @@ export type StatusBarStyle = 'default' | 'light-content' | 'dark-content'
 
 export type StatusBarAnimation = 'none' | 'fade' | 'slide'
 
+export type StatusBarVerticalBarEdgeIOS = 'leading' | 'trailing'
+
 export type StatusBarProps = {
   animated?: boolean | undefined
   backgroundColor?: unknown
@@ -128,6 +130,7 @@ function StatusBarComponent(props: StatusBarProps): null {
 
 export type StatusBarStatics = {
   currentHeight: number | null
+  getVerticalBarEdgeIOS: () => StatusBarVerticalBarEdgeIOS | null
   setBarStyle: (style: StatusBarStyle, animated?: boolean) => void
   setBackgroundColor: (color: unknown, animated?: boolean) => void
   setHidden: (hidden: boolean, animation?: StatusBarAnimation) => void
@@ -141,6 +144,9 @@ export type StatusBarStatics = {
 const statics: StatusBarStatics = {
   // The browser has no status bar, so there is no height to offset.
   currentHeight: null,
+
+  // Only iOS has a vertical bar that holds the status bar.
+  getVerticalBarEdgeIOS: () => null,
 
   setBarStyle: (style: StatusBarStyle, _animated?: boolean): void => {
     base.barStyle = style

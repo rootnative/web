@@ -7,6 +7,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 ### Added
 
 - **`useAppState` and `useVerticalBarEdgeIOS`, the two hooks that React Native 0.89 adds.** `useAppState()` returns `'active'` while the page is visible, else `'background'`, and the component renders again on a change. On the server and during hydration it returns `'active'`, so the first client render matches the server HTML. `useVerticalBarEdgeIOS()` returns `null`, because a browser has no vertical bar of the system. See [AppState](https://rootnative.org/web/appstate/#useappstate) and [StatusBar](https://rootnative.org/web/statusbar/#useverticalbaredgeios).
+- **`StatusBar.getVerticalBarEdgeIOS()`, also from React Native 0.89.** It returns `null`, as the hook does. The type `StatusBarVerticalBarEdgeIOS` is an export.
 
 ## [0.3.2] - 2026-12-31
 

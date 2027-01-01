@@ -103,7 +103,6 @@ export type {
 export { useAppState } from './apis/useAppState'
 export { useColorScheme } from './apis/useColorScheme'
 export { useVerticalBarEdgeIOS } from './apis/useVerticalBarEdgeIOS'
-export type { StatusBarVerticalBarEdgeIOS } from './apis/useVerticalBarEdgeIOS'
 export { useWindowDimensions } from './apis/useWindowDimensions'
 export { Vibration } from './apis/Vibration'
 export { ActivityIndicator } from './components/ActivityIndicator'
@@ -185,6 +184,7 @@ export type {
   StatusBarProps,
   StatusBarStatics,
   StatusBarStyle,
+  StatusBarVerticalBarEdgeIOS,
 } from './components/StatusBar'
 export { Switch } from './components/Switch'
 export type { SwitchChangeEvent, SwitchChangeEventData, SwitchProps } from './components/Switch'

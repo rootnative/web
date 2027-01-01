@@ -34,13 +34,14 @@ As on native, the last mounted `StatusBar` wins. When it unmounts, the one befor
 
 ## Statics
 
-| Member                                                                                               | On the web                                              |
-| ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
-| `StatusBar.setBackgroundColor(color)`                                                                | Sets the base color, under every mounted `StatusBar`.   |
-| `StatusBar.setBarStyle()`, `setHidden()`, `setTranslucent()`, `setNetworkActivityIndicatorVisible()` | Accepted. No web effect.                                |
-| `StatusBar.pushStackEntry()`, `popStackEntry()`, `replaceStackEntry()`                               | As on native.                                           |
-| `StatusBar.currentHeight`                                                                            | `null`. The browser has no status bar to make room for. |
+| Member                                                                                               | On the web                                                     |
+| ---------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `StatusBar.setBackgroundColor(color)`                                                                | Sets the base color, under every mounted `StatusBar`.          |
+| `StatusBar.setBarStyle()`, `setHidden()`, `setTranslucent()`, `setNetworkActivityIndicatorVisible()` | Accepted. No web effect.                                       |
+| `StatusBar.pushStackEntry()`, `popStackEntry()`, `replaceStackEntry()`                               | As on native.                                                  |
+| `StatusBar.currentHeight`                                                                            | `null`. The browser has no status bar to make room for.        |
+| `StatusBar.getVerticalBarEdgeIOS()`                                                                  | `null`. Only iOS has a vertical bar that holds the status bar. |
 
 ## `useVerticalBarEdgeIOS`
 
-`useVerticalBarEdgeIOS()` returns `null` on the web, also on the server. On iOS, it returns the edge of the vertical bar that holds the status bar. A browser has no such bar.
+`useVerticalBarEdgeIOS()` returns `null` on the web, also on the server, as `StatusBar.getVerticalBarEdgeIOS()` does. On iOS, it returns the edge of the vertical bar that holds the status bar. A browser has no such bar.
