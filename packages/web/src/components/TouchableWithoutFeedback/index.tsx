@@ -2,9 +2,11 @@ import { Children, cloneElement, useMemo, type ReactElement } from 'react'
 
 import { usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
+import { warnIfLinkHasNoHref } from '../../events/press/navigationWarning'
 import type { PressabilityConfig } from '../../events/press/types'
 import type { BlurEvent, FocusEvent } from '../../events/types'
 import { defaultFocusable } from '../../render/domProps'
+import type { ViewProps } from '../View'
 import type { TouchableWithoutFeedbackProps } from './types'
 
 export type { TouchableWithoutFeedbackProps } from './types'
@@ -88,6 +90,7 @@ export function TouchableWithoutFeedback(props: TouchableWithoutFeedbackProps): 
   }
   if (hitSlop !== undefined) passed['hitSlop'] = hitSlop
   if (disabled != null) passed['accessibilityState'] = { ...rest.accessibilityState, disabled }
+  warnIfLinkHasNoHref({ ...element.props, ...passed } as ViewProps, onPress, element)
 
   const merged = mergeHandlers(element.props, handlers)
   // As in React Native, a focus handler of the Touchable replaces the one of the child. With

@@ -11,6 +11,7 @@ import { usePanHost } from '../../events/panTouch'
 import { attachResponder, useResponder } from '../../events/useResponder'
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
+import { warnIfLinkHasNoHref } from '../../events/press/navigationWarning'
 import type { PressabilityConfig } from '../../events/press/types'
 import { toDOMProps, withoutAccessibilityElement } from '../../render/domProps'
 import { withHostMethods } from '../../render/hostMethods'
@@ -147,6 +148,7 @@ export function Text(props: TextProps): ReactElement {
   } = props
   // `accessible={false}` leaves no role, name, or description on the element, as on native.
   const rest = withoutAccessibilityElement(textProps)
+  warnIfLinkHasNoHref(rest, onPress, children)
 
   const nested = useContext(TextAncestorContext)
   // As on native, a nested Text inherits both props, and its own value wins.

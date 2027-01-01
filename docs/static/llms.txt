@@ -538,7 +538,8 @@ Pressable
   around the Pressable, or spread useLinkProps() of React Navigation on it.
   In development, a press that changes the path of the URL with no href logs a
   warning. For an action that isn't a link, set role="button": an element with
-  its own role doesn't warn.
+  a role other than link doesn't warn. role="link" with onPress and no href logs a
+  warning when it renders, one time for the page.
 - style and children can be functions of { pressed, hovered, focused }.
   hovered (web only) is a mouse or pen, never touch. focused (web only) is
   keyboard focus.

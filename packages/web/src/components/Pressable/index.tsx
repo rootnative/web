@@ -2,6 +2,7 @@ import { memo, useMemo, useState, type NamedExoticComponent, type ReactElement }
 
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
+import { warnIfLinkHasNoHref } from '../../events/press/navigationWarning'
 import { withoutResponderProps } from '../../events/useResponder'
 import type { PressabilityConfig } from '../../events/press/types'
 import { hitSlopClass } from '../../render/hitSlop'
@@ -59,6 +60,7 @@ export const Pressable: NamedExoticComponent<PressableProps> = memo(function Pre
     unstable_pressDelay,
     ...rest
   } = props
+  warnIfLinkHasNoHref(rest, onPress, children)
 
   const [pressed, setPressed] = useState(false)
   const [hovered, setHovered] = useState(false)
