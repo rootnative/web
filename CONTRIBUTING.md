@@ -10,7 +10,10 @@ You need the Node.js version in `.nvmrc`, and pnpm.
 git clone https://github.com/rootnative/web.git
 cd web
 pnpm install
+pnpm --filter @rootnative/web exec playwright install chromium
 ```
+
+The second command downloads the browser for the tests. Without it, `pnpm test` stops with "Executable doesn't exist".
 
 ## Commands
 
@@ -25,6 +28,28 @@ pnpm preflight # every CI gate, one after the other
 ```
 
 The monorepo uses pnpm, TypeScript 7, tsdown, Vitest 5 in browser mode with Playwright, oxlint, Prettier, and Docusaurus.
+
+## Tests
+
+To run one test file, give its path from `packages/web`:
+
+```sh
+pnpm --filter @rootnative/web test src/components/TextInput/autocomplete.test.ts
+```
+
+The tests run in Chromium. CI also runs them in Firefox and WebKit. To do the same, install these browsers and name them in `TEST_BROWSERS`:
+
+```sh
+pnpm --filter @rootnative/web exec playwright install firefox webkit
+TEST_BROWSERS=firefox,webkit pnpm --filter @rootnative/web test
+```
+
+## Pull requests
+
+- For a fix, add a test that fails without your change.
+- Add a line under `[Unreleased]` in the `CHANGELOG.md` of the package that you changed.
+- If an issue exists, put `Fixes #<number>` in the description.
+- Run `pnpm lint`, `pnpm typecheck`, and `npx prettier --check <file>` on each file that you changed.
 
 ## Where the code is
 
