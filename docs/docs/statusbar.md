@@ -40,3 +40,7 @@ As on native, the last mounted `StatusBar` wins. When it unmounts, the one befor
 | `StatusBar.setBarStyle()`, `setHidden()`, `setTranslucent()`, `setNetworkActivityIndicatorVisible()` | Accepted. No web effect.                                |
 | `StatusBar.pushStackEntry()`, `popStackEntry()`, `replaceStackEntry()`                               | As on native.                                           |
 | `StatusBar.currentHeight`                                                                            | `null`. The browser has no status bar to make room for. |
+
+## `useVerticalBarEdgeIOS`
+
+`useVerticalBarEdgeIOS()` returns `null` on the web, also on the server. On iOS, it returns the edge of the vertical bar that holds the status bar. A browser has no such bar.

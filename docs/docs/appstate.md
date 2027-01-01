@@ -1,10 +1,10 @@
 ---
 id: appstate
 title: AppState
-description: AppState on the web. The app is active while its page is visible, and in the background while the page is hidden or unloads.
+description: AppState and useAppState on the web. The app is active while its page is visible, and in the background while the page is hidden or unloads.
 ---
 
-# `AppState`
+# `AppState` and `useAppState`
 
 Tells you if the user can see the app, and calls you when that changes. On the web, the app is `active` while its page is visible. It's in the `background` while the page is hidden: another tab, a minimized window, a locked phone, or a page that unloads.
 
@@ -33,7 +33,22 @@ export function useRefreshOnReturn(refresh: () => void) {
 | `AppState.addEventListener('focus', fn)`         | Calls `fn` when the browser window gets the focus back.                                                                                |
 | `AppState.addEventListener('memoryWarning', fn)` | Registers `fn`. It never runs: the browser has no memory warning.                                                                      |
 
+| `useAppState()` | `'active'` or `'background'`. Renders again on a change. |
+
 An unknown event name throws, as on native.
+
+## `useAppState`
+
+Prefer `useAppState()` in a component. It renders again when the state changes, and it matches the server HTML during hydration.
+
+```tsx
+import { useAppState, Text } from 'react-native'
+
+export function Clock({ time }: { time: string }) {
+  const appState = useAppState()
+  return <Text>{appState === 'active' ? time : 'Paused'}</Text>
+}
+```
 
 ## Differences from native
 
@@ -42,4 +57,4 @@ An unknown event name throws, as on native.
 
 ## On the server
 
-`currentState` is `'active'` on the server, and no event fires there. In a tab that opens in the background, the browser value is `'background'`, so don't read `currentState` in render.
+`currentState` is `'active'` on the server, and no event fires there. In a tab that opens in the background, the browser value is `'background'`, so don't read `currentState` in render. `useAppState()` returns `'active'` on the server and during hydration, then the real state. See [Server rendering](/server-rendering#values-that-differ-on-the-server).

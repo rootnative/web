@@ -73,14 +73,15 @@ A server render under a DOM emulation, such as jsdom, takes the browser path. It
 
 ## Values that differ on the server
 
-The server doesn't know the window or the user's settings. Two hooks return a fixed value on the server and during hydration, so the first client render matches the server HTML. The real value arrives right after hydration.
+The server doesn't know the window or the user's settings. Three hooks return a fixed value on the server and during hydration, so the first client render matches the server HTML. The real value arrives right after hydration.
 
 | Hook                    | On the server and during hydration                |
 | ----------------------- | ------------------------------------------------- |
 | `useWindowDimensions()` | `{ width: 0, height: 0, scale: 1, fontScale: 1 }` |
 | `useColorScheme()`      | `'light'`                                         |
+| `useAppState()`         | `'active'`                                        |
 
-In render, use these hooks, not `Dimensions.get()` or `Appearance.getColorScheme()`. The two getters return the fixed value on the server but the real value in the browser at once, so a render that reads them doesn't match the server HTML.
+In render, use these hooks, not `Dimensions.get()`, `Appearance.getColorScheme()` or `AppState.currentState`. The three return the fixed value on the server but the real value in the browser at once, so a render that reads them doesn't match the server HTML.
 
 A layout that depends on the window width renders its zero-width branch first. To give the server HTML the layout of each width, put the values of a wider window in the [`unstable_minWidth`](/styles#window-width) style key: they become media queries, and no hook reads the width. For a layout that a style can't express, use flex and percentages for the first paint, and refine after hydration.
 

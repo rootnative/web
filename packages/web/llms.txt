@@ -292,10 +292,10 @@ RefreshControl, TextInput, Switch, ActivityIndicator, Modal,
 KeyboardAvoidingView, SafeAreaView (deprecated), InputAccessoryView, StatusBar.
 
 APIs: StyleSheet, Platform, Dimensions, useWindowDimensions, Appearance,
-useColorScheme, AppRegistry, AppState, Keyboard, Linking, Alert, Share, Vibration, Clipboard,
+useColorScheme, AppRegistry, AppState, useAppState, Keyboard, Linking, Alert, Share, Vibration, Clipboard,
 AccessibilityInfo, I18nManager, BackHandler, PixelRatio, processColor,
 PanResponder, Animated, useAnimatedValue, useAnimatedValueXY, useAnimatedColor,
-Easing, LayoutAnimation, usePressability.
+Easing, LayoutAnimation, usePressability, useVerticalBarEdgeIOS.
 
 Compat, for libraries only, do not call in app code: unstable_createElement,
 findNodeHandle, TurboModuleRegistry, AssetRegistry, DeviceEventEmitter,
@@ -845,6 +845,8 @@ StatusBar
 - barStyle, hidden, translucent: no web effect. StatusBar.currentHeight is
   null.
 - Head themeColor writes the same tag. Use one of the two.
+- useVerticalBarEdgeIOS() returns null: a browser has no vertical bar of the
+  system.
 
 ## APIs
 
@@ -883,7 +885,9 @@ StatusBar
   'background' ('active' on the server). No 'inactive'. addEventListener:
   'change' (visibilitychange, and 'background' on pagehide), 'blur' and
   'focus' (the browser window, as on Android), 'memoryWarning' (never fires).
-  Returns { remove() }. An unknown event throws.
+  Returns { remove() }. An unknown event throws. useAppState() returns the
+  state and renders again on a change; in a component, prefer it to
+  currentState.
 - Linking: openURL opens a URL of this site in this tab, a URL of another
   site in a new tab (no opener; rejects when the browser blocks it, so call
   it from a press handler), and mailto:, tel:, sms:, and other schemes from
@@ -1109,9 +1113,10 @@ Render the whole <html> document with React, not only the app:
   style elements in its HTML.
 
 On the server and during hydration, useWindowDimensions() returns
-{ width: 0, height: 0, scale: 1, fontScale: 1 } and useColorScheme() returns
-'light'. The real values arrive after hydration. Dimensions.get() and
-Appearance.getColorScheme() return the real value in the browser at once, so
+{ width: 0, height: 0, scale: 1, fontScale: 1 }, useColorScheme() returns
+'light' and useAppState() returns 'active'. The real values arrive after
+hydration. Dimensions.get(), Appearance.getColorScheme() and
+AppState.currentState return the real value in the browser at once, so
 don't read them in render: the first render won't match the server HTML.
 A layout that reads the window width renders its zero-width branch on the
 server. The unstable_minWidth style key (see Styles) gives the server HTML the
