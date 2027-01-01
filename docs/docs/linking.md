@@ -18,7 +18,7 @@ export function openDocs() {
 }
 ```
 
-For a link that the user clicks, prefer `href` on a `Text` or a `View`. It renders a real `<a>`, so the user can open it in a new tab, and search engines follow it. See [Semantic HTML](/semantic-html). When the element also has `onPress`, a click that opens a new tab doesn't call it. See [Pressable](/pressable).
+For a link that the user clicks, prefer `href` on a `Text` or a `View`. It renders a real `<a>`, so the user can open it in a new tab, and search engines follow it. See [Semantic HTML](/semantic-html). When the element also has an `onPress` that navigates, see [A row that navigates](/pressable#a-row-that-navigates).
 
 ## Where `openURL` opens a URL
 
