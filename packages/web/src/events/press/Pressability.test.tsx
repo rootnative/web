@@ -48,6 +48,7 @@ const pointer = (
   x = 10,
   y = 10,
   pointerType: 'mouse' | 'touch' = 'touch',
+  keys: EventModifierInit = {},
 ): void => {
   const rect = element.getBoundingClientRect()
   element.dispatchEvent(
@@ -61,6 +62,7 @@ const pointer = (
       button: 0,
       clientX: rect.left + x,
       clientY: rect.top + y,
+      ...keys,
     }),
   )
 }
@@ -110,6 +112,34 @@ const pointerClick = (element: Element): MouseEvent => {
   const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 })
   element.dispatchEvent(event)
   return event
+}
+
+// The click stops here, after React saw it, so the test page opens nothing.
+const stopClicks = (): MouseEvent[] => {
+  const clicks: MouseEvent[] = []
+  const listener = (event: MouseEvent): void => {
+    clicks.push(event)
+    event.preventDefault()
+  }
+  window.addEventListener('click', listener)
+  onTestFinished(() => window.removeEventListener('click', listener))
+  return clicks
+}
+const linkClick = (element: Element, detail: number, keys: EventModifierInit = {}): boolean => {
+  const event = new MouseEvent('click', { bubbles: true, cancelable: true, detail, ...keys })
+  let prevented = false
+  const listener = (): void => {
+    prevented = event.defaultPrevented
+  }
+  document.addEventListener('click', listener)
+  element.dispatchEvent(event)
+  document.removeEventListener('click', listener)
+  return prevented
+}
+const mousePress = (element: Element, keys: EventModifierInit = {}): boolean => {
+  pointer(element, 'pointerdown', 10, 10, 'mouse', keys)
+  pointer(element, 'pointerup', 10, 10, 'mouse', keys)
+  return linkClick(element, 1, keys)
 }
 
 const tapFirst = (pointerType: 'mouse' | 'touch' = 'touch'): void => {
@@ -387,6 +417,90 @@ describe('usePressability', () => {
       render(<Target config={{ onPress, disabled: true }} />)
       byTestId().click()
       expect(onPress).not.toHaveBeenCalled()
+    })
+  })
+
+  // The browser opens these clicks in a new tab, a new window, or a download.
+  describe('a click on a link that opens outside this tab', () => {
+    test.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'] as const)(
+      'a mouse click with %s presses in and out, and skips onPress',
+      (name) => {
+        stopClicks()
+        const log: string[] = []
+        const config = {
+          ...logConfig(log),
+          onPress: (e: GestureResponderEvent) => {
+            log.push('press')
+            e.preventDefault()
+          },
+        }
+        render(<Target href="#outside" config={config} />)
+        expect(mousePress(byTestId(), { [name]: true })).toBe(false)
+        expect(log).toEqual(['in', 'out'])
+      },
+    )
+
+    test.each(['metaKey', 'ctrlKey', 'shiftKey', 'altKey'] as const)(
+      'Enter with %s skips onPress',
+      (name) => {
+        stopClicks()
+        const onPress = vi.fn()
+        render(<Target href="#outside" config={{ onPress }} />)
+        expect(linkClick(byTestId(), 0, { [name]: true })).toBe(false)
+        expect(onPress).not.toHaveBeenCalled()
+      },
+    )
+
+    test('a key that goes down during the press skips onPress', () => {
+      stopClicks()
+      const log: string[] = []
+      render(<Target href="#outside" config={logConfig(log)} />)
+      const element = byTestId()
+      pointer(element, 'pointerdown', 10, 10, 'mouse')
+      pointer(element, 'pointerup', 10, 10, 'mouse', { metaKey: true })
+      linkClick(element, 1, { metaKey: true })
+      expect(log).toEqual(['in', 'out'])
+    })
+
+    test.each(['_blank', 'other'])('a link with the target %s skips onPress', (target) => {
+      stopClicks()
+      const log: string[] = []
+      render(<Target href="#outside" config={logConfig(log)} />)
+      const element = byTestId()
+      element.setAttribute('target', target)
+      mousePress(element)
+      linkClick(element, 0)
+      expect(log).toEqual(['in', 'out'])
+    })
+
+    test('a plain click and a plain Enter on a link press, also with the target _self', () => {
+      stopClicks()
+      const log: string[] = []
+      render(<Target href="#outside" config={logConfig(log)} />)
+      const element = byTestId()
+      mousePress(element)
+      expect(log).toEqual(['in', 'out', 'press'])
+      element.setAttribute('target', '_self')
+      mousePress(element)
+      linkClick(element, 0)
+      expect(log).toEqual(['in', 'out', 'press', 'in', 'out', 'press', 'press'])
+    })
+
+    test('the next plain click presses again', () => {
+      stopClicks()
+      const log: string[] = []
+      render(<Target href="#outside" config={logConfig(log)} />)
+      const element = byTestId()
+      mousePress(element, { metaKey: true })
+      mousePress(element)
+      expect(log).toEqual(['in', 'out', 'in', 'out', 'press'])
+    })
+
+    test('without an href, a click with a modifier key presses', () => {
+      const log: string[] = []
+      render(<Target config={logConfig(log)} />)
+      mousePress(byTestId(), { metaKey: true })
+      expect(log).toEqual(['in', 'out', 'press'])
     })
   })
 

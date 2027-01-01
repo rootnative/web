@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Fixed
+
+- **A click that opens a link in a new tab doesn't call `onPress`.** On an element with `href`, `onPress` ran for a Cmd-click, a Ctrl-click, a Shift-click, an Alt-click, the same keys with Enter, and each click on a link with a `target` such as `_blank`. So an `onPress` that navigates moved this page too, and one that calls `preventDefault()` stopped the new tab. The browser now owns these clicks, as it owns a middle click: the link opens, and `onPress` doesn't run. `onPressIn`, `onPressOut`, and `onClick` still run, so use `onClick` to record each click on a link. An element without `href` doesn't change. react-native-web 0.22.0 calls `onPress` for these clicks, but not for an Alt-click ([#3](https://github.com/rootnative/web/issues/3)).
+
 ## [0.3.3] - 2027-01-01
 
 The two hooks that React Native 0.89 adds: `useAppState` and `useVerticalBarEdgeIOS`, with `StatusBar.getVerticalBarEdgeIOS()`.
