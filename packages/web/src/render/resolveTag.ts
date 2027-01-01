@@ -76,11 +76,8 @@ const tagForRole = (
     return `h${headingLevel(props['aria-level'])}`
   }
 
-  if (role === undefined || role === 'link') {
-    return props.href === undefined ? defaultTag : 'a'
-  }
-
-  return roleToTag[role] ?? defaultTag
+  const roleTag = role === undefined ? undefined : roleToTag[role]
+  return roleTag ?? (props.href == null ? defaultTag : 'a')
 }
 
 const mapLegacyRole = (legacy: string | undefined): string | undefined =>

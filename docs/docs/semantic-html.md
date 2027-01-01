@@ -59,7 +59,7 @@ Screen readers, search engines, and browser features such as reader mode get the
 
 Each element in this table keeps the `role` attribute too, for example `<button role="button">`, as on react-native-web. Some libraries read the role from the attribute and not from the tag.
 
-Every other role keeps the default element, with a `role` attribute: `<div>` for `View` and `Text`, and `<span>` for a `Text` inside a `Text`.
+Every other role keeps the default element, with a `role` attribute: `<div>` for `View` and `Text`, and `<span>` for a `Text` inside a `Text`. With `href`, the element is an `<a>`: see [Links](#links).
 
 A `TextInput` always keeps its `<input>` or `<textarea>`. Each role is a `role` attribute there, for example `role="searchbox"` or `role="combobox"`.
 
@@ -70,6 +70,29 @@ The table roles (`table`, `row`, `cell`, and the others) also stay on a `<div>` 
 `href` on a `View` or a `Text` renders an `<a>`. You don't need `role="link"` with it. On a `Text`, `target`, `rel`, and `download` pass to the anchor too. These props are web only.
 
 `role="link"` without `href` keeps the default element and adds `role="link"`.
+
+`href` also works with a role such as `tab` or `menuitem`. The element is an `<a>` with that role, so a user can open it in a new browser tab, and search engines find the link.
+
+```tsx
+<Pressable
+  role="tab"
+  href="/settings"
+  onPress={(event) => {
+    event.preventDefault()
+    openSettings()
+  }}
+>
+  <Text>Settings</Text>
+</Pressable>
+```
+
+```html
+<a role="tab" href="/settings"><div>Settings</div></a>
+```
+
+Call `preventDefault()` in an `onPress` that navigates. Without it, the browser also loads the page of the `href`. On a `Pressable` with such a role, Space calls `onPress` too, as on a `Pressable` with no `href`. On a plain link, Space scrolls the page.
+
+A role that picks its own element, such as `button` or `heading`, keeps that element, and `href` doesn't open anything there. For a heading that is a link, put a `Text` with `href` inside the heading.
 
 ## `accessibilityRole`
 

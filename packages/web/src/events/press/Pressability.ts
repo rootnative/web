@@ -118,8 +118,17 @@ export const isPressClaimed = (event: Event): boolean => claimed.has(event)
 
 const isActivationKey = (key: string): boolean => key === 'Enter' || key === ' '
 
+const isLink = (element: HTMLElement): boolean =>
+  (element.tagName === 'A' || element.tagName === 'AREA') && element.hasAttribute('href')
+
 // The browser turns a key press on these elements into a click, which calls onPress.
-const hasNativeActivation = (element: HTMLElement): boolean => {
+const hasNativeActivation = (element: HTMLElement, key: string): boolean => {
+  if (isLink(element)) {
+    // Space sends no click to a link. A link with another role, such as `tab`, is a control for the
+    // user, so Space presses it here, as it presses a `tab` with no href.
+    const role = element.getAttribute('role')
+    return key === 'Enter' || role === null || role === 'link'
+  }
   switch (element.tagName) {
     case 'BUTTON':
     case 'INPUT':
@@ -127,9 +136,6 @@ const hasNativeActivation = (element: HTMLElement): boolean => {
     case 'SUMMARY':
     case 'TEXTAREA':
       return true
-    case 'A':
-    case 'AREA':
-      return element.hasAttribute('href')
     default:
       return element.isContentEditable
   }
@@ -141,8 +147,7 @@ type ModifierKeys = { altKey: boolean; ctrlKey: boolean; metaKey: boolean; shift
 // a new window, or a download, and a `target` names another tab. That click belongs to the
 // browser, as a middle click does: onPress doesn't run, so the app doesn't navigate too.
 const opensOutsideThisTab = (event: ModifierKeys, element: HTMLElement): boolean => {
-  if (element.tagName !== 'A' && element.tagName !== 'AREA') return false
-  if (!element.hasAttribute('href')) return false
+  if (!isLink(element)) return false
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return true
   const target = element.getAttribute('target')
   return target !== null && target !== '' && target.toLowerCase() !== '_self'
@@ -327,7 +332,11 @@ export class Pressability {
           return
         }
 
-        if (this.config.disabled === true) return
+        if (this.config.disabled === true) {
+          // `aria-disabled` doesn't stop the browser from opening the link.
+          if (isLink(event.currentTarget)) event.preventDefault()
+          return
+        }
         if (opensOutsideThisTab(event, event.currentTarget)) return
         claimed.add(native)
         // Keyboard on a native control, assistive technology, or element.click().
@@ -338,7 +347,7 @@ export class Pressability {
         if (!isActivationKey(event.key) || event.repeat || event.nativeEvent.isComposing) return
         const element = event.currentTarget
         if (event.target !== element || this.config.disabled === true) return
-        if (hasNativeActivation(element)) return
+        if (hasNativeActivation(element, event.key)) return
         // As in the DOM, a handler that prevents the default owns the key. An app that presses on
         // Space itself, for react-native-web, then presses once.
         if (event.defaultPrevented) return

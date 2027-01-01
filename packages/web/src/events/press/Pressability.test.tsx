@@ -418,6 +418,17 @@ describe('usePressability', () => {
       byTestId().click()
       expect(onPress).not.toHaveBeenCalled()
     })
+
+    test.each(['link', 'tab'] as const)('a disabled %s with an href does not open it', (role) => {
+      const clicks = recordEvents('click')
+      const onPress = vi.fn()
+      render(<Target role={role} href="#disabled" config={{ onPress, disabled: true }} />)
+      expect(byTestId().tagName).toBe('A')
+      byTestId().click()
+      expect(onPress).not.toHaveBeenCalled()
+      expect(clicks[0]?.defaultPrevented).toBe(true)
+      expect(location.hash).not.toBe('#disabled')
+    })
   })
 
   // The browser opens these clicks in a new tab, a new window, or a download.
@@ -604,6 +615,49 @@ describe('usePressability', () => {
       const native = onPress.mock.calls[0]?.[0].nativeEvent
       expect(native?.locationX).toBe(50)
       expect(native?.locationY).toBe(50)
+    })
+
+    describe('a link with the role tab', () => {
+      test('Enter presses once, through its click', async () => {
+        const log: string[] = []
+        render(
+          <Target
+            role="tab"
+            href="#tab"
+            config={{
+              ...logConfig(log),
+              onPress: (event) => {
+                event.preventDefault()
+                log.push('press')
+              },
+            }}
+          />,
+        )
+        const element = byTestId()
+        expect(element.tagName).toBe('A')
+        element.focus()
+        await userEvent.keyboard('{Enter}')
+        expect(log).toEqual(['press'])
+        expect(location.hash).not.toBe('#tab')
+      })
+
+      test('Space presses it and does not scroll, as with no href', async () => {
+        const keydowns = recordEvents('keydown')
+        const log: string[] = []
+        render(<Target role="tab" href="#tab" config={logConfig(log)} />)
+        byTestId().focus()
+        await userEvent.keyboard(' ')
+        expect(log).toEqual(['in', 'out', 'press'])
+        expect(keydowns.at(-1)?.defaultPrevented).toBe(true)
+      })
+    })
+
+    test('Space does not press a link', async () => {
+      const onPress = vi.fn()
+      render(<Target role="link" href="#link" config={{ onPress }} />)
+      byTestId().focus()
+      await userEvent.keyboard(' ')
+      expect(onPress).not.toHaveBeenCalled()
     })
 
     test('a key on a child does not press', () => {
