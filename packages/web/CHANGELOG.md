@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+### Added
+
+- **A development warning for a press that navigates with no `href`.** A row that calls `router.push()` in `onPress` renders a `<div>`, so a user can't open it in a new tab, and a search engine finds no link. The warning names the `href` to add, one time for each target. For an action that isn't a link, set `role="button"`, and the element doesn't warn. A press that goes back, or that changes only the query or the hash, doesn't warn. See [A row that navigates](https://rootnative.org/web/pressable/#a-row-that-navigates) ([#4](https://github.com/rootnative/web/issues/4)).
+
 ### Fixed
 
 - **A `Text` with the role `separator` and no children renders an `<hr>`.** It threw "hr is a void element tag", so the page was empty, and a server render failed ([#9](https://github.com/rootnative/web/issues/9)).

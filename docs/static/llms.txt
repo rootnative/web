@@ -536,6 +536,9 @@ Pressable
   event.preventDefault() and then the router in onPress. A click that opens a
   new tab doesn't call onPress. Or use <Link href asChild> of Expo Router
   around the Pressable, or spread useLinkProps() of React Navigation on it.
+  In development, a press that changes the path of the URL with no href logs a
+  warning. For an action that isn't a link, set role="button": an element with
+  its own role doesn't warn.
 - style and children can be functions of { pressed, hovered, focused }.
   hovered (web only) is a mouse or pen, never touch. focused (web only) is
   keyboard focus.
