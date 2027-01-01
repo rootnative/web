@@ -42,6 +42,15 @@ const user = async (action: () => Promise<void>): Promise<void> => {
   await act(action)
 }
 
+// The link of a router can navigate from both handlers, and skips an event that is handled.
+const navigate =
+  (calls: string[]) =>
+  (event: { defaultPrevented: boolean; preventDefault: () => void }): void => {
+    if (event.defaultPrevented) return
+    event.preventDefault()
+    calls.push('navigate')
+  }
+
 describe('Pressable', () => {
   test('renders a focusable div, and ref is the element', () => {
     const ref = createRef<HostInstance>()
@@ -280,6 +289,60 @@ describe('Pressable', () => {
     await user(() => userEvent.keyboard('{Enter}'))
     expect(onKeyDown).toHaveBeenCalledTimes(1)
     expect(onPress).toHaveBeenCalledTimes(2)
+  })
+
+  describe('with onClick and onPress', () => {
+    test('a link that navigates from both navigates one time', async () => {
+      const calls: string[] = []
+      const onEvent = navigate(calls)
+      render(<Pressable testID="p" href="#both" style={box} onClick={onEvent} onPress={onEvent} />)
+      await user(() => userEvent.click(byTestId('p')))
+      expect(calls).toEqual(['navigate'])
+      byTestId('p').focus()
+      await user(() => userEvent.keyboard('{Enter}'))
+      expect(calls).toEqual(['navigate', 'navigate'])
+      act(() => byTestId('p').click())
+      expect(calls).toEqual(['navigate', 'navigate', 'navigate'])
+    })
+
+    test('onPress runs first for a pointer, and for a click with no pointer', async () => {
+      const calls: string[] = []
+      render(
+        <Pressable
+          testID="p"
+          style={box}
+          onClick={() => calls.push('click')}
+          onPress={() => calls.push('press')}
+        />,
+      )
+      await user(() => userEvent.click(byTestId('p')))
+      act(() => byTestId('p').click())
+      expect(calls).toEqual(['press', 'click', 'press', 'click'])
+    })
+
+    test('onClick after a long press sees that the default is prevented', () => {
+      vi.useFakeTimers()
+      const prevented: boolean[] = []
+      render(
+        <Pressable
+          testID="p"
+          href="#long"
+          style={box}
+          onClick={(event) => prevented.push(event.defaultPrevented)}
+          onLongPress={() => {}}
+        />,
+      )
+      const element = byTestId('p')
+      touch(element, 'pointerdown')
+      act(() => vi.advanceTimersByTime(500))
+      touch(element, 'pointerup')
+      act(() => {
+        element.dispatchEvent(
+          new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }),
+        )
+      })
+      expect(prevented).toEqual([true])
+    })
   })
 
   test('an app onKeyDown that prevents the default owns the key', async () => {

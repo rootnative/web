@@ -472,8 +472,9 @@ Text
   Enter or Space presses it. With href it renders an <a>. role="button"
   renders a <button>. disabled sets aria-disabled, and the Text isn't
   pressable, so a pressable parent gets the press.
-- On a pressable Text, onClick and the other DOM handlers run before the press
-  handlers, and both run.
+- On a pressable Text, the DOM handlers run before the press handlers. When a
+  Text has onClick, a click calls onClick and not onPress, as on
+  react-native-web. The Link of React Navigation and Expo Router sets both.
 - onTextLayout gets { nativeEvent: { lines } } after the first layout and after
   each change of the lines. Each line has text, x, y, width, height,
   ascender, descender, capHeight, and xHeight, as on native. x and y are
@@ -535,6 +536,8 @@ Pressable
   130 ms, as on native.
 - onPress gets the pointer up event, or the click event for a keyboard or
   assistive technology press. preventDefault() on it cancels the click.
+- onClick (web only) runs after onPress. When onPress calls preventDefault(),
+  onClick gets event.defaultPrevented.
 - The click that follows a tap stops when it lands outside the pressed
   element, for example on a modal that the press opened. A click on the
   pressed element goes through.
