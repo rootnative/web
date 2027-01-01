@@ -181,7 +181,9 @@ jobs:
         run: pnpm build:llms
 
       - name: Install the browsers
-        run: pnpm --filter @rootnative/web exec playwright install chromium firefox webkit --with-deps
+        uses: ./.github/actions/install-browsers
+        with:
+          browsers: chromium firefox webkit
 
       # The same gates as CI, on the tree that this run commits and publishes. No input skips
       # them.

@@ -47,7 +47,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Install the browser
-        run: pnpm --filter @rootnative/web exec playwright install ${{ matrix.engine }} --with-deps
+        uses: ./.github/actions/install-browsers
+        with:
+          browsers: ${{ matrix.engine }}
 
       - name: Benchmark
         run: pnpm bench:styles --engines ${{ matrix.engine }}

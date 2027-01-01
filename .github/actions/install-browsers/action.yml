@@ -1,0 +1,77 @@
+name: Install the Playwright browsers
+description: Installs browsers of Playwright and their system packages, with a cache and a retry.
+
+# The download of a browser or of a system package can stall with no error, and the step then runs
+# until the limit of the job. So each try has a time limit, and a try that fails runs again.
+#
+# Each browser has its own cache, so a job that needs three browsers uses the caches that the jobs
+# with one browser save. With the caches, a run downloads only the system packages, one time for
+# all the browsers.
+
+inputs:
+  browsers:
+    description: A list with spaces, from chromium, firefox, and webkit.
+    required: true
+  package:
+    description: The workspace package that has Playwright.
+    required: false
+    default: '@rootnative/web'
+
+runs:
+  using: composite
+  steps:
+    - name: Read the version of Playwright
+      id: playwright
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+      run: echo "version=$(pnpm --filter "$PACKAGE" exec playwright --version | awk '{ print $2 }')" >> "$GITHUB_OUTPUT"
+
+    # The folders of the three browsers have different names, so the caches don't overwrite each
+    # other in the shared path. Each browser also needs the small ffmpeg folder.
+    - name: Cache Chromium
+      if: ${{ contains(inputs.browsers, 'chromium') }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cache/ms-playwright/chromium*
+          ~/.cache/ms-playwright/ffmpeg*
+        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-chromium
+
+    - name: Cache Firefox
+      if: ${{ contains(inputs.browsers, 'firefox') }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cache/ms-playwright/firefox*
+          ~/.cache/ms-playwright/ffmpeg*
+        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-firefox
+
+    - name: Cache WebKit
+      if: ${{ contains(inputs.browsers, 'webkit') }}
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.cache/ms-playwright/webkit*
+          ~/.cache/ms-playwright/ffmpeg*
+        key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-webkit
+
+    - name: Install the browsers
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        BROWSERS: ${{ inputs.browsers }}
+      run: |
+        for attempt in 1 2 3; do
+          # No quotes around $BROWSERS: each name is one argument.
+          if timeout --kill-after=10 240 pnpm --filter "$PACKAGE" exec playwright install $BROWSERS --with-deps; then
+            exit 0
+          fi
+          echo "::warning::The install of $BROWSERS failed or took more than 4 minutes (try $attempt of 3)."
+          # A package install that the limit stopped can keep the lock of the package manager.
+          sudo pkill -x apt-get || true
+          sudo pkill -x dpkg || true
+          sudo dpkg --configure -a || true
+        done
+        echo "::error::The install of $BROWSERS failed 3 times."
+        exit 1

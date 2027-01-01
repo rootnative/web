@@ -55,7 +55,10 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Install Chromium
-        run: pnpm --filter @rootnative/web-e2e exec playwright install chromium --with-deps
+        uses: ./.github/actions/install-browsers
+        with:
+          browsers: chromium
+          package: '@rootnative/web-e2e'
 
       # The base is the merge base of a pull request, the last commit before a push, or the commit
       # before HEAD on a manual run or when the commit before the push isn't in the clone.
