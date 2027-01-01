@@ -47,7 +47,8 @@ TEST_BROWSERS=firefox,webkit pnpm --filter @rootnative/web test
 ## Pull requests
 
 - For a fix, add a test that fails without your change.
-- Add a line under `[Unreleased]` in the `CHANGELOG.md` of the package that you changed.
+- Add a screenshot or a short video of the change in a browser, before and after. The playground has one route per component. For a change with nothing to see, such as an attribute, show the element in the browser's inspector.
+- Write the changelog line in the description of the pull request. Don't edit `CHANGELOG.md`: a maintainer adds the line, so two pull requests can't conflict there.
 - If an issue exists, put `Fixes #<number>` in the description.
 - Run `pnpm lint`, `pnpm typecheck`, and `npx prettier --check <file>` on each file that you changed.
 
