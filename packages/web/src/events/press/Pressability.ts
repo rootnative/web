@@ -2,6 +2,7 @@ import type { PointerEvent as ReactPointerEvent, SyntheticEvent } from 'react'
 
 import { toGestureResponderEvent, toMouseEvent } from '../responderEvent'
 import type { GestureResponderEvent } from '../types'
+import { warnIfPressNavigates } from './navigationWarning'
 import type { PressabilityConfig, PressabilityEventHandlers, Rect, RectOrSize } from './types'
 
 type TouchState =
@@ -340,7 +341,9 @@ export class Pressability {
         if (opensOutsideThisTab(event, event.currentTarget)) return
         claimed.add(native)
         // Keyboard on a native control, assistive technology, or element.click().
-        this.config.onPress?.(toGestureResponderEvent(event, event.currentTarget))
+        if (this.config.onPress == null) return
+        warnIfPressNavigates(event.currentTarget)
+        this.config.onPress(toGestureResponderEvent(event, event.currentTarget))
       },
 
       onKeyDown: (event) => {
@@ -500,6 +503,7 @@ export class Pressability {
       if (isPressCanceledByLongPress) {
         this.cancelClick = true
       } else if (onPress != null && !this.skipPress) {
+        if (this.element !== null) warnIfPressNavigates(this.element)
         onPress(event)
         if (event.isDefaultPrevented()) this.cancelClick = true
       }

@@ -90,6 +90,18 @@ return (
 )
 ```
 
+### The warning in development
+
+In development, a press that navigates with no `href` logs a warning, one time for each target:
+
+```
+A press navigated to /items/42, but the element has no `href`, so the browser can't open it in a new tab.
+```
+
+Add the `href` that the warning names. If the press is an action and not a link, for example "Log in" or "Close", set `role="button"`. An element with a role of its own doesn't warn.
+
+The warning needs the Navigation API of the browser. It looks at the path of the URL only, for one second after the press. So a press that goes back, or that changes only the query or the hash, doesn't warn. A production build has no warning.
+
 ## State
 
 `style` and `children` can be functions of the state:
