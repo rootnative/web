@@ -50,6 +50,46 @@ Give an action `role="button"`. It renders a `<button type="button">`, so screen
 - **The click after a tap.** A browser sends a click after each tap. When the press put new content under the finger, for example a modal, that click stops, so it presses nothing else. A click on the pressed element goes through, so a link still navigates.
 - **The mouse pointer.** A `Pressable` that isn't `disabled` shows the `pointer` cursor. A `cursor` in `style` wins.
 
+## A row that navigates
+
+Give a row that opens another screen an `href`. It then renders an `<a>`, not a `<div>`. So the user can open it in a new tab, copy the link, and see the target in the status bar, and a search engine can follow it.
+
+```tsx
+<Pressable
+  href={`/items/${item.id}`}
+  onPress={(event) => {
+    event.preventDefault()
+    router.push(`/items/${item.id}`)
+  }}
+>
+  <Text>{item.title}</Text>
+</Pressable>
+```
+
+Call `event.preventDefault()` in an `onPress` that navigates. Without it, a click or Enter calls `onPress`, and then the browser loads the page of the `href` too. You don't need to check the modifier keys: a click that opens a new tab doesn't call `onPress`.
+
+A router can set both for you. With Expo Router, put its `Link` around the `Pressable`:
+
+```tsx
+<Link href="/items/42" asChild>
+  <Pressable>
+    <Text>Item 42</Text>
+  </Pressable>
+</Link>
+```
+
+With React Navigation, spread the props of `useLinkProps` on the `Pressable`:
+
+```tsx
+const linkProps = useLinkProps({ screen: 'Item', params: { id: 42 } })
+
+return (
+  <Pressable {...linkProps}>
+    <Text>Item 42</Text>
+  </Pressable>
+)
+```
+
 ## State
 
 `style` and `children` can be functions of the state:
@@ -70,6 +110,7 @@ As on native, only a `Pressable` whose `style` or `children` is a function rende
 | `onPress`                                                          | Gets the pointer up event. A keyboard or assistive technology press gets the click event. `preventDefault()` on it cancels the click, so a link doesn't navigate. |
 | `onHoverIn`, `onHoverOut`, `delayHoverIn`, `delayHoverOut`         | A mouse or a pen. Touch doesn't hover.                                                                                                                            |
 | `onFocus`, `onBlur`                                                | Focus events of the element.                                                                                                                                      |
+| `href`                                                             | **Web only.** Renders an `<a>`. See [A row that navigates](#a-row-that-navigates).                                                                                |
 | `disabled`                                                         | Sets `aria-disabled`, takes the element out of the tab order, and stops every press. With `href`, a click doesn't open the link.                                  |
 | `hitSlop`                                                          | An invisible `::before` box grows the hit area. A parent with `overflow: 'hidden'` clips it.                                                                      |
 | `pressRetentionOffset`                                             | How far a pointer can leave the element and still press it. The default is 20 on three sides and 30 at the bottom, as on native.                                  |
