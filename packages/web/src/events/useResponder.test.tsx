@@ -21,7 +21,7 @@ afterEach(() => {
   resetPanResponder()
 })
 
-type PointerKind = 'mouse' | 'touch'
+type PointerKind = 'mouse' | 'touch' | 'pen'
 
 const pointer = (
   element: Element,
@@ -29,6 +29,7 @@ const pointer = (
   x: number,
   y: number,
   pointerType: PointerKind = 'touch',
+  button: number = type === 'pointerdown' ? 0 : -1,
 ): void => {
   act(() => {
     element.dispatchEvent(
@@ -38,7 +39,7 @@ const pointer = (
         pointerId: 1,
         pointerType,
         isPrimary: true,
-        button: type === 'pointerdown' ? 0 : -1,
+        button,
         clientX: x,
         clientY: y,
       }),
@@ -94,7 +95,7 @@ const recorder = (
 }
 
 describe('the responder props of View', () => {
-  test.each<PointerKind>(['mouse', 'touch'])(
+  test.each<PointerKind>(['mouse', 'touch', 'pen'])(
     'a %s press: grant, start, move, end, release, in order',
     (kind) => {
       const view = recorder({ onStartShouldSetResponder: yes })
@@ -113,6 +114,24 @@ describe('the responder props of View', () => {
       ])
     },
   )
+
+  test.each([
+    { name: 'middle', button: 1 },
+    { name: 'right', button: 2 },
+  ])('a $name mouse button drag starts no responder', ({ button }) => {
+    const view = recorder({
+      onStartShouldSetResponder: yes,
+      onStartShouldSetResponderCapture: yes,
+      onMoveShouldSetResponder: yes,
+      onMoveShouldSetResponderCapture: yes,
+    })
+    const { container } = render(<View testID="view" style={square} {...view.props} />)
+    const element = byTestId(container, 'view')
+    pointer(element, 'pointerdown', 10, 10, 'mouse', button)
+    pointer(element, 'pointermove', 20, 10, 'mouse', -1)
+    pointer(element, 'pointerup', 20, 10, 'mouse', button)
+    expect(view.log).toEqual([])
+  })
 
   test('the event has the touch fields of React Native', () => {
     const onResponderGrant = vi.fn()

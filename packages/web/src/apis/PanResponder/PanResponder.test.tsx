@@ -203,6 +203,47 @@ describe('PanResponder', () => {
     expect(config.onPanResponderRelease).not.toHaveBeenCalled()
   })
 
+  test.each([
+    { name: 'middle', button: 1 },
+    { name: 'right', button: 2 },
+  ])('a $name mouse button drag starts no pan gesture', ({ button }) => {
+    const config = spyConfig({
+      onStartShouldSetPanResponder: vi.fn(yes),
+      onMoveShouldSetPanResponder: vi.fn(yes),
+    })
+    const { container } = render(
+      <View style={style} {...PanResponder.create(config).panHandlers} />,
+    )
+    const element = box(container)
+    const dispatch = (
+      type: 'pointerdown' | 'pointermove' | 'pointerup',
+      x: number,
+      y: number,
+      b: number,
+    ): void => {
+      element.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          cancelable: true,
+          pointerId: 1,
+          pointerType: 'mouse',
+          isPrimary: true,
+          button: b,
+          clientX: x,
+          clientY: y,
+        }),
+      )
+    }
+    dispatch('pointerdown', 10, 10, button)
+    dispatch('pointermove', 20, 20, -1)
+    dispatch('pointerup', 20, 20, button)
+    expect(config.onStartShouldSetPanResponder).not.toHaveBeenCalled()
+    expect(config.onMoveShouldSetPanResponder).not.toHaveBeenCalled()
+    expect(config.onPanResponderGrant).not.toHaveBeenCalled()
+    expect(config.onPanResponderMove).not.toHaveBeenCalled()
+    expect(config.onPanResponderRelease).not.toHaveBeenCalled()
+  })
+
   test('grant, start, move, end, release, with the gesture state', () => {
     const config = spyConfig({ onStartShouldSetPanResponder: vi.fn(yes) })
     const { container } = render(

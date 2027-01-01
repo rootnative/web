@@ -365,6 +365,8 @@ const negotiate = (
 
 const createHandlers = (responder: Responder): PointerHandlers => {
   const down = (event: ReactPointerEvent<HTMLElement>, capture: boolean): void => {
+    // Only the primary button starts a responder, as in Pressability.
+    if (event.button !== 0) return
     const pointer = pointerOf(event)
     const first = responder.pointers.size === 0
     if (capture) {
