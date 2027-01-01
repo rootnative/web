@@ -4,9 +4,9 @@
 // - the release is breaking: the middle or first digit is new, after the last `web@` tag,
 // - a file that seo publishes changed since its own last release, the tag of its version,
 // - or packages/seo/CHANGELOG.md has a section for the version.
-// A test, the test config, and the CHANGELOG don't count as a change. A seo that releases needs its
-// CHANGELOG section. A seo that doesn't keeps its version, and its next release takes the version
-// of that run.
+// A test, the test config, the CHANGELOG, and the `devDependencies` don't count as a change. A seo
+// that releases needs its CHANGELOG section. A seo that doesn't keeps its version, and its next
+// release takes the version of that run.
 //
 //   node scripts/release-plan.mjs --version 0.1.2
 //
@@ -62,6 +62,10 @@ const notAChange = [
   /^CHANGELOG\.md$/,
 ]
 
+// The package.json without the part that an app never installs.
+const publishedFields = (packageJson) =>
+  JSON.stringify({ ...JSON.parse(packageJson), devDependencies: undefined })
+
 // The newest release before `version`, from the `web@` tags. `null` before the first release.
 export const previousRelease = (version) =>
   git('tag', '--list', 'web@*')
@@ -116,6 +120,12 @@ export const planSeo = (requested) => {
       .filter(Boolean)
       .map((path) => path.slice('packages/seo/'.length))
       .filter((path) => !notAChange.some((pattern) => pattern.test(path)))
+      .filter(
+        (path) =>
+          path !== 'package.json' ||
+          publishedFields(git('show', `${since}:packages/seo/package.json`)) !==
+            publishedFields(read('packages/seo/package.json')),
+      )
   } catch {
     return {
       releases: false,
