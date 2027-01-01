@@ -276,6 +276,9 @@ export function Text(props: TextProps): ReactElement {
   if (compiled.style !== undefined) domProps['style'] = compiled.style
   domProps['ref'] = element
 
+  // An empty Text can be an <hr>, and React takes a provider with no content as a child of it.
+  if (children == null) return withServerStyles(registry, createElement(tag, domProps))
+
   const scaled =
     fontScale === inheritedScale
       ? children
