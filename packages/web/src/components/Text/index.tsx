@@ -184,6 +184,10 @@ export function Text(props: TextProps): ReactElement {
   // The press responder owns the pointer of a pressable Text, so its responder props do nothing.
   const responder = useResponder(pressable ? noProps : rest)
   usePanHost(element, responder?.onPointerDownCapture ?? rest.onPointerDownCapture)
+  // As on react-native-web, a click with `onClick` doesn't call `onPress`. The link of a router sets
+  // both on its Text, and calls the app's `onPress` from its `onClick`. A key on a Text that isn't
+  // an <a> or a <button> sends no click, so that key still calls `onPress`.
+  const hasClick = rest.onClick != null
   const config = useMemo<PressabilityConfig | null>(
     () =>
       pressable
@@ -192,12 +196,26 @@ export function Text(props: TextProps): ReactElement {
             onBlur,
             onFocus,
             onLongPress,
-            onPress,
+            onPress: hasClick
+              ? (event) => {
+                  if (event.type === 'keyup') onPress?.(event)
+                }
+              : onPress,
             onPressIn,
             onPressOut,
           }
         : null,
-    [pressable, pressRetentionOffset, onBlur, onFocus, onLongPress, onPress, onPressIn, onPressOut],
+    [
+      pressable,
+      pressRetentionOffset,
+      onBlur,
+      onFocus,
+      onLongPress,
+      onPress,
+      hasClick,
+      onPressIn,
+      onPressOut,
+    ],
   )
   const handlers = usePressability(config)
 

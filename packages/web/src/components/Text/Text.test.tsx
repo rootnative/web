@@ -8,7 +8,7 @@ import { Pressable } from '../Pressable'
 import { View } from '../View'
 import { Text, TextAncestorContext } from './index'
 import type { HostInstance } from '../View/types'
-import type { TextLayoutEvent, TextLayoutLine } from './types'
+import type { TextLayoutEvent, TextLayoutLine, TextProps } from './types'
 
 afterEach(() => {
   cleanup()
@@ -43,6 +43,24 @@ const touch = (element: Element, type: string): void => {
 
 const user = async (action: () => Promise<void>): Promise<void> => {
   await act(action)
+}
+
+const renderBoth = (props: TextProps = {}): string[] => {
+  const calls: string[] = []
+  render(
+    <Text
+      testID="t"
+      onClick={(event) => {
+        event.preventDefault()
+        calls.push('click')
+      }}
+      onPress={() => calls.push('press')}
+      {...props}
+    >
+      Hello
+    </Text>,
+  )
+  return calls
 }
 
 describe('Text', () => {
@@ -466,15 +484,55 @@ describe('Text', () => {
       expect(outer).not.toHaveBeenCalled()
     })
 
-    test('onClick and onPress both run, onClick first', async () => {
-      const calls: string[] = []
-      render(
-        <Text testID="t" onClick={() => calls.push('click')} onPress={() => calls.push('press')}>
-          Hello
-        </Text>,
-      )
-      act(() => byTestId('t').click())
-      expect(calls).toEqual(['click', 'press'])
+    describe('with onClick', () => {
+      test.each([
+        ['a link', { href: '#both' }],
+        ['a button', { role: 'button' }],
+        ['a Text with no href', {}],
+      ] as const)('a click on %s calls onClick and not onPress', async (_name, props) => {
+        const calls = renderBoth(props)
+        await user(() => userEvent.click(byTestId('t')))
+        expect(calls).toEqual(['click'])
+        act(() => byTestId('t').click())
+        expect(calls).toEqual(['click', 'click'])
+      })
+
+      test('Enter on a link calls onClick and not onPress', async () => {
+        const calls = renderBoth({ href: '#both' })
+        byTestId('t').focus()
+        await user(() => userEvent.keyboard('{Enter}'))
+        expect(calls).toEqual(['click'])
+      })
+
+      test('a key on a Text that sends no click calls onPress', async () => {
+        const calls = renderBoth()
+        byTestId('t').focus()
+        await user(() => userEvent.keyboard('{Enter}'))
+        await user(() => userEvent.keyboard(' '))
+        expect(calls).toEqual(['press', 'press'])
+      })
+
+      test('onPressIn and onPressOut still run', async () => {
+        const onPressIn = vi.fn()
+        const onPressOut = vi.fn()
+        renderBoth({ onPressIn, onPressOut })
+        await user(() => userEvent.click(byTestId('t')))
+        expect(onPressIn).toHaveBeenCalledTimes(1)
+        await vi.waitFor(() => expect(onPressOut).toHaveBeenCalledTimes(1))
+      })
+
+      test('a pressable parent does not get the press', async () => {
+        const parent = vi.fn()
+        render(
+          <Pressable onPress={parent}>
+            <Text testID="inner" onClick={() => {}} onPress={() => {}}>
+              Hello
+            </Text>
+          </Pressable>,
+        )
+        await user(() => userEvent.click(byTestId('inner')))
+        expect(parent).not.toHaveBeenCalled()
+      })
     })
 
     test('onFocus and onBlur reach the app, pressable or not', () => {

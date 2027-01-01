@@ -50,10 +50,18 @@ A `Text` starts at 14 px, black, in the system font, and keeps its spaces and li
 | `suppressHydrationWarning`                                                     | **Web only.** React doesn't report a difference from the server HTML in the text and the attributes of this element. See [Server rendering](/server-rendering#values-that-differ-on-the-server).                                              |
 | `lang`                                                                         | **Web only.** The language of the text, for screen readers and hyphenation.                                                                                                                                                                   |
 | `aria-level`                                                                   | **Web only.** The heading level of `role="heading"`, 1 to 6.                                                                                                                                                                                  |
-| `onClick` and the other DOM handlers                                           | **Web only.** Pass to the element. On a pressable `Text`, they run before the press handlers, and both run.                                                                                                                                   |
+| `onClick` and the other DOM handlers                                           | **Web only.** Pass to the element. On a pressable `Text`, they run before the press handlers. With `onClick`, a click doesn't call `onPress`: see [A `Text` with `onClick`](#a-text-with-onclick).                                            |
 | `onStartShouldSetResponder`, `onResponderGrant`, and the other responder props | As on [`View`](/view#responder-props). On a pressable `Text`, the press holds the pointer, and they do nothing. On native, the press also calls your `onResponderGrant`, `onResponderMove`, `onResponderRelease`, and `onResponderTerminate`. |
 
 As on native, only `onPress` or `onLongPress` makes a `Text` pressable. A `Text` with only `onPressIn` or `onPressOut` doesn't respond. A pressable `Text` that isn't `disabled` shows the `pointer` cursor, and a `cursor` in `style` wins.
+
+### A `Text` with `onClick`
+
+When a `Text` has `onClick`, a click calls `onClick` and not `onPress`, as on react-native-web. Enter on a link or a button is a click too. `onPressIn`, `onPressOut`, and `onLongPress` still run.
+
+The `Link` of React Navigation and Expo Router needs this rule. It sets both handlers on a `Text`, and calls your `onPress` from `onClick`.
+
+On a [`Pressable`](/pressable#how-a-press-works), both handlers run.
 
 ## Font scaling
 

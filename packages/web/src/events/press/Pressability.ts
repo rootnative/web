@@ -135,6 +135,19 @@ const hasNativeActivation = (element: HTMLElement): boolean => {
   }
 }
 
+type ModifierKeys = { altKey: boolean; ctrlKey: boolean; metaKey: boolean; shiftKey: boolean }
+
+// A click on a link that the browser doesn't open in this tab. A modifier key asks for a new tab,
+// a new window, or a download, and a `target` names another tab. That click belongs to the
+// browser, as a middle click does: onPress doesn't run, so the app doesn't navigate too.
+const opensOutsideThisTab = (event: ModifierKeys, element: HTMLElement): boolean => {
+  if (element.tagName !== 'A' && element.tagName !== 'AREA') return false
+  if (!element.hasAttribute('href')) return false
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return true
+  const target = element.getAttribute('target')
+  return target !== null && target !== '' && target.toLowerCase() !== '_self'
+}
+
 const nativeControl =
   'a[href],area[href],audio[controls],button,input,select,summary,textarea,video[controls],' +
   '[contenteditable]:not([contenteditable="false"])'
@@ -195,6 +208,8 @@ export class Pressability {
   // From a pointer press to its click, so the click does not press a second time.
   private pointerClickPending = false
   private cancelClick = false
+  // The release of a pointer press that the browser opens outside this tab.
+  private skipPress = false
   private hoverInTimer: Timer | null = null
   private hoverOutTimer: Timer | null = null
   private longPressTimer: Timer | null = null
@@ -291,6 +306,7 @@ export class Pressability {
         if (event.pointerId !== this.pointerId || element === null) return
         this.pointerId = null
         pressing.delete(event.pointerId)
+        this.skipPress = opensOutsideThisTab(event, element)
         this.receiveSignal('RESPONDER_RELEASE', toGestureResponderEvent(event, element))
         // A mouse click goes to the pressed element, but a tap's click can go elsewhere.
         if (event.pointerType !== 'mouse') stopRetargetedClick(element, event.timeStamp)
@@ -312,6 +328,7 @@ export class Pressability {
         }
 
         if (this.config.disabled === true) return
+        if (opensOutsideThisTab(event, event.currentTarget)) return
         claimed.add(native)
         // Keyboard on a native control, assistive technology, or element.click().
         this.config.onPress?.(toGestureResponderEvent(event, event.currentTarget))
@@ -403,6 +420,7 @@ export class Pressability {
     this.pressOutTimer = clear(this.pressOutTimer)
     this.element = element
     this.cancelClick = false
+    this.skipPress = false
     this.state = 'NOT_RESPONDER'
     this.receiveSignal('RESPONDER_GRANT', event)
 
@@ -472,7 +490,7 @@ export class Pressability {
         onLongPress != null && prevState === 'RESPONDER_ACTIVE_LONG_PRESS_IN'
       if (isPressCanceledByLongPress) {
         this.cancelClick = true
-      } else if (onPress != null) {
+      } else if (onPress != null && !this.skipPress) {
         onPress(event)
         if (event.isDefaultPrevented()) this.cancelClick = true
       }

@@ -26,7 +26,7 @@ The child must be one element that passes its props to the DOM, for example a `V
 
 ## What the child gets
 
-- The press handlers. The child's own DOM handlers run first, for example its `onPointerDown`.
+- The press handlers. The child's own DOM handlers run first, for example its `onPointerDown`. Its `onClick` runs after the press.
 - The accessibility props, `role`, `testID`, `nativeID`, `id`, and `onLayout` of the `TouchableWithoutFeedback`. `style` stays out, as on native.
 - `onFocus` and `onBlur` of the `TouchableWithoutFeedback`. Without them, the child keeps its own.
 - `focusable`: as on native, the child is in the tab order only with `onPress`, and not when `disabled`.
