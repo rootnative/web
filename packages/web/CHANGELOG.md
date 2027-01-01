@@ -4,6 +4,10 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ## [Unreleased]
 
+## [0.3.4] - 2027-01-01
+
+Links work like links on the web. A click that opens a new tab stays with the browser, a `Link` of Expo Router or React Navigation handles a click one time, and a tab with `href` is a real `<a>`. In development, two warnings find the links with no `href`.
+
 ### Added
 
 - **A development warning for a press that navigates with no `href`.** A row that calls `router.push()` in `onPress` renders a `<div>`, so a user can't open it in a new tab, and a search engine finds no link. The warning names the `href` to add, one time for each target. For an action that isn't a link, set `role="button"`, and the element doesn't warn. A press that goes back, or that changes only the query or the hash, doesn't warn. See [A row that navigates](https://rootnative.org/web/pressable/#a-row-that-navigates) ([#4](https://github.com/rootnative/web/issues/4)).
@@ -11,13 +15,13 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 
 ### Fixed
 
-- **A `Text` with the role `separator` and no children renders an `<hr>`.** It threw "hr is a void element tag", so the page was empty, and a server render failed ([#9](https://github.com/rootnative/web/issues/9)).
 - **A click that opens a link in a new tab doesn't call `onPress`.** On an element with `href`, `onPress` ran for a Cmd-click, a Ctrl-click, a Shift-click, an Alt-click, the same keys with Enter, and each click on a link with a `target` such as `_blank`. So an `onPress` that navigates moved this page too, and one that calls `preventDefault()` stopped the new tab. The browser now owns these clicks, as it owns a middle click: the link opens, and `onPress` doesn't run. `onPressIn`, `onPressOut`, and `onClick` still run, so use the `onClick` of a `Pressable` to record each click on a link. An element without `href` doesn't change. react-native-web 0.22.0 calls `onPress` for these clicks, but not for an Alt-click ([#3](https://github.com/rootnative/web/issues/3)).
 - **A `Link` of React Navigation or Expo Router handles a click one time.** Both libraries give their element an `onPress` and an `onClick`, and the runtime called both. So your `onPress` ran two times, and an Expo Router `<Link push>` with no `onPress` opened two screens for one click ([#6](https://github.com/rootnative/web/issues/6)). Two rules change:
   - On a `Text` with `onClick`, a click doesn't call `onPress`, as on react-native-web. If your `Text` has both handlers, call the code of `onPress` from `onClick` too.
   - On a `Pressable`, a `TouchableOpacity`, and a `TouchableHighlight`, both handlers still run, and `onClick` now always runs after `onPress`. When `onPress` calls `preventDefault()`, `onClick` gets `event.defaultPrevented`, so a router doesn't navigate again.
 - **`href` with a role such as `tab` or `menuitem` renders an `<a>`.** The element was a `<div>` with an `href` attribute, so a Cmd-click on a tab of React Navigation or Expo Router opened no new tab, and a search engine found no link. The `<a>` keeps the role, as on react-native-web. Space still presses it. react-native-web ignores Space there. A role that picks its own element, such as `button` or `heading`, doesn't change. If your `onPress` on such an element navigates, call `event.preventDefault()` in it, as on each link. Without it, the browser now loads the page of the `href` too ([#7](https://github.com/rootnative/web/issues/7)).
 - **A click on a `disabled` `Pressable` with `href` doesn't open the link.** The browser followed the `href`, because `aria-disabled` doesn't stop it. The touchables change too. react-native-web opens the link.
+- **A `Text` with the role `separator` and no children renders an `<hr>`.** It threw "hr is a void element tag", so the page was empty, and a server render failed ([#9](https://github.com/rootnative/web/issues/9)).
 
 ## [0.3.3] - 2027-01-01
 

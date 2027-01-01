@@ -6,6 +6,12 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+## [0.3.4] - 2027-01-01
+
+### Changed
+
+- **Depends on `@rootnative/web` `0.3.4`.** In that version, a `Link` of Expo Router or React Navigation handles a click one time, a tab with `href` is a real link, and a click that opens a new tab doesn't call `onPress`. The [changelog of `@rootnative/web`](https://github.com/rootnative/web/blob/main/packages/web/CHANGELOG.md) has the details, and it names two cases where you change your code.
+
 ## [0.3.3] - 2027-01-01
 
 Two fixes for Expo SDK 59, which uses react-native-web 0.22: the package has a file for six more names, and for `normalizeColor` as an ES module.
