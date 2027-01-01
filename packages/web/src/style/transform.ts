@@ -19,11 +19,17 @@ export const toCSSTransform = (value: unknown): string | undefined => {
 
 const toTransformFunction = (name: string, raw: unknown): string | undefined => {
   if (name === 'matrix' && Array.isArray(raw)) {
-    const fn = raw.length === 16 ? 'matrix3d' : 'matrix'
-    return `${fn}(${(raw as number[]).join(',')})`
+    if (raw.length === 16) return `matrix3d(${(raw as number[]).join(',')})`
+    if (raw.length === 9) {
+      const [scaleX, skewY, , skewX, scaleY, , translateX, translateY] = raw as number[]
+      return `matrix(${scaleX},${skewY},${skewX},${scaleY},${translateX},${translateY})`
+    }
+    return `matrix(${(raw as number[]).join(',')})`
   }
   if (name === 'translate' && Array.isArray(raw)) {
-    return `translate(${(raw as unknown[]).map((v) => toUnit(v, 'px')).join(',')})`
+    const values = (raw as unknown[]).map((v) => toUnit(v, 'px'))
+    const fn = values.length === 3 ? 'translate3d' : 'translate'
+    return `${fn}(${values.join(',')})`
   }
   if (typeof raw === 'number') {
     return lengthFunctions.has(name) ? `${name}(${raw}px)` : `${name}(${raw})`
