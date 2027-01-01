@@ -7,6 +7,7 @@ All notable changes to `@rootnative/web` are in this file. The format follows [K
 ### Added
 
 - **A development warning for a press that navigates with no `href`.** A row that calls `router.push()` in `onPress` renders a `<div>`, so a user can't open it in a new tab, and a search engine finds no link. The warning names the `href` to add, one time for each target. For an action that isn't a link, set `role="button"`, and the element doesn't warn. A press that goes back, or that changes only the query or the hash, doesn't warn. See [A row that navigates](https://rootnative.org/web/pressable/#a-row-that-navigates) ([#4](https://github.com/rootnative/web/issues/4)).
+- **A development warning for `role="link"` with `onPress` and no `href`.** It doesn't wait for a press: it logs one time, for the first such element that renders, and names it by its label or its text. Add the `href`, or set `role="button"` for an action. A `Text` with `onPress` and no role doesn't warn, because it has the role `link` by default, as on native ([#4](https://github.com/rootnative/web/issues/4)).
 
 ### Fixed
 

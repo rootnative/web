@@ -10,6 +10,7 @@ import {
 import type { ViewStyle } from '../../apis/StyleSheet/types'
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
+import { warnIfLinkHasNoHref } from '../../events/press/navigationWarning'
 import { withoutResponderProps } from '../../events/useResponder'
 import type { PressabilityConfig } from '../../events/press/types'
 import { hitSlopClass } from '../../render/hitSlop'
@@ -66,6 +67,7 @@ export function TouchableOpacity(props: TouchableOpacityProps): ReactElement {
     touchSoundDisabled,
     ...rest
   } = props
+  warnIfLinkHasNoHref(rest, onPress, children)
 
   const element = useRef<HostInstance | null>(null)
   const animation = useRef<Animation | null>(null)

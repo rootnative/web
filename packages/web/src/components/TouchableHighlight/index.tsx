@@ -11,6 +11,7 @@ import {
 
 import { pointerCursorStyle, usePressability } from '../../events/press'
 import { mergeHandlers } from '../../events/press/mergeHandlers'
+import { warnIfLinkHasNoHref } from '../../events/press/navigationWarning'
 import { withoutResponderProps } from '../../events/useResponder'
 import type { PressabilityConfig } from '../../events/press/types'
 import { hitSlopClass } from '../../render/hitSlop'
@@ -59,6 +60,7 @@ export function TouchableHighlight(props: TouchableHighlightProps): ReactElement
     underlayColor,
     ...rest
   } = props
+  warnIfLinkHasNoHref(rest, onPress, children)
 
   const [underlay, setUnderlay] = useState(false)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
