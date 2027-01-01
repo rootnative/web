@@ -8,6 +8,7 @@ import {
   COMPAT,
   facadeFiles,
   NORMALIZE_COLOR_FILE,
+  NORMALIZE_COLOR_MODULE,
   readExports,
   runtimeModules,
   SOURCE_FILES,
@@ -40,8 +41,8 @@ describe('the list of names', () => {
 describe('the generated files', () => {
   const files = facadeFiles()
 
-  test('has one file for each name, the index, the two style files of Reanimated, the sheet file, and normalizeColor', () => {
-    expect(files.size).toBe(names.length + 5)
+  test('has one file for each name, the index, the two style files of Reanimated, the sheet file, and the two files of normalizeColor', () => {
+    expect(files.size).toBe(names.length + 6)
     for (const path of [
       'cjs/exports/StyleSheet/compiler/createReactDOMStyle.js',
       'cjs/exports/StyleSheet/preprocess.js',
@@ -114,6 +115,13 @@ describe('the generated files', () => {
     const target = posix.join('dist', posix.dirname(NORMALIZE_COLOR_FILE), required[0])
     expect(target).toBe('dist/normalizeColor.js')
     expect(SOURCE_FILES).toContain('normalizeColor.js')
+  })
+
+  test('gives expo-system-ui normalizeColor as the default export, where react-native-web 0.22 has it', () => {
+    const text = files.get(NORMALIZE_COLOR_MODULE)
+    const [, path] = /^export \{ normalizeColor as default \} from '([^']+)'\n$/.exec(text) ?? []
+    const target = posix.join('dist', posix.dirname(NORMALIZE_COLOR_MODULE), String(path))
+    expect(target).toBe('dist/normalizeColor.js')
   })
 
   test('gives AppRegistry its own file, which loads the one of the runtime', () => {

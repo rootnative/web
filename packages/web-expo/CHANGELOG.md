@@ -9,6 +9,7 @@ Each version works only with the same version of `@rootnative/web`. The package 
 ### Added
 
 - **A file for each name that the import rewrite of react-native-web 0.22 adds.** That rewrite sends `PlatformColor`, `useAnimatedColor`, `useAnimatedValue`, `useAnimatedValueXY`, `useAppState` and `useVerticalBarEdgeIOS` to a file of their own, such as `react-native-web/dist/exports/PlatformColor`. The package had no such files, so the bundler could not resolve an import of these names. Expo uses that rewrite from SDK 59. `useAppState` and `useVerticalBarEdgeIOS` are new in this version of `@rootnative/web`.
+- **`normalizeColor` as an ES module file.** `expo-system-ui` of Expo SDK 59 reads the default export of `react-native-web/dist/exports/StyleSheet/compiler/normalizeColor.js`, and the package had only the CommonJS file of SDK 58. So the web build of an SDK 59 app with `expo-system-ui` stopped with "Unable to resolve module".
 
 ## [0.3.2] - 2026-12-31
 

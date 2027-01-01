@@ -106,6 +106,10 @@ const SHEET_FILE = 'exports/StyleSheet/dom/index.js'
 // gives `require()` an object.
 export const NORMALIZE_COLOR_FILE = 'cjs/modules/normalizeColor/index.js'
 
+// From Expo SDK 59, `expo-system-ui` reads the default export of this file, which react-native-web
+// 0.22 has in place of the CommonJS file.
+export const NORMALIZE_COLOR_MODULE = 'exports/StyleSheet/compiler/normalizeColor.js'
+
 // The files of `src/` that go into `dist/` as they are.
 export const SOURCE_FILES = [
   ...Object.values(SUPPLIED),
@@ -124,6 +128,10 @@ export const facadeFiles = ({ names, missing } = readExports(), modules = runtim
   files.set(
     NORMALIZE_COLOR_FILE,
     `module.exports = require('../../../normalizeColor.js').normalizeColor\n`,
+  )
+  files.set(
+    NORMALIZE_COLOR_MODULE,
+    `export { normalizeColor as default } from '../../../normalizeColor.js'\n`,
   )
   const index = [
     `export * from '@rootnative/web'`,

@@ -9,6 +9,7 @@ Each version works only with the same version of `@rootnative/web`. The package 
 ### Added
 
 - **A file for each name that the import rewrite of react-native-web 0.22 adds.** That rewrite sends `PlatformColor`, `useAnimatedColor`, `useAnimatedValue`, `useAnimatedValueXY`, `useAppState` and `useVerticalBarEdgeIOS` to a file of their own, such as `react-native-web/dist/exports/PlatformColor`. The package had no such files, so the bundler could not resolve an import of these names. `useAppState` and `useVerticalBarEdgeIOS` are new in this version of `@rootnative/web`.
+- **`normalizeColor` as an ES module file.** react-native-web 0.22 has it at `dist/exports/StyleSheet/compiler/normalizeColor.js`, and a library can read its default export.
 
 ## [0.3.2] - 2026-12-31
 
