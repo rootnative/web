@@ -42,6 +42,27 @@ describe('resolveTag', () => {
     test('href alone makes an anchor', () => {
       expect(resolveTag({ href: '/a' }, 'span')).toEqual({ tag: 'a', role: undefined })
     })
+
+    test.each(['tab', 'menuitem', 'option', 'switch', 'row', 'img', 'none'])(
+      'href with the role %s makes an anchor that keeps the role',
+      (role) => {
+        expect(resolveTag({ role, href: '/a' }, 'div')).toEqual({ tag: 'a', role })
+      },
+    )
+
+    test('href with a legacy role makes an anchor with its ARIA role', () => {
+      const props = { accessibilityRole: 'image', href: '/a' }
+      expect(resolveTag(props, 'div')).toEqual({ tag: 'a', role: 'img' })
+    })
+
+    test.each([
+      ['button', 'button'],
+      ['heading', 'h2'],
+      ['listitem', 'li'],
+      ['navigation', 'nav'],
+    ])('a role with its own element wins over href: %s is <%s>', (role, tag) => {
+      expect(resolveTag({ role, href: '/a' }, 'div')).toEqual({ tag, role })
+    })
   })
 
   describe('roles with an implicit element', () => {

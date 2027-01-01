@@ -185,8 +185,8 @@ export function Text(props: TextProps): ReactElement {
   const responder = useResponder(pressable ? noProps : rest)
   usePanHost(element, responder?.onPointerDownCapture ?? rest.onPointerDownCapture)
   // As on react-native-web, a click with `onClick` doesn't call `onPress`. The link of a router sets
-  // both on its Text, and calls the app's `onPress` from its `onClick`. A key on a Text that isn't
-  // an <a> or a <button> sends no click, so that key still calls `onPress`.
+  // both on its Text, and calls the app's `onPress` from its `onClick`. A key that sends no click,
+  // such as Enter on a <div>, still calls `onPress`.
   const hasClick = rest.onClick != null
   const config = useMemo<PressabilityConfig | null>(
     () =>

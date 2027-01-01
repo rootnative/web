@@ -324,17 +324,22 @@ The role prop picks the element:
   navigation: nav. list: ul. listitem: li.
 - button: <button type="button">, so it never submits a form.
 - heading: h1 to h6 from aria-level. The default level is 2.
-- link with href: a.
+- link with href: a. Without href: the default element.
 - separator: hr. With children: a div with the role.
 - Any other role, and the table roles: the default element (div for View
-  and Text, span for a Text inside a Text) with a role attribute.
+  and Text, span for a Text inside a Text) with a role attribute. With href,
+  an <a> with that role, for example <a role="tab">.
 - TextInput keeps its input or textarea. Each role is a role attribute.
 Each element that a role picks keeps the role attribute too, for example
 <button role="button">, as on react-native-web. Libraries read the role from
 the attribute.
 
 href on a View or a Text renders an <a> (web only). On Text, target, rel,
-download, and lang pass to the element (web only).
+download, and lang pass to the element (web only). A role that picks its own
+element, such as button or heading, keeps it, and href opens nothing there. An
+onPress that navigates must call event.preventDefault(), or the browser loads
+the page of the href too. Space presses a Pressable with href and a role such
+as tab, and not a plain link.
 hrefAttrs, react-native-web's form of target, rel, and download, works on View
 and Text when href is set. Libraries send it, for example the Expo Router
 Link. A target with no leading _ gets one (blank becomes _blank), and a
@@ -546,6 +551,7 @@ Pressable
 - pressRetentionOffset defaults to 20 on three sides and 30 at the bottom.
 - cancelable={false} sets touch-action: none.
 - disabled sets aria-disabled, leaves the tab order, and stops every press.
+  With href, a click doesn't open the link.
 - android_ripple, android_disableSound, blockNativeResponder: ignored.
 
 TouchableHighlight
