@@ -35,6 +35,12 @@ const classNamesOf = (html: string): string[] => [
 ]
 
 describe('server render', () => {
+  test('a Text and a View with the role separator and no children are an <hr>', () => {
+    const line = /<hr role="separator"[^>]*>/
+    expect(renderToString(<Text role="separator" />)).toMatch(line)
+    expect(renderToString(<View role="separator" />)).toMatch(line)
+  })
+
   test('a full document gets the three groups in <head>, in order, and none in <body>', () => {
     const html = renderToString(
       <html lang="en">

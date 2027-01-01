@@ -620,6 +620,35 @@ describe('Text', () => {
       expect(first(container).tagName).toBe('DIV')
       expect(first(container).getAttribute('role')).toBe('separator')
     })
+
+    test.each([
+      ['role', { role: 'separator' }],
+      ['accessibilityRole', { accessibilityRole: 'separator' }],
+      ['null as the child', { role: 'separator', children: null }],
+      ['allowFontScaling', { role: 'separator', allowFontScaling: false }],
+      ['maxFontSizeMultiplier', { role: 'separator', maxFontSizeMultiplier: 1.5 }],
+    ] as const)('an empty separator is an <hr>, also inside a Text: %s', (_name, props) => {
+      const { container } = render(
+        <>
+          <Text {...props} />
+          <Text>
+            a<Text {...props} />
+          </Text>
+        </>,
+      )
+      const lines = container.querySelectorAll('[role="separator"]')
+      expect([...lines].map((line) => line.tagName)).toEqual(['HR', 'HR'])
+    })
+
+    test('a separator that gets text and loses it changes its element', () => {
+      const { container, rerender } = render(<Text role="separator" />)
+      expect(first(container).tagName).toBe('HR')
+      rerender(<Text role="separator">or</Text>)
+      expect(first(container).tagName).toBe('DIV')
+      expect(first(container).textContent).toBe('or')
+      rerender(<Text role="separator" />)
+      expect(first(container).tagName).toBe('HR')
+    })
   })
 
   test('ref is the DOM element', () => {
