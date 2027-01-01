@@ -6,6 +6,10 @@ Each version works only with the same version of `@rootnative/web`. The package 
 
 ## [Unreleased]
 
+### Added
+
+- **A file for each name that the import rewrite of react-native-web 0.22 adds.** That rewrite sends `PlatformColor`, `useAnimatedColor`, `useAnimatedValue`, `useAnimatedValueXY`, `useAppState` and `useVerticalBarEdgeIOS` to a file of their own, such as `react-native-web/dist/exports/PlatformColor`. The package had no such files, so the bundler could not resolve an import of these names. Expo uses that rewrite from SDK 59. `@rootnative/web` doesn't have `useAppState` and `useVerticalBarEdgeIOS` yet: the import works, and a call throws an error that names the hook.
+
 ## [0.3.2] - 2026-12-31
 
 ### Changed
