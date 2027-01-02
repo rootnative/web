@@ -796,7 +796,7 @@ TextInput
 - A touch or pen tap outside the focused field keeps the focus, so the
   keyboard stays, as on native; inside a ScrollView, keyboardShouldPersistTaps
   decides. A mouse click moves the focus as on any web page.
-- Ref: the element plus clear(), isFocused(), getNativeRef(),
+- Ref: the element plus clear(), isFocused(), setSelection(start, end), getNativeRef(),
   setNativeProps({ text, style }). TextInput.State has currentlyFocusedInput(),
   focusTextInput(element), blurTextInput(element).
 
