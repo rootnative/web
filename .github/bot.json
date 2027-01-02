@@ -2,5 +2,14 @@
   "issue": {
     "version": { "package": "@rootnative/web" },
     "sdk": false
+  },
+  "pr": {
+    "assignee": { "since": "2027-01-03" },
+    "proof": {
+      "paths": ["packages/web/src/**"],
+      "except": ["**/__tests__/**", "**/*.test.*", "packages/web/src/test/**"],
+      "platforms": ["Chrome", "Chromium", "Edge", "Firefox", "Safari", "iOS", "Android"],
+      "example": "Chrome 150, macOS"
+    }
   }
 }

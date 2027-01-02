@@ -2,6 +2,12 @@
 
 Thanks for your help. Keep each change small, so that a reviewer can check it.
 
+## Before you start
+
+Comment on the issue that you want to work on. Wait until a maintainer assigns it to you, and then start. Then two people don't do the same work.
+
+A bot checks this on each pull request that fixes an issue.
+
 ## Setup
 
 You need the Node.js version in `.nvmrc`, and pnpm.
@@ -47,7 +53,8 @@ TEST_BROWSERS=firefox,webkit pnpm --filter @rootnative/web test
 ## Pull requests
 
 - For a fix, add a test that fails without your change.
-- Add a screenshot or a short video of the change in a browser, before and after. The playground has one route per component. For a change with nothing to see, such as an attribute, show the element in the browser's inspector.
+- Add a screenshot or a short video of the change in a browser, before and after. The playground has one route per component. For a change with nothing to see, such as an attribute, show the element in the browser's inspector. Edit the description in the browser, and drop the file in.
+- Say where you ran the change, in a line such as `Tested on: Chrome 150, macOS`. You can use AI to write the code, but run it yourself. A bot checks this line and the screenshot when you change `packages/web/src`.
 - Write the changelog line in the description of the pull request. Don't edit `CHANGELOG.md`: a maintainer adds the line, so two pull requests can't conflict there.
 - If an issue exists, put `Fixes #<number>` in the description.
 - Run `pnpm lint`, `pnpm typecheck`, and `npx prettier --check <file>` on each file that you changed.

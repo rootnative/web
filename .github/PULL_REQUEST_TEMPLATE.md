@@ -8,7 +8,9 @@
 
 ## Proof
 
-<!-- A screenshot or a short video of the change in a browser, before and after. The playground (`pnpm --filter @rootnative/playground dev`) has one route per component. For a change with nothing to see, such as an attribute, show the element in the browser's inspector. -->
+<!-- A screenshot or a short video of the change in a browser, before and after. The playground (`pnpm --filter @rootnative/playground dev`) has one route per component. For a change with nothing to see, such as an attribute, show the element in the browser's inspector. You can use AI to write the code, but run it yourself. -->
+
+Tested on: <!-- For example: Chrome 150, macOS -->
 
 ## Checks
 
