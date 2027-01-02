@@ -392,6 +392,10 @@ function TextInputComponent(props: TextInputProps): ReactElement {
       },
       isFocused: () => document.activeElement === element,
       getNativeRef: () => element,
+      setSelection: (start: number, end: number) => {
+        element.setSelectionRange(start, end)
+        lastSelection.current = selectionOf(element)
+      },
       setNativeProps: ({ text, ...others }: Parameters<TextInputInstance['setNativeProps']>[0]) => {
         if (text !== undefined) element.value = text
         applyNativeProps(element, others)

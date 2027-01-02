@@ -72,6 +72,7 @@ export type TextInputInstance = HTMLInputElement &
     clear: () => void
     isFocused: () => boolean
     getNativeRef: () => HTMLInputElement | HTMLTextAreaElement
+    setSelection: (start: number, end: number) => void
     setNativeProps: (props: {
       text?: string | undefined
       style?: StyleProp<TextStyle> | undefined

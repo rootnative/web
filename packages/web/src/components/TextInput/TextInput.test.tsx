@@ -420,6 +420,24 @@ describe('TextInput', () => {
       expect(element.value).toBe('')
       expect(onChangeText).toHaveBeenCalledWith('')
     })
+
+    test.each([
+      ['single-line', false],
+      ['multiline', true],
+    ] as const)('setSelection selects the range on a %s field', (_kind, multiline) => {
+      const ref = createRef<TextInputInstance>()
+      const { container } = render(
+        <TextInput ref={ref} multiline={multiline} defaultValue="hello" />,
+      )
+      const element = field(container)
+      ref.current?.setSelection(0, 3)
+      expect(element.selectionStart).toBe(0)
+      expect(element.selectionEnd).toBe(3)
+
+      ref.current?.setSelection(2, 2)
+      expect(element.selectionStart).toBe(2)
+      expect(element.selectionEnd).toBe(2)
+    })
   })
 
   describe('TextInput.State', () => {
