@@ -197,12 +197,18 @@ describe('resolveStyle', () => {
         resolveStyle({
           transform: [{ matrix: [1, 0, 0, 0, 1, 0, 50, 0, 1] }, { translate: [10, 20, 0] }],
         }),
-      ).toEqual({ transform: 'matrix(1,0,0,1,50,0) translate3d(10px,20px,0)' })
+      ).toEqual({ transform: 'matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,50,0,0,1) translate3d(10px,20px,0)' })
     })
 
     test('reads a matrix of 9 numbers in column order', () => {
       expect(resolveStyle({ transform: [{ matrix: [0, 1, 0, -1, 0, 0, 0, 0, 1] }] })).toEqual({
-        transform: 'matrix(0,1,-1,0,0,0)',
+        transform: 'matrix3d(0,1,0,0,-1,0,0,0,0,0,1,0,0,0,0,1)',
+      })
+    })
+
+    test('keeps the last number of a matrix of 9 numbers', () => {
+      expect(resolveStyle({ transform: [{ matrix: [1, 0, 0, 0, 1, 0, 0, 0, 2] }] })).toEqual({
+        transform: 'matrix3d(1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,2)',
       })
     })
 
