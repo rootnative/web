@@ -291,11 +291,35 @@ describe('TextInput', () => {
       expect(document.activeElement).toBe(element)
     })
 
+    test('submitBehavior="newline" on a single line submits and blurs, as on native', () => {
+      const onSubmitEditing = vi.fn()
+      const { container } = render(
+        <TextInput defaultValue="go" submitBehavior="newline" onSubmitEditing={onSubmitEditing} />,
+      )
+      const element = field(container)
+      act(() => element.focus())
+      expect(key(element, 'Enter')).toBe(true)
+      expect(onSubmitEditing.mock.calls[0]?.[0].nativeEvent.text).toBe('go')
+      expect(document.activeElement).not.toBe(element)
+    })
+
     test('Enter in a multiline input is a newline by default', () => {
       const onSubmitEditing = vi.fn()
       const { container } = render(<TextInput multiline onSubmitEditing={onSubmitEditing} />)
       expect(key(field(container), 'Enter')).toBe(true)
       expect(onSubmitEditing).not.toHaveBeenCalled()
+    })
+
+    test('submitBehavior="newline" in a multiline input stays a newline', () => {
+      const onSubmitEditing = vi.fn()
+      const { container } = render(
+        <TextInput multiline submitBehavior="newline" onSubmitEditing={onSubmitEditing} />,
+      )
+      const element = field(container)
+      act(() => element.focus())
+      expect(key(element, 'Enter')).toBe(true)
+      expect(onSubmitEditing).not.toHaveBeenCalled()
+      expect(document.activeElement).toBe(element)
     })
 
     test('submitBehavior="submit" in a multiline input submits on Enter, Shift+Enter is a newline', () => {
