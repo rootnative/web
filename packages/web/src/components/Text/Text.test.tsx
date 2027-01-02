@@ -468,6 +468,82 @@ describe('Text', () => {
       expect(parent).toHaveBeenCalledTimes(1)
     })
 
+    test.each([
+      ['aria-disabled', { 'aria-disabled': true }],
+      ['accessibilityState.disabled', { accessibilityState: { disabled: true } }],
+    ] as const)('%s stops onPress and onLongPress', async (_name, props) => {
+      const onPress = vi.fn()
+      const onLongPress = vi.fn()
+      render(
+        <Text testID="t" onPress={onPress} onLongPress={onLongPress} {...props}>
+          Hello
+        </Text>,
+      )
+      const element = byTestId('t')
+      expect(element.getAttribute('aria-disabled')).toBe('true')
+      expect(element.hasAttribute('role')).toBe(false)
+      expect(element.hasAttribute('tabindex')).toBe(false)
+      expect(getComputedStyle(element).cursor).toBe('auto')
+      await user(() => userEvent.click(element))
+      expect(onPress).not.toHaveBeenCalled()
+
+      vi.useFakeTimers()
+      touch(element, 'pointerdown')
+      act(() => vi.advanceTimersByTime(500))
+      touch(element, 'pointerup')
+      expect(onLongPress).not.toHaveBeenCalled()
+      vi.useRealTimers()
+
+      cleanup()
+      const parent = vi.fn()
+      render(
+        <Pressable onPress={parent}>
+          <Text testID="t" onPress={onPress} {...props}>
+            Hello
+          </Text>
+        </Pressable>,
+      )
+      await user(() => userEvent.click(byTestId('t')))
+      expect(onPress).not.toHaveBeenCalled()
+      expect(parent).toHaveBeenCalledTimes(1)
+    })
+
+    test.each([
+      ['disabled false over aria-disabled true', { disabled: false, 'aria-disabled': true }, true],
+      [
+        'disabled false over accessibilityState disabled true',
+        { disabled: false, accessibilityState: { disabled: true } },
+        true,
+      ],
+      ['disabled true over aria-disabled false', { disabled: true, 'aria-disabled': false }, false],
+      [
+        'disabled true over accessibilityState disabled false',
+        { disabled: true, accessibilityState: { disabled: false } },
+        false,
+      ],
+      [
+        'aria-disabled false over accessibilityState disabled true',
+        { 'aria-disabled': false, accessibilityState: { disabled: true } },
+        true,
+      ],
+      [
+        'aria-disabled true over accessibilityState disabled false',
+        { 'aria-disabled': true, accessibilityState: { disabled: false } },
+        false,
+      ],
+    ] as const)('precedence: %s', async (_name, props, presses) => {
+      const onPress = vi.fn()
+      render(
+        <Text testID="t" onPress={onPress} {...props}>
+          Hello
+        </Text>,
+      )
+      const element = byTestId('t')
+      expect(element.getAttribute('aria-disabled')).toBe(presses ? 'false' : 'true')
+      await user(() => userEvent.click(element))
+      expect(onPress).toHaveBeenCalledTimes(presses ? 1 : 0)
+    })
+
     test('the innermost pressable Text takes the press', async () => {
       const outer = vi.fn()
       const inner = vi.fn()
