@@ -13,6 +13,8 @@ describe('toHTMLAutoComplete', () => {
     expect(toHTMLAutoComplete('name-given', undefined)).toBe('given-name')
     expect(toHTMLAutoComplete('birthdate-full', undefined)).toBe('bday')
     expect(toHTMLAutoComplete('sms-otp', undefined)).toBe('one-time-code')
+    expect(toHTMLAutoComplete('password', undefined)).toBe('current-password')
+    expect(toHTMLAutoComplete('password-new', undefined)).toBe('new-password')
     expect(toHTMLAutoComplete('postal-address-region', undefined)).toBe('address-level1')
   })
 
