@@ -21,8 +21,9 @@ const toTransformFunction = (name: string, raw: unknown): string | undefined => 
   if (name === 'matrix' && Array.isArray(raw)) {
     if (raw.length === 16) return `matrix3d(${(raw as number[]).join(',')})`
     if (raw.length === 9) {
-      const [scaleX, skewY, , skewX, scaleY, , translateX, translateY] = raw as number[]
-      return `matrix(${scaleX},${skewY},${skewX},${scaleY},${translateX},${translateY})`
+      // The same 4 x 4 matrix that React Native builds from the 9 numbers.
+      const [m0, m1, m2, m3, m4, m5, m6, m7, m8] = raw as number[]
+      return `matrix3d(${m0},${m1},0,${m2},${m3},${m4},0,${m5},0,0,1,0,${m6},${m7},0,${m8})`
     }
     return `matrix(${(raw as number[]).join(',')})`
   }
