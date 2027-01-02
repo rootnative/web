@@ -130,7 +130,10 @@ const submitBehaviorOf = (
   blurOnSubmit: boolean | undefined,
   multiline: boolean,
 ): SubmitBehavior => {
-  if (submitBehavior !== undefined) return submitBehavior
+  if (submitBehavior !== undefined) {
+    // A single-line field can't have a new line, so React Native treats 'newline' as 'blurAndSubmit'.
+    return !multiline && submitBehavior === 'newline' ? 'blurAndSubmit' : submitBehavior
+  }
   if (multiline) return blurOnSubmit === true ? 'blurAndSubmit' : 'newline'
   return blurOnSubmit === false ? 'submit' : 'blurAndSubmit'
 }
