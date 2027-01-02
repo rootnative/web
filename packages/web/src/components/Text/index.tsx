@@ -121,6 +121,9 @@ const selectionClass = (registry: StyleRegistry, color: string): string | undefi
 
 const noProps = {}
 
+const isTrue = (value: unknown): boolean | undefined =>
+  value === undefined ? undefined : value === true || value === 'true'
+
 export function Text(props: TextProps): ReactElement {
   const {
     allowFontScaling,
@@ -162,9 +165,12 @@ export function Text(props: TextProps): ReactElement {
         : Object.freeze({ allow: allowScale, max: maxScale }),
     [allowScale, maxScale, inheritedScale],
   )
+  // Match React Native's Text precedence: disabled > aria-disabled > accessibilityState.disabled.
+  const resolvedDisabled =
+    disabled ?? isTrue(rest['aria-disabled']) ?? rest.accessibilityState?.disabled
   // As in React Native, onPress or onLongPress makes a Text pressable. onPressIn and onPressOut
   // alone don't.
-  const pressable = (onPress != null || onLongPress != null) && disabled !== true
+  const pressable = (onPress != null || onLongPress != null) && resolvedDisabled !== true
   // As in React Native, a pressable Text with no role is a link, unless `accessible={false}`.
   const roleProps =
     pressable &&
@@ -257,7 +263,10 @@ export function Text(props: TextProps): ReactElement {
   if (tag.length === 2 && tag[0] === 'h') delete domProps['aria-level']
   // A button submits its form by default. A React Native button never does.
   if (tag === 'button') domProps['type'] = 'button'
-  if (disabled === true) domProps['aria-disabled'] = true
+  if (resolvedDisabled === true) domProps['aria-disabled'] = true
+  else if (resolvedDisabled === false && domProps['aria-disabled'] !== undefined) {
+    domProps['aria-disabled'] = false
+  }
   if (pressable && handlers !== null) {
     Object.assign(domProps, mergeHandlers(rest, handlers))
     // A link has to be reachable by keyboard. The press responder presses it on Enter and Space.
