@@ -1,4 +1,4 @@
-import { createRef, type ReactElement, type ReactNode, useState } from 'react'
+import { createRef, type ReactElement, type ReactNode, useEffect, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { afterEach, describe, expect, test, vi } from 'vitest'
 
@@ -212,6 +212,56 @@ describe('FlatList', () => {
     const first = cellsOf(container)[0] as HTMLElement
     expect(getComputedStyle(first).position).toBe('sticky')
     expect(first.textContent).toBe('Header')
+  })
+
+  test('rows stay mounted when a late sticky header enters the window', async () => {
+    const mounts = new Map<string, number>()
+    function TrackedRow({ item }: { item: Item }): ReactElement {
+      useEffect(() => {
+        mounts.set(item.id, (mounts.get(item.id) ?? 0) + 1)
+      }, [item.id])
+      return (
+        <View testID={item.id} style={{ height: 50 }}>
+          <Text>{item.label}</Text>
+        </View>
+      )
+    }
+    const { container } = mount(
+      <FlatList
+        data={items(50)}
+        renderItem={({ item }) => <TrackedRow item={item} />}
+        getItemLayout={rowLayout}
+        initialNumToRender={5}
+        maxToRenderPerBatch={10}
+        windowSize={3}
+        stickyHeaderIndices={[30]}
+        style={{ height: 200 }}
+      />,
+    )
+    const list = scroller(container)
+    list.scrollTop = 1000
+    await waitFor(() => {
+      expect(container.querySelector('[data-testid="i24"]')).not.toBeNull()
+    })
+    expect(container.querySelector('[data-testid="i30"]')).toBeNull()
+    const before = new Set(
+      Array.from(container.querySelectorAll<HTMLElement>('[data-testid]'), (node) =>
+        node.getAttribute('data-testid'),
+      ).filter((id): id is string => id !== null),
+    )
+
+    list.scrollTop = 1200
+    await waitFor(() => {
+      const sticky = container.querySelector('[data-testid="i30"]')
+      expect(sticky).not.toBeNull()
+      const wrapper = sticky?.parentElement?.parentElement as HTMLElement
+      expect(getComputedStyle(wrapper).position).toBe('sticky')
+    })
+    const shared = Array.from(before).filter(
+      (id) => container.querySelector(`[data-testid="${id}"]`) !== null,
+    )
+    expect(shared.length).toBeGreaterThan(0)
+    for (const id of shared) expect(mounts.get(id)).toBe(1)
   })
 
   test('StickyHeaderComponent renders each sticky header, with no warning', () => {
