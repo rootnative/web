@@ -82,6 +82,14 @@ const horizontalContentStyle = Object.freeze({ flexDirection: 'row' })
 
 const centerContentStyle = Object.freeze({ flexGrow: 1, justifyContent: 'center' })
 
+// Children.toArray prefixes every key, which remounts non-sticky siblings when the first sticky
+// header comes or goes. A flat array with no empty items keeps its original keys.
+const stickyChildren = (children: ReactNode): ReactNode[] =>
+  Array.isArray(children) &&
+  children.every((child) => child != null && typeof child !== 'boolean' && !Array.isArray(child))
+    ? children
+    : Children.toArray(children)
+
 const stickyStyle = webStyle({ position: 'sticky', top: 0, zIndex: 10 })
 
 const invertedStickyStyle = webStyle({ position: 'sticky', bottom: 0, zIndex: 10 })
@@ -728,11 +736,12 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
     }
   }, [])
 
-  let items: ReactNode = children
-  if (stickySet !== undefined && StickyHeaderComponent !== undefined) {
+  const childArray =
+    stickyHeaderIndices !== undefined && !horizontal ? stickyChildren(children) : undefined
+  let items: ReactNode = childArray ?? children
+  if (stickySet !== undefined && StickyHeaderComponent !== undefined && childArray !== undefined) {
     // As in React Native: the component places each header itself, with the props below.
     const indices = stickyHeaderIndices ?? []
-    const childArray = Children.toArray(children)
     const keyAt = (index: number | undefined): Key | undefined => {
       const child = index === undefined ? undefined : childArray[index]
       return isValidElement(child) && child.key !== null ? child.key : undefined
@@ -769,8 +778,8 @@ function ScrollViewComponent(props: ScrollViewProps): ReactElement {
         </StickyHeaderComponent>
       )
     })
-  } else if (stickySet !== undefined) {
-    items = Children.toArray(children).map((child, index) =>
+  } else if (stickySet !== undefined && childArray !== undefined) {
+    items = childArray.map((child, index) =>
       stickySet.has(index) ? (
         <View
           key={isValidElement(child) && child.key !== null ? child.key : `sticky-${index}`}

@@ -1,9 +1,11 @@
-import { createRef, type ReactElement } from 'react'
+import { createRef, useEffect, useState, type ReactElement } from 'react'
 import { flushSync } from 'react-dom'
 import { afterEach, describe, expect, test, vi } from 'vitest'
+import { userEvent } from 'vitest/browser'
 
 import { mount, renderOutsideAct } from '../../test/mount'
 import { Text } from '../Text'
+import { TextInput } from '../TextInput'
 import { View } from '../View'
 import type { CellRendererProps, ListSeparators, ViewToken } from '../VirtualizedList/types'
 import { VirtualizedSectionList } from '../VirtualizedSectionList'
@@ -177,6 +179,55 @@ describe('SectionList', () => {
     )
     expect(getComputedStyle(firstChild(plain.container)).position).not.toBe('sticky')
     expect(getComputedStyle(firstChild(sticky.container)).position).toBe('sticky')
+  })
+
+  test('a search field in ListHeaderComponent keeps focus and stays mounted when sticky headers come and go', async () => {
+    let headerMounts = 0
+    const SearchHeader = ({
+      query,
+      onChangeText,
+    }: {
+      query: string
+      onChangeText: (value: string) => void
+    }): ReactElement => {
+      useEffect(() => {
+        headerMounts += 1
+      }, [])
+      return <TextInput testID="search" value={query} onChangeText={onChangeText} />
+    }
+    const all = [section('alpha', 2), section('beta', 2)]
+    function Searchable(): ReactElement {
+      const [query, setQuery] = useState('')
+      const sections = all
+        .map((group) => ({
+          title: group.title,
+          key: group.key,
+          data: group.data.filter((item) => item.label.includes(query)),
+        }))
+        .filter((group) => group.data.length > 0)
+      const header = <SearchHeader query={query} onChangeText={setQuery} />
+      return (
+        <SectionList
+          stickySectionHeadersEnabled
+          ListHeaderComponent={header}
+          sections={sections}
+          renderItem={renderRow}
+          renderSectionHeader={renderHeader}
+        />
+      )
+    }
+    const { container } = mount(<Searchable />)
+    const input = container.querySelector('[data-testid="search"]') as HTMLInputElement
+    input.focus()
+    await userEvent.keyboard('zzz')
+    expect(input.value).toBe('zzz')
+    expect(document.activeElement).toBe(input)
+    expect(headerMounts).toBe(1)
+
+    await userEvent.keyboard('{Backspace}{Backspace}{Backspace}')
+    expect(input.value).toBe('')
+    expect(document.activeElement).toBe(input)
+    expect(headerMounts).toBe(1)
   })
 
   test('scrollToLocation scrolls to the item, and below a sticky header', async () => {
