@@ -81,6 +81,7 @@ export const toHTMLAutoComplete = (
 }
 
 const keyboardTypeToInputMode: Record<string, string> = {
+  'ascii-capable-number-pad': 'numeric',
   'decimal-pad': 'decimal',
   'email-address': 'email',
   'number-pad': 'numeric',
@@ -106,6 +107,7 @@ const returnKeyTypeToEnterKeyHint: Record<string, string> = {
   done: 'done',
   go: 'go',
   next: 'next',
+  previous: 'previous',
   search: 'search',
   send: 'send',
 }

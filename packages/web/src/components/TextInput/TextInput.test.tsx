@@ -98,9 +98,18 @@ describe('TextInput', () => {
     })
 
     test('keyboardType and returnKeyType map to inputmode and enterkeyhint', () => {
-      const { container } = render(<TextInput keyboardType="email-address" returnKeyType="send" />)
+      const { container, rerender } = render(
+        <TextInput keyboardType="email-address" returnKeyType="send" />,
+      )
       expect(field(container).getAttribute('inputmode')).toBe('email')
       expect(field(container).getAttribute('enterkeyhint')).toBe('send')
+
+      rerender(<TextInput keyboardType="ascii-capable-number-pad" returnKeyType="previous" />)
+      expect(field(container).getAttribute('inputmode')).toBe('numeric')
+      expect(field(container).getAttribute('enterkeyhint')).toBe('previous')
+
+      rerender(<TextInput returnKeyType="default" />)
+      expect(field(container).hasAttribute('enterkeyhint')).toBe(false)
     })
 
     test('autoComplete, autoCapitalize, autoCorrect, spellCheck, maxLength', () => {
