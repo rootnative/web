@@ -15,6 +15,8 @@ const reactNativeToHTML: Record<string, string> = {
   'name-middle-initial': 'additional-name',
   'name-prefix': 'honorific-prefix',
   'name-suffix': 'honorific-suffix',
+  password: 'current-password',
+  'password-new': 'new-password',
   'postal-address': 'street-address',
   'postal-address-country': 'country',
   'postal-address-extended': 'address-line2',
