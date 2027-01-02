@@ -32,6 +32,7 @@ describe('toHTMLAutoComplete', () => {
 describe('toInputMode', () => {
   test('keyboardType maps to inputmode', () => {
     expect(toInputMode(undefined, 'numeric', undefined)).toBe('numeric')
+    expect(toInputMode(undefined, 'ascii-capable-number-pad', undefined)).toBe('numeric')
     expect(toInputMode(undefined, 'decimal-pad', undefined)).toBe('decimal')
     expect(toInputMode(undefined, 'email-address', undefined)).toBe('email')
     expect(toInputMode(undefined, 'phone-pad', undefined)).toBe('tel')
@@ -49,6 +50,7 @@ describe('toInputMode', () => {
 describe('toEnterKeyHint', () => {
   test('returnKeyType maps to enterkeyhint', () => {
     expect(toEnterKeyHint(undefined, 'done')).toBe('done')
+    expect(toEnterKeyHint(undefined, 'previous')).toBe('previous')
     expect(toEnterKeyHint(undefined, 'search')).toBe('search')
     expect(toEnterKeyHint(undefined, 'default')).toBeUndefined()
     expect(toEnterKeyHint('go', 'done')).toBe('go')
